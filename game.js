@@ -5828,18 +5828,11 @@
   function shopCostMult() { return SHOP_FLOOR_MULT[shopNextLevel] || 1; }
   function scaledCost(base) { return Math.round((base * shopCostMult()) / 5) * 5; }
 
-  // Small pixel-art icons for the shop rows, drawn as plain inline SVG
-  // (no image assets/network requests, matching the rest of the game).
-  const SHOP_ICONS = {
-    heal: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="4" width="12" height="9" fill="#e8e0c8"/><rect x="2" y="4" width="12" height="9" fill="none" stroke="#2b1d14"/><rect x="6" y="6" width="4" height="5" fill="#c0392b"/><rect x="4" y="8" width="8" height="1" fill="#c0392b"/></svg>',
-    ammo: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="2" width="6" height="4" fill="#8a5a2a"/><rect x="4" y="6" width="8" height="7" fill="#d9b64a"/><rect x="4" y="13" width="8" height="1" fill="#a67f2e"/></svg>',
-    damage: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="6,1 10,1 8,4" fill="#d8d8d8"/><rect x="7" y="4" width="2" height="5" fill="#d8d8d8"/><rect x="7" y="4" width="1" height="5" fill="#fff"/><rect x="4" y="9" width="8" height="2" fill="#8a5a2a"/><rect x="6" y="11" width="4" height="4" fill="#5a3a1a"/></svg>',
-    vitality: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="3" width="3" height="3" fill="#c0392b"/><rect x="10" y="3" width="3" height="3" fill="#c0392b"/><rect x="2" y="5" width="12" height="4" fill="#c0392b"/><rect x="3" y="9" width="10" height="2" fill="#c0392b"/><rect x="5" y="11" width="6" height="2" fill="#c0392b"/><rect x="7" y="13" width="2" height="1" fill="#c0392b"/></svg>',
-    armor: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="6" fill="#8a94a0"/><rect x="5" y="8" width="6" height="3" fill="#8a94a0"/><rect x="6" y="11" width="4" height="2" fill="#8a94a0"/><rect x="7" y="13" width="2" height="1" fill="#8a94a0"/><rect x="6" y="4" width="4" height="4" fill="#5a6470"/></svg>',
-    potion: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="2" width="4" height="2" fill="#8a94a0"/><rect x="6" y="4" width="4" height="2" fill="#5a6470"/><rect x="4" y="6" width="8" height="2" fill="#e8e0c8"/><rect x="3" y="8" width="10" height="5" fill="#e8e0c8"/><rect x="3" y="10" width="10" height="3" fill="#c0392b"/><rect x="5" y="9" width="2" height="1" fill="#fff"/></svg>',
-    petArmor: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="7" width="12" height="3" fill="#6b4423"/><rect x="2" y="7" width="2" height="3" fill="#4a2f18"/><rect x="12" y="7" width="2" height="3" fill="#4a2f18"/><rect x="7" y="7" width="2" height="3" fill="#d9a066"/><rect x="7" y="10" width="2" height="2" fill="#d9a066"/></svg>',
-    biscuit: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="6" width="3" height="2" fill="#d9a066"/><rect x="1" y="5" width="2" height="1" fill="#d9a066"/><rect x="1" y="8" width="2" height="1" fill="#d9a066"/><rect x="4" y="7" width="8" height="2" fill="#e8c187"/><rect x="12" y="6" width="3" height="2" fill="#d9a066"/><rect x="13" y="5" width="2" height="1" fill="#d9a066"/><rect x="13" y="8" width="2" height="1" fill="#d9a066"/></svg>',
-  };
+  // Illustrated icons for the shop rows, one PNG per item key (replacing
+  // the old inline-SVG placeholders) — keys match SHOP_ITEMS exactly.
+  const SHOP_ICON_KEYS = ['heal', 'ammo', 'damage', 'vitality', 'armor', 'potion', 'petArmor', 'biscuit'];
+  const SHOP_ICON_SRC = {};
+  for (const key of SHOP_ICON_KEYS) SHOP_ICON_SRC[key] = `sprites/shop/${key}.png`;
   const SHOP_ITEMS = [
     {
       key: 'heal', name: 'Field Medic', desc: 'Refill your health to full.',
@@ -5991,7 +5984,7 @@
       row.className = 'shopItem';
       const icon = document.createElement('div');
       icon.className = 'shopItemIcon';
-      icon.innerHTML = SHOP_ICONS[item.key] || '';
+      icon.innerHTML = `<img src="${SHOP_ICON_SRC[item.key] || ''}" alt="">`;
       const info = document.createElement('div');
       info.className = 'shopItemInfo';
       info.innerHTML = `<div class="shopItemName">${item.name}</div><div class="shopItemDesc">${item.desc}</div>`;
