@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Eggbeater water polo</title>
-<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or build a dream team of real players with food and company pun names and overall scores, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch.">
+<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or start with a weak team and order food from a waiter to unlock better players with food and company pun names, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -62,6 +62,26 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 .set input{font:500 16px Rubik,sans-serif;min-height:44px;width:190px;border:2px solid var(--ink);border-radius:10px;padding:6px 12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 #caps{margin:12px 6px 0;display:flex;flex-wrap:wrap;gap:10px}#caps button{width:44px;padding:0;border:2px solid var(--ink)}#caps button[aria-pressed=true]{box-shadow:0 0 0 3px var(--foam),0 0 0 6px var(--ink)}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding:10px 16px;display:flex;gap:10px;justify-content:center}#bar button{flex:0 1 260px}
+#pick .lock{opacity:.62}#pick .lock svg{filter:grayscale(1) brightness(.6)}
+#cafe{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b5a6a}
+#cafe>svg{flex:1 1 0;min-height:0;width:100%;display:block}
+#serve{background:var(--foam);border-top:8px solid var(--red);padding:16px max(16px,calc(50vw - 480px)) 18px;max-height:62%;overflow-y:auto}
+#serve h1{font-size:clamp(26px,4vw,40px)}#serve p{margin:4px 0 12px}
+#serve .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}#serve .top .num{font-size:26px}
+#meals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#meals button{display:grid;gap:2px;text-align:left;padding:12px 14px;align-content:start}#meals .num{font-size:21px}#meals small{font-size:14px;font-weight:500}
+#meals button:disabled{opacity:.5;cursor:default}#meals button:nth-child(3){background:#ffe981}
+#dish{text-align:center;min-height:104px}#dish .num{font-size:clamp(28px,5vw,42px)}#serve .row{justify-content:center}#serve .row button{flex:0 1 240px}
+#wtr{transform:translateX(-640px);transition:transform 1.5s cubic-bezier(.3,.1,.3,1)}#wtr.in{transform:none}#wtr.out{transform:translateX(640px);transition-duration:1s}
+#wtr.snap{transition:none}#wtr.go #bob{animation:bob .36s ease-in-out infinite alternate}#wtr.go .leg{animation:leg .36s ease-in-out infinite alternate}#wtr.go .leg+.leg{animation-direction:alternate-reverse}
+.leg{transform-box:fill-box;transform-origin:50% 0}@keyframes bob{to{transform:translateY(-7px)}}@keyframes leg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+#lid{transition:transform .55s cubic-bezier(.3,1.5,.6,1),opacity .5s .25s;cursor:pointer}#wtr.open #lid{transform:translate(70px,-190px) rotate(28deg);opacity:0}
+#food{transform:scale(.3);transform-box:fill-box;transform-origin:50% 100%;opacity:0;transition:transform .5s .12s cubic-bezier(.3,1.7,.5,1),opacity .2s .1s}#wtr.open #food{transform:none;opacity:1}
+#rays{pointer-events:none;opacity:0;transition:opacity .4s .2s}#wtr.open #rays{opacity:1}
+@media(max-width:640px){#meals{grid-template-columns:minmax(0,1fr);gap:8px}#meals button{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}#meals small{grid-column:1/-1}#serve{max-height:70%}}
+@media(prefers-reduced-motion:reduce){#wtr,#wtr *{transition:none!important;animation:none!important}}
+@media(max-height:480px){#cafe{flex-direction:row}#cafe>svg{height:100%}#serve{flex:0 0 52%;max-height:none;padding:14px 16px;border-top:0;border-left:8px solid var(--red)}#meals{grid-template-columns:minmax(0,1fr);gap:8px}#meals button{padding:8px 12px}}
+#orderD{grid-column:1/-1;background:var(--sun)}#orderD:hover{background:#f5cb12}
 #dream{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#dream svg{width:34px;height:28px;vertical-align:middle;margin-right:8px}
 @media(max-width:640px){#team .cols{grid-template-columns:minmax(0,1fr)}#half{position:relative;max-height:none}}
 #box{position:fixed;inset:0;display:grid;place-items:center;background:#053b4788;padding:16px;overflow:auto}
@@ -93,8 +113,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 
 <main class="sheet" id="menu">
  <div><h1>Eggbeater</h1><p>Seven-a-side water polo, named after the kick that keeps you up.</p></div>
- <section><h2>Your club</h2><div id="clubs"></div></section>
- <section><h2>Dream team</h2><div id="dream"><button id="useD"></button><button id="editD">Build your team</button></div></section>
+ <section><h2>Your team</h2><div id="dream"><button id="useD"></button><button id="editD">Build your team</button><button id="orderD"></button></div><p>Play matches with your team to earn coins, then order food to get better players.</p></section>
+ <section><h2>Or play as a club</h2><div id="clubs"></div></section>
  <div class="st" id="stats"></div>
  <section><h2>Quarter length</h2><div class="row" id="len"></div></section>
  <section><h2>Opponents</h2><div class="row" id="dif"></div></section>
@@ -115,11 +135,33 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 </main>
 <main id="team" hidden>
  <h1>Build your dream team</h1>
- <p>Tap a place in the pool, then tap who should play there. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. Beginners are invented and hopeless. All ratings are made up for the game.</p>
+ <p>Tap a place in the pool, then tap who should play there. You start with beginners: win coins in matches and order food to find better players. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. Beginners are invented and hopeless. All ratings are made up for the game.</p>
  <div class="set"><label for="tname">Team name<input id="tname" maxlength="12" autocomplete="off"></label><div><div>Cap colour</div><div id="caps"></div></div><div id="ovr">Team overall <b class="num" id="tov"></b></div></div>
  <div class="cols"><div id="half"></div><section><h2 id="ptitle"></h2><div class="row" id="kind"></div><div id="pick"></div></section></div>
- <div id="bar"><button id="tback">Done</button><button class="go" id="tplay">Play a match</button></div>
+ <div id="bar"><button id="tback">Done</button><button id="tfood">Order food</button><button class="go" id="tplay">Play a match</button></div>
 </main>
+<main id="cafe" hidden>
+<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A waiter in a poolside restaurant">
+ <defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfdde0"/><stop offset="1" stop-color="#7f9aa1"/></linearGradient><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0fa6be"/><stop offset="1" stop-color="#5fe0dc"/></linearGradient></defs>
+ <rect width="800" height="450" y="-300" fill="#0b5a6a"/><rect width="800" height="450" fill="#0e6d7e"/><path d="M0 300h800v150H0Z" fill="#083f4b"/><path d="M0 292h800v10H0Z" fill="#e8371f"/>
+ <g><rect x="470" y="50" width="250" height="170" rx="12" fill="#f3fdfc"/><rect x="482" y="62" width="226" height="146" fill="#bdeef0"/><path d="M482 128h226v80H482Z" fill="url(#wa)"/><path d="M490 150q14-8 28 0t28 0 28 0 28 0 28 0 28 0 28 0M490 180q14-8 28 0t28 0 28 0 28 0 28 0 28 0 28 0" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none"/><circle cx="650" cy="146" r="13" fill="#ffd92e"/><path d="M595 62v146" stroke="#f3fdfc" stroke-width="8"/></g>
+ <g><rect x="60" y="70" width="130" height="222" rx="8" fill="#053b47"/><rect x="70" y="80" width="110" height="212" rx="4" fill="#e8371f"/><circle cx="125" cy="135" r="28" fill="#ffe9a0"/><circle cx="168" cy="200" r="6" fill="#ffd92e"/></g>
+ <g stroke="#053b47" stroke-width="4"><path d="M270 0v44M400 0v24M745 0v30" fill="none"/><path d="M240 74q0-32 30-32t30 32ZM370 54q0-32 30-32t30 32ZM715 60q0-32 30-32t30 32Z" fill="#ffd92e"/></g>
+ <g id="wtr"><g id="bob"><g id="rays"></g>
+  <g class="leg"><path d="M292 300h28l-2 98h-24Z" fill="#1d2a30"/><path d="M290 394h40q6 14-4 14h-36Z" fill="#111"/></g><g class="leg"><path d="M322 300h28l4 98h-24Z" fill="#26363d"/><path d="M328 394h40q6 14-4 14h-36Z" fill="#111"/></g>
+  <path d="M280 190q42-22 82 0l-4 124h-74Z" fill="#fff"/><path d="M282 192q18-10 28-10l12 54-10 78h-28ZM362 192q-18-10-28-10l-12 54 10 78h26Z" fill="#e8371f"/><g fill="#ffd92e"><circle cx="321" cy="252" r="4"/><circle cx="321" cy="272" r="4"/><circle cx="321" cy="292" r="4"/></g>
+  <path d="M288 200q-32 34-16 74l22-6q-8-28 8-48Z" fill="#f3f6f8"/><circle cx="284" cy="276" r="13" fill="#a86a42"/><path d="M262 262h26v44h-30Z" fill="#fff"/>
+  <path d="M309 160h26v28q-13 10-26 0Z" fill="#8f5835"/><path d="M322 190l-22-11v24ZM322 190l22-11v24Z" fill="#053b47"/><circle cx="322" cy="190" r="6" fill="#0a7f8f"/>
+  <ellipse cx="322" cy="132" rx="36" ry="40" fill="#a86a42"/><path d="M285 126q-2-44 37-44t37 44q-37-14-74 0Z" fill="#17bccd"/><path d="M298 102q8-10 20-11" stroke="#fff" stroke-opacity=".7" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="286" cy="134" r="12" fill="#fff"/><circle cx="286" cy="134" r="6" fill="#17bccd"/><circle cx="358" cy="134" r="12" fill="#fff"/><circle cx="358" cy="134" r="6" fill="#17bccd"/>
+  <circle cx="312" cy="135" r="4" fill="#111"/><circle cx="335" cy="135" r="4" fill="#111"/><path d="M324 148q-6-6-18 3 10 7 18 1 8 6 18-1-12-9-18-3Z" fill="#2b1a10"/><path d="M314 160q10 7 20 0" stroke="#5a2e18" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M352 196q34 6 58 48l-12 14q-28-24-52-30Z" fill="#f3f6f8"/><circle cx="410" cy="255" r="13" fill="#a86a42"/>
+  <ellipse cx="450" cy="252" rx="98" ry="13" fill="#7f9aa1"/><ellipse cx="450" cy="247" rx="98" ry="13" fill="#e6eff0"/><ellipse cx="450" cy="245" rx="62" ry="8" fill="#fff"/>
+  <svg id="food" x="395" y="134" width="110" height="110" viewBox="0 0 40 40"></svg>
+  <g id="lid"><rect x="350" y="130" width="200" height="135" fill="#fff" fill-opacity="0"/><path d="M374 244q0-84 76-84t76 84Z" fill="url(#gl)" stroke="#53707a" stroke-width="3"/><path d="M392 226q4-42 38-50" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="450" cy="152" r="10" fill="url(#gl)" stroke="#53707a" stroke-width="3"/><rect x="368" y="239" width="164" height="9" rx="4" fill="#a9bdc2"/></g>
+ </g></g>
+ <g><path d="M90 398q310-38 620 0l34 60H56Z" fill="#fff"/><path d="M90 398q310-38 620 0l4 12q-314-38-628 0Z" fill="#ffd92e"/><path d="M560 372h12v16h-12Z" fill="#cfe"/><path d="M548 330h36l-4 40q-14 10-28 0Z" fill="#7fd0dc" stroke="#fff" stroke-width="3"/><g stroke="#8fa5ab" stroke-width="5" stroke-linecap="round" fill="none"><path d="M226 392l-10 34M640 392l12 34"/></g></g>
+</svg>
+<div id="serve"></div></main>
 <div id="box" hidden role="dialog" aria-modal="true"><div id="card"></div></div>
 
 <script>
@@ -251,25 +293,28 @@ const STARS=[
 const STAR=Object.fromEntries(STARS.map(p=>[p.id,p]));
 // place name and its spot in the builder's pool, in the engine's swimmer order
 const PLACE=[['Keeper',50,87],['Left wing',18,15],['Left driver',19,42],['Point',50,61],['Right driver',81,42],['Right wing',82,15],['Centre',50,15]];
-const DREAM=8,SQ0=['pav','per','aze','ste','man','prl','hal'];
+const DREAM=8,SQ0=['b11','b01','b02','b06','b04','b05','b10'];
 const LEN=[60,120,180],DIF=['Friendly','Club','Elite'];
 const HX=12.5,HY=9,GW=1.9,GH=1.35,GR=9.8,SHOTCLOCK=25,EXCL=12;
 const SKIN=['#f2c6a0','#d99a6c','#a86a42','#6f4329','#eab58c'];
 // attack spots: [metres from goal line, y]; index is the swimmer's number, 0 is the keeper
 const SPOT=[0,[2.7,-6],[6.3,-4.6],[7.9,0],[6.3,4.6],[2.7,6],[2.5,0]],MARK=[0,1,2,6,4,5,3];
 /* ---------- saved settings ---------- */
-let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]}};
+let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150};
 try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
-{const d=S.dream,q=d&&d.sq;if(!Array.isArray(q)||q.length!==7||new Set(q).size!==7||!q.every((x,i)=>STAR[x]&&STAR[x].gk===!i))S.dream={name:'Dream team',cap:0,sq:[...SQ0]};if(!CLUBS[S.dream.cap])S.dream.cap=0}
+// a save from before food orders keeps its team name and colour and starts again with the beginners
+if(!Array.isArray(S.own)){S.own=[...SQ0];S.club=DREAM;S.dif=0;if(S.dream)S.dream.sq=[...SQ0]}
+S.own=[...new Set([...SQ0,...S.own])].filter(x=>STAR[x]);if(!(S.coins>=0))S.coins=150;S.coins=Math.floor(S.coins);
+{const d=S.dream,q=d&&d.sq;if(!Array.isArray(q)||q.length!==7||new Set(q).size!==7||!q.every((x,i)=>S.own.includes(x)&&STAR[x].gk===!i))S.dream={name:'Dream team',cap:0,sq:[...SQ0]};if(!CLUBS[S.dream.cap])S.dream.cap=0}
 function setDream(){const d=S.dream,q=d.sq.map(x=>STAR[x]),c=CLUBS[d.cap],n=String(d.name).replace(/[<>&"]/g,'').trim().slice(0,12)||'Dream team',av=i=>Math.round(q.slice(1).reduce((a,p)=>a+p.r[i],0)/6*10)/10;
  CLUBS[DREAM]={n,s:n,c:c.c,k:c.k,r:[av(0),av(1),av(2),q[0].r[3]],sq:q}}
 setDream();if(!CLUBS[S.club])S.club=0;
 const save=()=>{try{localStorage.setItem('eggbeater',JSON.stringify(S))}catch{}};
 /* ---------- sound ---------- */
-let AC,noise;
+let AC,noise,cafeOpen=false;
 function audio(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||webkitAudioContext)();noise=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch{AC=null}}
-function hiss(f,q,v,t,type='bandpass'){if(!AC||!S.sound||G.demo)return;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain(),n=AC.currentTime;s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(v,n+Math.min(.15,t*.2));a.gain.exponentialRampToValueAtTime(.0001,n+t);s.connect(b).connect(a).connect(AC.destination);s.start(n,R());s.stop(n+t)}
-function tone(f,t,v,type='square',trill=0){if(!AC||!S.sound||G.demo)return;const o=AC.createOscillator(),a=AC.createGain(),n=AC.currentTime;o.type=type;o.frequency.value=f;if(trill){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=34;lg.gain.value=trill;l.connect(lg).connect(o.frequency);l.start(n);l.stop(n+t)}a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(a).connect(AC.destination);o.start(n);o.stop(n+t)}
+function hiss(f,q,v,t,type='bandpass'){if(!AC||!S.sound||(G.demo&&!cafeOpen))return;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain(),n=AC.currentTime;s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(v,n+Math.min(.15,t*.2));a.gain.exponentialRampToValueAtTime(.0001,n+t);s.connect(b).connect(a).connect(AC.destination);s.start(n,R());s.stop(n+t)}
+function tone(f,t,v,type='square',trill=0){if(!AC||!S.sound||(G.demo&&!cafeOpen))return;const o=AC.createOscillator(),a=AC.createGain(),n=AC.currentTime;o.type=type;o.frequency.value=f;if(trill){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=34;lg.gain.value=trill;l.connect(lg).connect(o.frequency);l.start(n);l.stop(n+t)}a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(a).connect(AC.destination);o.start(n);o.stop(n+t)}
 const sfx={whistle:(t=.35)=>tone(2350,t,.05,'square',160),throw:()=>hiss(1400,.8,.15,.18),splash:()=>hiss(900,.5,.12,.3),catch:()=>tone(190,.09,.18,'sine'),post:()=>tone(520,.3,.2,'triangle'),cheer:()=>hiss(1000,.4,.35,2.6),ooh:()=>hiss(500,.7,.22,1.1),horn:()=>tone(196,.9,.12,'sawtooth')};
 /* ---------- match state ---------- */
 const dirOf=t=>t?-1:1;
@@ -610,10 +655,11 @@ function result(){const a=G.score,t=G.so?G.so.r.map(r=>r.filter(x=>x).length):a,
  if(cupMatch){const c=S.cup;if(!win){title='Knocked out';S.cup=null;btn='<button class="go" id="bA">New cup</button>';next=newCup}
   else if(c.r===2){title='Cup winners';S.cup=null;btn='<button class="go" id="bA">New cup</button>';next=newCup}
   else{const l=c.live,w=[c.club];const pow=i=>CLUBS[i].r.reduce((x,y)=>x+y)+R()*8;for(let i=2;i<l.length;i+=2)w.push(pow(l[i])>pow(l[i+1])?l[i]:l[i+1]);c.live=w;c.r++;btn=`<button class="go" id="bA">Go to the ${RN[c.r].toLowerCase()}</button>`;next=showCup}save()}
+ const pay=Math.round((win?100:40)+Math.min(60,a[0]*5)),cupWon=title==='Cup winners'?300:0,mine=G.id[0]===DREAM,coins=mine?Math.round(pay*[.8,1,1.4][S.dif]*[.7,1,1.3][S.len])+cupWon:0;S.coins+=coins;save();
  $('s1').textContent=$('s2').textContent='';note('');
- box(`<h2>${title}</h2><div class="num big">${f[0]} – ${f[1]}</div><p>${G.club[0].n} against ${G.club[1].n}${G.so?', '+t.join(' – ')+' in the shootout':''}</p><div>${row('Shots','shots')}${row('Saves','saves')}${row('Steals','steals')}${row('Sent out','out')}</div><div class="row">${btn}<button id="bM">Main menu</button></div>`);$('bA').onclick=next;$('bM').onclick=menu}
+ box(`<h2>${title}</h2><div class="num big">${f[0]} – ${f[1]}</div><p>${G.club[0].n} against ${G.club[1].n}${G.so?', '+t.join(' – ')+' in the shootout':''}</p><div>${row('Shots','shots')}${row('Saves','saves')}${row('Steals','steals')}${row('Sent out','out')}</div><p>${mine?`<b>You earned ${coins} coins${cupWon?', including 300 for the cup':''}.</b> You have ${S.coins}.`:'Play with your own team to earn coins for food.'}</p><div class="row">${btn}<button id="bF">Order food</button><button id="bM">Main menu</button></div>`);$('bF').onclick=openCafe;$('bA').onclick=next;$('bM').onclick=menu}
 const capSvg=c=>`<svg viewBox="0 0 46 38" aria-hidden="true"><path d="M5 27C3 10 13 3 23 3s20 7 18 24c-10 6-26 6-36 0Z" fill="${c.c}" stroke="#053b47" stroke-width="1.5"/><path d="M12 12c3-4 7-5 10-5" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><circle cx="37" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><path d="M11 31q12 8 24 0" fill="none" stroke="#053b47" stroke-width="1.5"/></svg>`;
-function drawMenu(){$('useD').innerHTML=capSvg(CLUBS[DREAM])+CLUBS[DREAM].n;$('useD').setAttribute('aria-pressed',S.club===DREAM);
+function drawMenu(){$('orderD').textContent='Order food ('+S.coins+' coins)';$('useD').innerHTML=capSvg(CLUBS[DREAM])+CLUBS[DREAM].n;$('useD').setAttribute('aria-pressed',S.club===DREAM);
  $('clubs').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
  $('stats').innerHTML=`<div>Overall</div><div class="num" id="mov">${teamOv(CLUBS[S.club])}</div>`+['Speed','Shooting','Defence','Keeper'].map((n,i)=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
  $('len').innerHTML=LEN.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.len}">${l/60} min</button>`).join('');
@@ -628,18 +674,47 @@ function drawTeam(){const q=S.dream.sq;$('half').style.setProperty('--cap',CLUBS
  $('caps').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.dream.cap}" aria-label="${c.s} colour" style="background:${c.c}"></button>`).join('');
  $('tov').textContent=teamOv(CLUBS[DREAM]);
  $('kind').innerHTML=KIND.map((k,i)=>`<button data-i="${i}" aria-pressed="${i===kind}">${k}</button>`).join('');
- $('ptitle').textContent='Choose your '+PLACE[slot][0].toLowerCase();
- $('pick').innerHTML=STARS.filter(p=>p.gk===!slot&&(!kind||p.icon===kind-1)).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" class="${['','icon','weak'][p.icon]}" aria-pressed="${at===slot}">${food(p.f)}<span class="nm">${p.n}<b class="num" aria-label="Overall ${p.ov}">${p.ov}</b></span><small>${['After '+p.w,'Icon, after '+p.w,'Invented beginner'][p.icon]}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():''}</small><div class="st">${bars(p)}</div></button>`}).join('')}
+ $('ptitle').textContent='Choose your '+PLACE[slot][0].toLowerCase()+' ('+S.own.length+' of '+STARS.length+' players found)';
+ const has=p=>S.own.includes(p.id);
+ $('pick').innerHTML=[...STARS.filter(has),...STARS.filter(p=>!has(p))].filter(p=>p.gk===!slot&&(!kind||p.icon===kind-1)).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" class="${['','icon','weak'][p.icon]}${has(p)?'':' lock'}" aria-pressed="${at===slot}">${food(p.f)}<span class="nm">${p.n}<b class="num" aria-label="Overall ${p.ov}">${p.ov}</b></span><small>${['After '+p.w,'Icon, after '+p.w,'Invented beginner'][p.icon]}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():has(p)?'':'. Order food to find them'}</small><div class="st">${bars(p)}</div></button>`}).join('')}
 const dreamed=()=>{setDream();save();drawTeam()};
 function openTeam(){S.club=DREAM;$('menu').hidden=true;$('tools').hidden=true;$('team').hidden=false;$('tname').value=S.dream.name;dreamed();$('team').scrollTop=0}
 function closeTeam(){$('team').hidden=true;$('tools').hidden=false}
 $('editD').onclick=openTeam;$('useD').onclick=()=>{S.club=DREAM;save();drawMenu();start(DREAM,3,true)};
 $('half').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;drawTeam();$('half').children[slot].focus({preventScroll:true});if(innerWidth<=640)$('ptitle').scrollIntoView({behavior:'smooth'})};
 // choosing someone who already plays swaps the two places
-$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=S.dream.sq,id=b.dataset.id,at=q.indexOf(id);if(at>=0)q[at]=q[slot];q[slot]=id;dreamed();$('pick').querySelector(`[data-id="${id}"]`).focus({preventScroll:true})};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=S.dream.sq,id=b.dataset.id,at=q.indexOf(id);if(!S.own.includes(id))return openCafe();if(at>=0)q[at]=q[slot];q[slot]=id;dreamed();$('pick').querySelector(`[data-id="${id}"]`).focus({preventScroll:true})};
 $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=+b.dataset.i;drawTeam();$('kind').children[kind].focus({preventScroll:true})};
 $('caps').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.dream.cap=+b.dataset.i;dreamed();$('caps').children[S.dream.cap].focus()};
 $('tname').oninput=e=>{S.dream.name=e.target.value;setDream();save()};
+/* ---------- restaurant: orders are the packs ---------- */
+// odds in percent for [beginner, food star, icon]; the banquet's first dish is always an icon
+const MEALS=[{n:'Snack',c:60,q:1,o:[40,52,8]},{n:'Lunch',c:150,q:3,o:[30,58,12]},{n:'Banquet',c:350,q:3,o:[0,70,30],sure:true}],REFUND=[40,100,20],KN=['Food star','Icon','Beginner'];
+let order=null,tick=0;
+const later=(f,ms)=>{const t=++tick;setTimeout(()=>t===tick&&cafeOpen&&f(),ms)};
+function openCafe(){audio();paused=true;cafeOpen=true;order=null;for(const i of['menu','team','box','hud','pse','tools'])$(i).hidden=true;$('touch').classList.remove('on');note('');$('s1').textContent=$('s2').textContent='';$('cafe').hidden=false;offer()}
+function offer(){order=null;const w=$('wtr').className;w.baseVal='snap';$('wtr').getBoundingClientRect();w.baseVal='in';$('serve').innerHTML=`<div class="top"><h1>What would you like?</h1><div>You have <span class="num">${S.coins}</span> coins</div></div><p>Every dish is a player. Win coins by playing matches with your own team; nothing here costs real money.</p>
+ <div id="meals">${MEALS.map((m,i)=>`<button data-i="${i}" ${S.coins<m.c?'disabled':''}><span class="num">${m.n}</span><span>${m.c} coins</span><small>${m.q===1?'1 dish':m.q+' dishes'}${m.sure?', the first always an icon. Others':'. Each'}: ${[[2,'icon'],[1,'food star'],[0,'beginner']].filter(([k])=>m.o[k]).map(([k,n])=>m.o[k]+'% '+n).join(', ')}</small></button>`).join('')}</div>
+ <div class="row"><button id="cTeam">Build your team</button><button id="cMenu">Main menu</button></div>`;
+ $('meals').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(MEALS[b.dataset.i])};$('cTeam').onclick=()=>{closeCafe();menu();openTeam()};$('cMenu').onclick=()=>{closeCafe();menu()}}
+function closeCafe(){tick++;cafeOpen=false;order=null;$('cafe').hidden=true;$('tools').hidden=false;paused=false}
+function cook(m){const got=[];for(let i=0;i<m.q;i++){let x=R()*100,k=0;while(k<2&&x>=m.o[k])x-=m.o[k++];if(m.sure&&!i)k=2;const pool=STARS.filter(p=>p.icon===[2,0,1][k]&&!got.some(d=>d.p===p)),p=pool[0|R()*pool.length],isNew=!S.own.includes(p.id);
+  if(isNew)S.own.push(p.id);else S.coins+=REFUND[p.icon];got.push({p,isNew})}return got}
+// the whole order is paid for and saved before the first dish comes out, so closing the page loses nothing
+function buy(m){if(S.coins<m.c)return;S.coins-=m.c;const d=cook(m);save();order={m,d,i:0};$('wtr').className.baseVal='go in out';wait('<h1 class="num">Coming right up</h1><p>Your order is off to the kitchen.</p>');later(bring,calm?50:950)}
+const wait=(h,b='')=>{$('serve').innerHTML=`<div id="dish" aria-live="polite">${h}</div><div class="row">${b}</div>`};
+function bring(){const w=$('wtr').className,{d,i}=order,{p}=d[i],n=d.length;w.baseVal='snap';$('wtr').getBoundingClientRect();$('food').innerHTML=food(p.f).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+ $('rays').innerHTML=[...Array(12)].map((_,k)=>`<path d="M450 195 435 20h30Z" transform="rotate(${k*30} 450 195)" fill="${['#8ff0ea','#ffd92e','#a9b5b3'][p.icon]}" fill-opacity=".55"/>`).join('');
+ w.baseVal='go in';wait(`<h1 class="num">Here comes ${n>1?'dish '+(i+1)+' of '+n:'your snack'}</h1><p>The waiter is on the way.</p>`);
+ later(()=>{w.baseVal='in';tone(1568,.7,.12,'sine');wait(`<h1 class="num">Your ${order.m.n.toLowerCase()} is served</h1><p>Tap the silver lid to see who it is.</p>`,'<button class="go" id="cLift">Lift the lid</button>');order.ready=true;$('cLift').onclick=lift;$('cLift').focus()},calm?50:1500)}
+function lift(){if(!order||!order.ready)return;order.ready=false;const{d,i}=order,{p,isNew}=d[i],last=i===d.length-1;$('wtr').className.baseVal='in open';p.icon===1?sfx.cheer():p.icon===2?sfx.ooh():tone(880,.5,.15,'triangle');
+ // offer a swap with the weakest teammate who can play the same role
+ const q=S.dream.sq,at=p.gk?0:[1,2,3,4,5,6].reduce((a,b)=>STAR[q[b]].ov<STAR[q[a]].ov?b:a),old=STAR[q[at]],up=!q.includes(p.id)&&p.ov>old.ov;
+ wait(`<h1 class="num">${p.n}, ${p.ov}</h1><p>${KN[p.icon]}, ${p.gk?'keeper':'outfield'}${p.w?', after '+p.w:''}. ${isNew?'New player for your team.':'You already have them, so you get '+REFUND[p.icon]+' coins back.'}</p>`,
+  (up?`<button id="cPut">Swap in for ${old.n.split(' ')[1]} (${old.ov})</button>`:'')+`<button class="go" id="cNext">${last?'Finish':'Next dish'}</button>`);
+ if(up)$('cPut').onclick=()=>{q[at]=p.id;setDream();save();$('cPut').disabled=true;$('cPut').textContent='In your team';$('cNext').focus()};
+ $('cNext').onclick=()=>{$('cNext').disabled=true;$('wtr').className.baseVal='go in out open';later(()=>{if(last)offer();else{order.i++;bring()}},calm?50:950)};$('cNext').focus()}
+$('lid').addEventListener('click',lift);$('orderD').onclick=$('tfood').onclick=openCafe;
 $('tback').onclick=()=>{closeTeam();menu()};$('tplay').onclick=()=>{closeTeam();$('play').click()};
 $('play').onclick=()=>{cupMatch=false;let o;do o=0|R()*8;while(o===S.club);begin(o)};
 $('cup').onclick=()=>{audio();S.cup?showCup():newCup()};
@@ -656,6 +731,6 @@ function frame(t){const d=Math.min(.1,(t-last)/1000);last=t;
  const vis=W/s/2,lim=Math.max(0,HX+2.2-vis),off=G.demo&&W>900?-250/s:0,ct=cl(G.ball.x,-lim,lim)+off;cam+=(ct-cam)*(1-Math.exp(-4*d));
  cy=Ht>W?Ht*(G.demo&&W<=640?.13:.45):Ht*.565;draw();hud();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.eggbeater={get G(){return G},start,step,begin,startPen,P,S,down,up,shoot,give,inp};
+window.eggbeater={cook,MEALS,get G(){return G},start,step,begin,startPen,P,S,down,up,shoot,give,inp};
 }
 </script></body></html>
