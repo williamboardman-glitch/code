@@ -40,7 +40,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const ROW=.92,UP=.52,NR=13,conc=[M('#8d949a',{roughness:.95}),M('#7f868c',{roughness:.95})];
  for(let k=0;k<NR;k++){const y=.25+k*UP;add(new T.BoxGeometry(60,y+.3,ROW),conc[k%2],[0,y/2,-PZ-3.4-k*ROW],false);for(const d of[-1,1])add(new T.BoxGeometry(ROW,y+.3,40),conc[k%2],[d*(PX+4.6+k*ROW),y/2,3],false)}
  let crowdM=null;
- if(crowd){const cols=8,cw=128,ch=192,rt=new T.WebGLRenderTarget(cols*cw,2*ch,{type:T.HalfFloatType,samples:4,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),q=new T.Scene(),cam=new T.OrthographicCamera(-.62,.62,1.30,-.56,.1,10);cam.position.set(.5,1.3,5);cam.lookAt(0,.3,0);q.environment=S.environment;q.environmentIntensity=.75;const l=new T.DirectionalLight('#fff0d8',2.4);l.position.copy(sunDir);l.position.z=1;q.add(l);
+ if(crowd){const cols=8,cw=256,ch=384,rt=new T.WebGLRenderTarget(cols*cw,2*ch,{type:T.HalfFloatType,samples:4,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),q=new T.Scene(),cam=new T.OrthographicCamera(-.62,.62,1.30,-.56,.1,10);cam.position.set(.5,1.3,5);cam.lookAt(0,.3,0);q.environment=S.environment;q.environmentIntensity=.75;const l=new T.DirectionalLight('#fff0d8',2.4);l.position.copy(sunDir);l.position.z=1;q.add(l);
   const m=new Swimmer();m.g.scale.setScalar(1);q.add(m.g);const shirt=['#a8483d','#e4e1d8','#2f4460','#c9a550','#5b7f70','#7c4a58','#7d93ab','#33363c'],leg=['#2b3444','#4b5563','#7b6a55','#1f2937'],hair=['#1b130e','#3a2617','#6b4a2b','#120e0c','#8a6a3f','#2a1c14'],tn=['#f0cdb2','#d9a27c','#b07750','#7a4a30','#4f2f20','#e6b896'];
   const sit={...copy(POSES.BASE),hy:0,p:-.06,b:.1,R:[.02,-.42,.26],L:[-.02,-.42,.26],k:0,kk:.3},stand={...sit,p:-.1,R:[-.12,.5,.1],L:[.16,.46,.1],Re:[-.9,0,0],Le:[.9,0,0],np:-.1,Rp:[0,0,1],Lp:[0,0,1]};
   r.setRenderTarget(rt);r.setClearColor(0,0);r.clear();r.autoClear=false;const tm=r.toneMapping;for(let j=0;j<2;j++)for(let i=0;i<cols;i++){m.dress({v:[0,3,1,4,2,3,0,4][i],tone:tn[(i*5+j)%6],deep:[0,.1,.5,1,1,0][(i*5+j)%6],col:shirt[(i+j*3)%8],ink:hair[(i*3+j)%6],num:'',civ:1,legs:leg[i%4]});mixTo(m.rig.cur,j?stand:sit,1);m.leg=i;m.kick=0;m.apply(j?stand:sit,99,1);m.sun(sunDir);m.g.rotation.y=(i%3-1)*.35;rt.viewport.set(i*cw,j*ch,cw,ch);rt.scissorTest=true;rt.scissor.set(i*cw,j*ch,cw,ch);r.setRenderTarget(rt);r.render(q,cam)}
@@ -68,8 +68,8 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const men=[...Array(14)].map(()=>{const m=new Swimmer();S.add(m.g);return m});
  const cam=new T.PerspectiveCamera(30,1,.08,140),look=new V3(),eye=new V3(),want=new V3(),wl=new V3();let W=1,H=1,ratio=1,rt=null,match=null,time=0,snap=true,push=0,wasFp=false;const seen=new WeakSet();
  const q={level:2,ratio:Math.min(2,devicePixelRatio||1)};
- function resize(w,h){W=w;H=h;ratio=q.ratio;r.setPixelRatio(ratio);r.setSize(w,h,false);const pw=Math.floor(w*ratio),ph=Math.floor(h*ratio);rt?.depthTexture.dispose();rt?.dispose();const d=new T.DepthTexture(pw,ph,T.UnsignedIntType);rt=new T.WebGLRenderTarget(pw,ph,{type:T.HalfFloatType,samples:q.level>0?4:0,depthTexture:d});cam.aspect=w/h;cam.updateProjectionMatrix();sun.shadow.map?.dispose();sun.shadow.map=null;const n=[1024,1536,2048][q.level];sun.shadow.mapSize.set(n,n);W3.u.ssr.value=q.level>1?1:0}
- function quality(l,rat){q.level=l;q.ratio=rat;resize(W,H)}
+ function resize(w,h){W=w;H=h;ratio=q.ratio;r.setPixelRatio(ratio);r.setSize(w,h,false);const pw=Math.floor(w*ratio),ph=Math.floor(h*ratio);rt?.depthTexture.dispose();rt?.dispose();const d=new T.DepthTexture(pw,ph,T.UnsignedIntType);rt=new T.WebGLRenderTarget(pw,ph,{type:T.HalfFloatType,samples:q.level>0?(ratio>1.6*(devicePixelRatio||1)?2:4):0,depthTexture:d});cam.aspect=w/h;cam.updateProjectionMatrix();sun.shadow.map?.dispose();sun.shadow.map=null;const n=[1024,1536,2048,4096][q.level];sun.shadow.mapSize.set(n,n);W3.u.ssr.value=q.level>1?1:0}
+ function quality(l,rat,w=W,h=H){W=w;H=h;q.level=l;q.ratio=Math.min(rat,r.capabilities.maxTextureSize/Math.max(W,H,1));resize(W,H)}
  const A=new V3(),B=new V3(),pose0=copy(POSES.BASE),reachR={p:new V3(),w:0},reachL={p:new V3(),w:0},UPY=new V3(0,1,0);
  const hold=new V3(),rel={k:0,o:new V3()};let lastO=null,lastAge=0;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -109,6 +109,8 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(fast>.02){if(own)mixTo(o,POSES.HOLD,1);swim(fast,own);rate=26}
   else if(own){mixTo(o,POSES.HOLD,1);ride();o.R[0]+=.03*si;o.L[0]=.32+.13*si;o.Lp[0]=-.6*co}
   else if(b.o&&b.o.t!==p.t&&Math.hypot(b.o.x-p.x,b.o.y-p.y)<2.4){mixTo(o,POSES.MARK,1);ride();watch();o.R[1]+=.1+Math.sin(time*3+p.i)*.06;o.L[0]=.30+.12*si;o.Lp[0]=-.5*co}
+  // strong legs lift a swimmer higher to shoot, block and save
+  if((p.arm>0||charging||m.move==='throw'||m.move==='lob')&&!p.ex)o.hy+=((p.r?.[8]||3)-3)*.045;
   // ease from one kind of movement into the next, then follow it closely
   m.rt=m.rt===undefined||rate>14&&rate!==26?rate:m.rt+(rate-m.rt)*(1-Math.exp(-5*dt));rate=m.rt;
   // where the body is and which way it faces
