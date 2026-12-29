@@ -369,6 +369,11 @@ const BACK=.75;
 function flourish(p){p.back=BACK;if(human(p.t)&&!calm)G.slow=.55;
  for(const l of[.6,.85,1.1])G.fx.push({ring:1,x:p.x,y:p.y,z:0,vx:0,vy:0,vz:0,l,m:l});
  for(let i=0;i<30;i++){const a=p.f+i/30*6.28,v=3+R()*2.6;G.fx.push({x:p.x+Math.cos(a)*1.3,y:p.y+Math.sin(a)*1.3,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:2.5+R()*3.2,l:1,m:1})}sfx.splash()}
+// the skip shot's show, set off where the ball hits the water. Looks only, as with the backhand
+function crash(b){if(b.last&&human(b.last.t)&&!calm)G.slow=.6;const v=H(b.vx,b.vy)||1,ux=b.vx/v,uy=b.vy/v;
+ G.fx.push({ring:1,crown:1,x:b.x,y:b.y,z:0,vx:0,vy:0,vz:0,l:.8,m:.8});
+ for(const l of[.5,.75,1,1.3])G.fx.push({ring:1,x:b.x,y:b.y,z:0,vx:0,vy:0,vz:0,l,m:l});
+ for(let i=0;i<40;i++){const a=R()*6.28,q=.6+R()*2,k=R()*3.5;G.fx.push({x:b.x+Math.cos(a)*.3,y:b.y+Math.sin(a)*.3,z:.1,vx:Math.cos(a)*q+ux*k,vy:Math.sin(a)*q+uy*k,vz:3+R()*4.5,l:1.1,m:1.1})}sfx.splash();sfx.post()}
 // widest sideways miss in metres; the aim ring is drawn at this size
 const spread=(p,pow,kind,skill)=>{const D=H(dirOf(p.t)*HX-p.x,p.y);return(p.sty==='sniper'?.6:1)*(kind==='back'?(.12+Math.max(0,D-3)*.75)*skill:1.3*((.12+D*.045+(gap(p,p.t)<1.2?.28:0))*(1.49-p.r[1]*.16)*skill+(pow>.93?.35:0)))};
 // kind: 'back' is a backhand (shielded from pressure, late for the keeper to read, wild from range); 'skip' bounces off the water
@@ -380,7 +385,7 @@ function shoot(p,aim,pow,lob,skill=1,kind=''){const d=dirOf(p.t),gx=d*HX,D=H(gx-
  if(p.sty==='cannon'&&!lob)v*=1.16;
  let ex=gx;if(kind==='skip'){const u=.72;ex=p.x+(gx-p.x)*u;ty=p.y+(ty+(R()-.5)*.35-p.y)*u;tz=0}
  if(kind==='back')flourish(p);
- if(human(p.t)&&kind)kind==='back'?say('Backhand','',.75):say('','Skip shot',.7);
+ if(human(p.t)&&kind)say(kind==='back'?'Backhand':'Skip shot','',.75);
  G.stats.shots[p.t]++;toss(p,ex,ty,tz,v,{shot:true,lob,kind});if(G.phase==='pen'){G.penK=2;if(!G.so)G.phase='play'}}
 /* ---------- spin and fake ---------- */
 const TAP=.15,SPIN_T=1.8,SPIN_M=.35;
@@ -417,7 +422,7 @@ function startPen(t,s){const d=dirOf(t),k=P(1-t,0);G.phase='pen';G.pt=0;G.aim=0;
 /* ---------- results ---------- */
 function goal(t){G.score[t]++;G.cheer=2.5;splash(G.ball.x,G.ball.y,26);sfx.whistle(.5);sfx.cheer();note('');
  if(G.so)return soDone(true);
- const w=G.ball.last;G.phase='goal';G.pt=2.3;G.next=1-t;say(w&&w.t===t&&G.ball.kind==='back'?'Backhand goal':'Goal',w&&w.t===t&&w.nm?w.nm:G.club[t].s+(w&&w.t===t?', number '+(w.i+1):''),2)}
+ const w=G.ball.last;G.phase='goal';G.pt=2.3;G.next=1-t;say(w&&w.t===t&&{back:'Backhand goal',skip:'Skip shot goal'}[G.ball.kind]||'Goal',w&&w.t===t&&w.nm?w.nm:G.club[t].s+(w&&w.t===t?', number '+(w.i+1):''),2)}
 function out(){const b=G.ball,l=b.last?b.last.t:0;if(G.so&&G.phase==='pen')return soDone(false);
  if(Math.abs(b.x)>=HX){const def=b.x>0?1:0;sfx.ooh();if(l===def){const w=near(1-def,b.x,b.y);w.x=dirOf(1-def)*(HX-2);w.y=(b.y<0?-1:1)*(HY-1);restart(w,'Corner')}else restart(P(def,0),'')}
  else{const w=near(1-l,b.x,b.y);w.x=cl(b.x,-HX+1,HX-1);w.y=Math.sign(b.y)*(HY-.7);restart(w,'Out of play')}}
@@ -474,7 +479,7 @@ function keeper(p,dt){const b=G.ball,d=dirOf(p.t),gx=-d*HX,sk=human(p.t)||G.demo
 function ballStep(dt){const b=G.ball;b.cd-=dt;b.age+=dt;
  if(b.o){const p=b.o;p.held+=dt;const up=(G.cur===p&&G.chg>=0)||p.arm>0;b.x=p.x+Math.cos(p.f)*(up?-.1:.62);b.y=p.y+Math.sin(p.f)*(up?-.1:.62);b.z=up?1.25:.12;b.vx=p.vx;b.vy=p.vy;return}
  const px=b.x,py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.spin+=dt*8;
- if(b.z>0||b.vz>0){b.vz-=GR*dt;b.z+=b.vz*dt;if(b.z<=0){const v=H(b.vx,b.vy);splash(b.x,b.y,cl(v,3,12));if(v>7&&b.vz<-1.5){b.z=.01;b.vz*=-.42;b.vx*=.8;b.vy*=.8}else{b.z=b.vz=0;b.vx*=.4;b.vy*=.4;b.to=null}sfx.splash()}}
+ if(b.z>0||b.vz>0){b.vz-=GR*dt;b.z+=b.vz*dt;if(b.z<=0){const v=H(b.vx,b.vy);splash(b.x,b.y,cl(v,3,12));if(v>7&&b.vz<-1.5){if(b.kind==='skip'&&b.shot)crash(b);b.z=.01;b.vz*=-.42;b.vx*=.8;b.vy*=.8}else{b.z=b.vz=0;b.vx*=.4;b.vy*=.4;b.to=null}sfx.splash()}}
  else{const k=Math.exp(-1.6*dt);b.vx*=k;b.vy*=k;if(H(b.vx,b.vy)<3)b.shot=false}
  const v=H(b.vx,b.vy);
  if(b.shot&&!b.tested&&b.last){const k=P(1-b.last.t,0);
@@ -640,14 +645,24 @@ function aimDraw(c){const b=G.ball,pen=G.phase==='pen';if(G.demo||!c||b.o!==c||c
  const rr=Math.max(.24,Math.min(1.6,spread(c,pow,kind,AIM[S.dif])))*s*KY;ell(tx,yy,rr*.6,rr,hot?'#e8371f44':'#ffe14d44');g.strokeStyle='#053b47';g.lineWidth=s*.16;g.beginPath();g.ellipse(tx,yy,rr*.6,rr,0,0,7);g.stroke();g.strokeStyle=col;g.lineWidth=s*.08;g.stroke();circ(tx,yy,s*.1,col)}
 // the sheet of water that follows the arm round
 function whip(x,y,F,u){const a=1-u;g.lineCap='round';for(let i=0;i<14;i++){const q=i/14,f0=F-q*2.7,f1=f0-.24,rad=s*(1.45+q*.45);g.strokeStyle=`rgba(${i%2?'255,255,255':'143,240,234'},${(1-q)*a*.95})`;g.lineWidth=s*(.5*(1-q)+.06);g.beginPath();g.moveTo(x+Math.cos(f0)*rad,y+Math.sin(f0)*KY*rad);g.lineTo(x+Math.cos(f1)*rad,y+Math.sin(f1)*KY*rad);g.stroke()}}
+// a crown of water: a ring of curved points that shoots up, spreads and falls back
+function crown(f){const u=1-f.l/f.m,h=Math.sin(Math.PI*Math.min(1,u*1.1+.12))*s*2.7,w=s*(.65+u*1.2),x=X(f.x),y=Y(f.y),n=8;
+ for(const[back,c]of[[1,`rgba(143,240,234,${.75*(1-u*.7)})`],[0,`rgba(255,255,255,${.85*(1-u*.7)})`]]){g.fillStyle=c;g.beginPath();
+  for(let i=0;i<=n;i++){const a=(back?Math.PI:0)+i/n*Math.PI,a2=a+Math.PI/n/2,bx=x+Math.cos(a)*w,by=y+Math.sin(a)*w*.45;i?g.lineTo(bx,by):g.moveTo(bx,by);
+   if(i<n){const k=.7+.3*Math.sin(i*2.4+back),tx=x+Math.cos(a2)*w*1.45,ty=y+Math.sin(a2)*w*.6-h*k;g.quadraticCurveTo(bx,by-h*k*.6,tx,ty);const a3=a+Math.PI/n;g.quadraticCurveTo(x+Math.cos(a3)*w,y+Math.sin(a3)*w*.45-h*k*.45,x+Math.cos(a3)*w,y+Math.sin(a3)*w*.45)}}
+  g.fill()}
+ ell(x,y,w*1.05,w*.45,`rgba(255,255,255,${.5*(1-u)})`)}
+// a bright tail behind the ball and the white line it scores across the water
+function comet(r){const n=trail.length;for(let i=1;i<n;i++){const k=i/n,a=trail[i-1],b=trail[i];line([[X(a[0]),Y(a[1])],[X(b[0]),Y(b[1])]],`rgba(255,255,255,${k*.8})`,r*(.4+(1-k)*1.8));
+  const p=[[X(a[0]),Y(a[1],a[2]+.12)],[X(b[0]),Y(b[1],b[2]+.12)]];line(p,`rgba(143,240,234,${k*.8})`,r*k*2.8);line(p,`rgba(255,255,255,${k*.95})`,r*k*1.5)}}
 // two strands twisting round the ball's path
 function ribbon(r){const n=trail.length;if(n<3)return;for(const e of[-1,1])for(let i=1;i<n;i++){const k=i/n,P=j=>{const t=trail[j],o=trail[Math.max(0,j-1)],q=trail[Math.min(n-1,j+1)],dx=X(q[0])-X(o[0]),dy=Y(q[1],q[2])-Y(o[1],o[2]),D=H(dx,dy)||1,w=Math.sin(t[3]*2.2)*e*r*(1.5-.7*j/n);return[X(t[0])-dy/D*w,Y(t[1],t[2]+.12)+dx/D*w]};line([P(i-1),P(i)],`rgba(${e>0?'255,225,77':'255,255,255'},${k*.95})`,r*(.15+k*.55))}}
 const trail=[];
 function ballDraw(){const b=G.ball,x=X(b.x),y=Y(b.y,b.z+.12),r=s*.27;
- if(!b.o){ell(x,Y(b.y)+s*.06,r*1.05,r*.5,'#053b4755');if(b.shot){const tw=b.kind==='back',e=trail[trail.length-1];if(!e||H(e[0]-b.x,e[1]-b.y)>.05)trail.push([b.x,b.y,b.z,(e?e[3]+H(e[0]-b.x,e[1]-b.y):0)]);while(trail.length>(tw?26:9))trail.shift();if(tw){circ(x,y,r*1.55,'#ffe14d55');ribbon(r)}else trail.forEach((t,i)=>circ(X(t[0]),Y(t[1],t[2]+.12),r*i/10,'#ffffff66'))}else trail.length=0}else trail.length=0;
+ if(!b.o){ell(x,Y(b.y)+s*.06,r*1.05,r*.5,'#053b4755');if(b.shot){const tw=b.kind==='back'||b.kind==='skip',e=trail[trail.length-1];if(!e||H(e[0]-b.x,e[1]-b.y)>.05)trail.push([b.x,b.y,b.z,(e?e[3]+H(e[0]-b.x,e[1]-b.y):0)]);while(trail.length>(tw?26:9))trail.shift();if(b.kind==='skip'){comet(r);circ(x,y,r*1.6,'#c9fffb77')}else if(tw){circ(x,y,r*1.55,'#ffe14d55');ribbon(r)}else trail.forEach((t,i)=>circ(X(t[0]),Y(t[1],t[2]+.12),r*i/10,'#ffffff66'))}else trail.length=0}else trail.length=0;
  circ(x,y,r,'#f2b90c');circ(x-r*.12,y-r*.14,r*.84,'#ffe14d');g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.translate(x,y);g.rotate(b.spin);g.strokeStyle='#8a5a00';g.lineWidth=Math.max(1,r*.12);for(const e of[-1,1]){g.beginPath();g.arc(e*r*1.25,0,r*.95,0,7);g.stroke()}g.beginPath();g.moveTo(0,-r);g.lineTo(0,r);g.stroke();g.restore()}
 function draw(){g.setTransform(dpr,0,0,dpr,0,0);pat=pat||g.createPattern(tile,'repeat');
- pool();for(const f of G.fx)if(f.ring){g.strokeStyle=`rgba(255,255,255,${f.l/f.m*.6})`;g.lineWidth=s*.06;const r=(1-f.l/f.m)*1.3+.3;g.beginPath();g.ellipse(X(f.x),Y(f.y),r*s,r*s*KY*.8,0,0,7);g.stroke()}
+ pool();for(const f of G.fx)if(f.ring&&!f.crown){g.strokeStyle=`rgba(255,255,255,${f.l/f.m*.6})`;g.lineWidth=s*.06;const r=(1-f.l/f.m)*1.3+.3;g.beginPath();g.ellipse(X(f.x),Y(f.y),r*s,r*s*KY*.8,0,0,7);g.stroke()}
  rope(-HY);goalDraw(-1);goalDraw(1);
  const L=[...G.ps.map(p=>({y:p.y,f:()=>man(p)})),{y:G.ball.o?G.ball.o.y+(Math.sin(G.ball.o.f)>-.2?.01:-.01):G.ball.y,f:ballDraw}].sort((a,b)=>a.y-b.y);let done=false;
  for(const o of L){if(!done&&o.y>GW){goalDraw(-1,1);goalDraw(1,1);done=true}o.f()}if(!done){goalDraw(-1,1);goalDraw(1,1)}
@@ -655,6 +670,7 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);pat=pat||g.createPattern(tile,'r
  const c=G.cur;if(!G.demo&&G.phase==='play'&&G.ball.o===c&&c){const m=bestMate(c,inp.x,inp.y);if(m){const q=m.q;g.setLineDash([s*.2,s*.2]);g.strokeStyle='#ffffffcc';g.lineWidth=s*.08;g.beginPath();g.ellipse(X(q.x),Y(q.y)+s*.14,s*.85,s*.5,0,0,7);g.stroke();g.setLineDash([])}}
  aimDraw(c);
  for(const f of G.fx)if(!f.ring)circ(X(f.x),Y(f.y,f.z),s*.06*(1+f.l),'#ffffffcc');
+ for(const f of G.fx)if(f.crown)crown(f);
  rope(HY);spinDraw();
  if(!G.demo&&W/s<27){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Math.min(Y(HY+1.1)+14,Ht-h-stick.offsetHeight-22):Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#17bccd';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===G.cur?5.5:4.2,p===G.cur?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(G.ball.x),my(G.ball.y),3,'#ffe14d')}}
 /* ---------- interface ---------- */
