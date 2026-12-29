@@ -8,7 +8,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const D=await(await fetch(new URL('./swimmers.json',import.meta.url))).json();
  const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.info.autoReset=false;
  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,cl=(v,a,b)=>v<a?a:v>b?b:v;
- const S=new T.Scene(),sunDir=new V3(-.42,.80,.43).normalize(),W3=makeWater(r,sunDir),kit=await loadKit(D,W3.waves,sunDir),{Swimmer,at,LEN,POSES,mixTo,copy}=kit;
+ const S=new T.Scene(),sunDir=new V3(-.42,.80,.43).normalize(),W3=makeWater(r,sunDir),kit=await loadKit(D,W3.waves,sunDir),{Swimmer,at,crawl,LEN,POSES,mixTo,copy}=kit;
  // light: a bright sky that everything reflects, and the sun
  {const sky=new T.Scene();sky.add(new T.Mesh(new T.SphereGeometry(10,32,20),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{sun:{value:sunDir},dusk:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;${SKY}void main(){vec3 n=normalize(d);gl_FragColor=vec4(n.y>0.?skyCol(n):mix(vec3(.45,.55,.58),vec3(.10,.42,.50),smoothstep(0.,-.35,n.y)),1.);}`})));const p=new T.PMREMGenerator(r);S.environment=p.fromScene(sky,.02).texture;S.environmentIntensity=.62}
  const sun=new T.DirectionalLight('#fff0d8',3.0);sun.castShadow=true;sun.shadow.bias=-.0006;sun.shadow.normalBias=.025;S.add(sun,sun.target);
@@ -74,8 +74,14 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   if(lastO===p&&!b.o&&b.last===p&&b.age<.2&&pr.age!==b.shotId){m.start(b.shot?(b.kind==='back'?'back':b.kind==='skip'?'skip':b.lob?'lob':'throw'):'pass');pr.age=b.shotId}
   if((p.fcd||0)>(pr.fcd||0)+1)m.start('fake');if((p.roll||0)>(pr.roll||0)+.2)m.start('roll');if((p.tk||0)>(pr.tk||0)+.4&&!own)m.start('steal');pr.fcd=p.fcd;pr.roll=p.roll;pr.tk=p.tk;
   if(m.move){m.t+=dt;if(m.t>LEN[m.move]||(p.stun>0&&m.move!=='fake')||(m.move==='fake'&&!own))m.move=''}
-  m.leg+=dt*(9+3*Math.min(1,sp));m.kick=p.ph*2.1;const st=p.ph*.72,fast=cl((sp-.7)/1.1,0,1);
-  mixTo(o,POSES.BASE,1);o.R[1]+=Math.sin(m.leg*.55)*.05;o.L[1]-=Math.sin(m.leg*.55)*.05;o.hy+=Math.sin(m.leg*.5+p.i)*.02;
+  // swim or tread: it takes a moment to change over, and small changes of speed do not flick between the two
+  const go=sp>1.35||(!!m.crawling&&sp>.75);m.crawling=go;m.sw=snap?+go:(m.sw||0)+(+go-(m.sw||0))*(1-Math.exp(-7*dt));
+  const fast=m.sw,hard=cl((sp-1)/3,0,1),st=p.ph*.72,u=st/6.28318+p.i*.137;m.leg+=dt*(5.6+3.2*m.rig.cur.kk);m.kick=u*3*6.28318;
+  // treading: hands scull in and out just under the surface, the body rides up on every kick, and the head follows the ball
+  mixTo(o,POSES.BASE,1);const sc=m.leg*.62,si=Math.sin(sc),co=Math.cos(sc),calmly=1-hard;for(const[S,e]of[['R',-1],['L',1]]){o[S][0]=e*(.30+.15*si);o[S][1]=-.23+.035*Math.sin(sc*2);o[S][2]=.36+.05*co;o[S+'p'][0]=-e*.62*co;o[S+'p'][1]=-1;o[S+'p'][2]=.15}
+  const ride=(k=1)=>{o.hy+=(.020*Math.cos(m.leg*2)+.012*Math.sin(time*1.1+p.i*2))*k;o.lr+=.07*Math.sin(m.leg)*k;o.r+=.035*Math.cos(m.leg)*k;o.p+=.03*Math.sin(m.leg*2)*k},watch=()=>{if(!own)o.ny=-cl(wrap(Math.atan2(b.y-p.y,b.x-p.x)-m.yaw),-1.15,1.15)*.85};
+  o.p+=cl(sp*.22,0,.3);ride();watch();m.bank=(m.bank||0)+(cl(wrap(p.f-m.yaw)*1.2,-.35,.35)-(m.bank||0))*(1-Math.exp(-6*dt));
+  const swim=(k,ball)=>{mixTo(o,crawl(CR,u,ball,hard,m.bank),k);if(!ball&&k>.5&&p.i%2)o.np=-.02};
   let dy=0,turn=0;
   if(p.ex>0){o.hy=-.55}
   else if(m.move){mixTo(o,at(m.move,m.t),1);rate=m.move==='steal'?16:30;if(m.move==='back')turn=Math.PI*kit.ease((m.t-.12)/.42)}
@@ -84,7 +90,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(G.spin&&G.spin.q===p){mixTo(o,POSES.GRAPPLE,1);o.r=-Math.sin(time*9)*.14;rate=12}
   else if(p.stun>0){mixTo(o,POSES.HURT,1);if(p.dizzy>0){o.r=Math.sin(time*6)*.35;o.np=-.2+Math.cos(time*6)*.3;o.ny=Math.sin(time*6)*.5}rate=11}
   else if(!p.i&&!own){const gx=p.t?HX:-HX,inc=b.shot&&!b.o&&b.last?.t!==p.t,near=b.x*Math.sign(gx)>2;
-   if(p.rush>0&&sp>1){swim(o,st,1,p);o.hy+=.06}else{mixTo(o,near||G.phase==='pen'?POSES.READY:POSES.BASE,1);const w=Math.sin(time*5.2+p.t);o.R[1]+=w*.05;o.L[1]-=w*.05;o.hy+=Math.abs(w)*.03}
+   if(p.rush>0&&sp>1){swim(1,false);o.hy+=.03;o.np=-.15}else{if(near||G.phase==='pen'){mixTo(o,POSES.READY,1);ride(1.2)}const w=Math.sin(time*5.2+p.t);o.R[1]+=w*.05;o.L[1]-=w*.05;o.hy+=Math.abs(w)*.03}
    if(inc||p.arm>.02&&!b.o||p.arm>.2){let ty=b.y,tz=b.z;const t=inc?(p.x-b.x)/(b.vx||1e-3):0;if(t>0&&t<1.2){ty=b.y+b.vy*t;tz=b.z+b.vz*t-4.9*t*t}else if(b.o===p){ty=p.y;tz=1}ty=cl(ty-p.y,-1.7,1.7);tz=cl(tz,.1,1.75);const lat=ty*(p.t?-1:1),side=-lat,go=t>.45?.35:1;// lat: + is the keeper's right
     const s=cl(Math.abs(lat)/1.1,0,1)*go;mixTo(o,POSES.SAVE,go);o.hy=-.40+cl(tz-.35,0,1)*.36*go+s*.05;o.r=cl(lat*.85,-1.0,1.0)*go;m.lunge=side*.34*go;
     if(go===1){A.set(p.x+Math.cos(p.f)*.35,tz,p.y+ty);for(const[re,k]of[[reachR,lat>-.25?1:.55],[reachL,lat<.25?1:.55]]){re.p.copy(A);re.w=k;re.world=1}}rate=15}
@@ -92,9 +98,11 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(p.arm>0&&!own){mixTo(o,POSES.BLOCK,1);o.R[0]-=.02;rate=14}
   else if(charging||pen){const k=c.kind,g=Math.max(0,G.chg);mixTo(o,k==='back'?POSES.BACKHOLD:k==='skip'?POSES.SIDE:POSES.COCK,1);o.hy+=g*.10;o.tw-=(k==='back'?-.2:.2)*g;o.hy+=Math.sin(time*8)*.012;if(c.fp){mixTo(o,POSES.EYES,1);fpCam();reachR.p.copy(FPV.h);reachR.p.x-=g*.16;reachR.p.y+=g*.05+Math.sin(time*1.7)*.008;reachR.p.z+=g*.05;reachR.w=1;reachR.world=1}rate=11}
   else if(own&&p.arm>0){mixTo(o,POSES.COCK,1);rate=14}
-  else if(fast>0){swim(o,st,fast,p);if(own){const s=Math.sin(st);o.p=.16+1.02*fast;o.hy=-.56+.40*fast;o.np-=.18*fast;o.R[0]-=.13*fast;o.L[0]+=.13*fast}rate=10}
-  else if(own)mixTo(o,POSES.HOLD,1);
-  else if(b.o&&b.o.t!==p.t&&Math.hypot(b.o.x-p.x,b.o.y-p.y)<2.4){mixTo(o,POSES.MARK,1);o.R[1]+=.1+Math.sin(time*3+p.i)*.06}
+  else if(fast>.02){if(own)mixTo(o,POSES.HOLD,1);swim(fast,own);rate=26}
+  else if(own){mixTo(o,POSES.HOLD,1);ride();o.R[0]+=.03*si;o.L[0]=.32+.13*si;o.Lp[0]=-.6*co}
+  else if(b.o&&b.o.t!==p.t&&Math.hypot(b.o.x-p.x,b.o.y-p.y)<2.4){mixTo(o,POSES.MARK,1);ride();watch();o.R[1]+=.1+Math.sin(time*3+p.i)*.06;o.L[0]=.30+.12*si;o.Lp[0]=-.5*co}
+  // ease from one kind of movement into the next, then follow it closely
+  m.rt=m.rt===undefined||rate>14&&rate!==26?rate:m.rt+(rate-m.rt)*(1-Math.exp(-5*dt));rate=m.rt;
   // where the body is and which way it faces
   const goal=p.f+turn,lim=m.move==='roll'||p.roll>0?40:m.move==='back'?26:10;m.yaw=snap?goal:m.yaw+cl(wrap(goal-m.yaw),-lim*dt,lim*dt);
   m.lg=(m.lg||0)+((m.lunge||0)-(m.lg||0))*(1-Math.exp(-12*dt));if(p.i)m.lg=0;const side=m.lg;
@@ -103,15 +111,16 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   m.apply(o,snap?1e3:rate,Math.max(dt,1e-4),reachR,reachL);m.g.updateMatrixWorld();reachR.world=reachL.world=0;
   // wakes, foam and drips
   const fx=Math.cos(m.yaw),fz=Math.sin(m.yaw),sw=p.ex>0?0:Math.min(sp,5);
-  if(dt>0){const on=Math.hypot(p.x,p.y)<99;if(on){const s=Math.sin(st),lead=.55*fast;W3.hit(p.x+fx*lead,p.y+fz*lead,.30,(.0035+.004*sw)*Math.sin(time*9+p.i*2),(.003+sw*.011)*(dt*60));if(fast>.4)W3.hit(p.x-fx*1.15,p.y-fz*1.15,.26,.004*Math.sin(time*17),.05*fast*dt*60);
-   if(fast>.5&&Math.random()<dt*34)emit(p.x-fx*1.25+(Math.random()-.5)*.3,.05,p.y-fz*1.25+(Math.random()-.5)*.3,(Math.random()-.5)*1.2-fx*.4,1+Math.random()*1.9,(Math.random()-.5)*1.2-fz*.4,1,.008+Math.random()**4*.024)}
+  if(dt>0){const on=Math.hypot(p.x,p.y)<99;if(on){const s=Math.sin(st),lead=.1*fast;W3.hit(p.x+fx*lead,p.y+fz*lead,.30,(.0035+.004*sw)*Math.sin(time*9+p.i*2),(.003+sw*.011)*(dt*60));if(fast>.6&&!m.move)for(const[S,d]of[['R',0],['L',.5]]){const v=u+d-Math.floor(u+d),k='v'+S;if(pr[k]>.8&&v<.3){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);W3.hit(A.x,A.z,.17,-.022,.16);for(let i=0;i<5+hard*8;i++)emit(A.x,.03,A.z,(Math.random()-.5)*1.1+fx*.7,.6+Math.random()*1.3,(Math.random()-.5)*1.1+fz*.7,1,.008+Math.random()**4*.02)}
+    if(v>.62&&v<.9&&Math.random()<dt*40){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);emit(A.x,A.y,A.z,p.vx*.6,-.2,p.vy*.6,1,.008+Math.random()**4*.012)}pr[k]=v}
+   if(fast>.4)W3.hit(p.x-fx*1.15,p.y-fz*1.15,.26,.004*Math.sin(time*17),.05*fast*dt*60);
+   if(fast>.5&&Math.random()<dt*(20+45*hard))emit(p.x-fx*1.25+(Math.random()-.5)*.3,.05,p.y-fz*1.25+(Math.random()-.5)*.3,(Math.random()-.5)*1.2-fx*.4,1+Math.random()*1.9,(Math.random()-.5)*1.2-fz*.4,1,.008+Math.random()**4*.024)}
    const wet=m.move&&m.move!=='pass'&&m.move!=='steal',nR=wet?dt*({back:420,roll:380,lob:120,skip:260,throw:170,fake:70}[m.move]||0):0;for(let i=0;i<nR+Math.random()-.5;i++){m.rig.palm.R.toArray(TA);A.fromArray(TA).applyMatrix4(m.g.matrixWorld);const v=pr.h?B.copy(A).sub(pr.h).divideScalar(dt).clampLength(0,9):B.set(0,0,0);emit(A.x+(Math.random()-.5)*.2,A.y-Math.random()*.25,A.z+(Math.random()-.5)*.2,v.x*.55+(Math.random()-.5),v.y*.4+(Math.random()-.2),v.z*.55+(Math.random()-.5),1.4,.008+Math.random()**4*.026)}
    A.copy(m.rig.palm.R).applyMatrix4(m.g.matrixWorld);if(wet&&m.t<.7)W3.hit(p.x,p.y,.55,-.006,.035*dt*60);(pr.h||(pr.h=new V3())).copy(A)}
  }
- const TA=[0,0,0],FPV={e:new V3(),fov:46,h:new V3()};
+ const CR=copy(POSES.BASE),TA=[0,0,0],FPV={e:new V3(),fov:46,h:new V3()};
  // first-person penalties: wide enough for the whole goal, with the throwing hand always inside the picture
  function fpCam(){const tall=H>W,t=Math.max(.42,.47*H/W);FPV.fov=Math.atan(t)*360/Math.PI;FPV.e.set(HX-5.5,1.22+Math.sin(time*1.7)*.02,Math.sin(time*.9)*.03);const d=1.12;FPV.h.set(FPV.e.x+d,FPV.e.y+(tall?-.56:-.37),FPV.e.z+Math.min(.60,t*W/H*d*.84))}
- function swim(o,st,u,p){const t={...POSES.BASE,hy:-.13,p:1.30,b:-.10,np:-.10,k:1,kk:1,r:Math.sin(st)*.30,tw:0},arm=(a,e)=>{const s=Math.sin(a),c=Math.cos(a);return[e*(-.10-.13*Math.max(0,s)),s>0?.06+s*.30:s*.40,.10+c*.50]};t.R=arm(st,1);t.L=arm(st+Math.PI,-1);t.Re=[-.6,.9,-.1];t.Le=[.6,.9,-.1];t.Rp=[0,-1,-.1];t.Lp=[0,-1,-.1];t.Rf=t.Lf=.1;if(p.i%3===0)t.np=-.05;mixTo(o,t,u)}
  /* ---------- one frame ---------- */
  const API={
   resize,quality,q,

@@ -82,6 +82,6 @@ export function makeWater(r,sun){
  const mat=new T.ShaderMaterial({vertexShader:V,fragmentShader:FRAG,depthTest:false,depthWrite:false,uniforms:{tCol:{value:null},tDep:{value:null},tSim:{value:null},tWav:{value:surface()},tBub:{value:bubbles()},ivp:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},time:{value:0},vig:{value:0},ssr:{value:1},fade:{value:1},dusk:{value:0},sun:{value:sun},res:{value:new T.Vector2()}}});
  const u=mat.uniforms;let q=[];
  return{u,waves:u.tWav.value,
-  hit(x,z,rad,h,foam){if(q.length<28)q.push([x,z,rad,h,foam])},
+  hit(x,z,rad,h,foam){if(q.length<28&&isFinite(x+z+rad+h+foam))q.push([x,z,rad,h,foam])},
   step(dt,n){for(let k=0;k<n;k++){q.forEach((h,i)=>{hit[i].set(h[0],h[1],h[2],0);amt[i].set(h[3],h[4])});const v=sim.uniforms;v.cnt.value=k?0:q.length;v.prev.value=a.texture;v.dt.value=dt/n;quad.material=sim;r.setRenderTarget(b);r.render(scene,cam);[a,b]=[b,a]}q=[]},
   draw(rt,c){u.tCol.value=rt.texture;u.tDep.value=rt.depthTexture;u.tSim.value=a.texture;u.vp.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);u.ivp.value.copy(u.vp.value).invert();u.eye.value.copy(c.position);quad.material=mat;r.setRenderTarget(null);r.render(scene,cam)}}}

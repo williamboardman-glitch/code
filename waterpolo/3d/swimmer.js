@@ -12,10 +12,10 @@ const image=(b,type,srgb=true)=>new Promise((ok,no)=>{const i=new Image();i.onlo
 function mean(t){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.image,t.image.width*.3,t.image.height*.35,t.image.width*.4,t.image.height*.3,0,0,32,32);const d=g.getImageData(0,0,32,32).data,m=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)m[k]+=d[i+k]/1024;return new T.Color().setRGB(m[0]/255,m[1]/255,m[2]/255,T.SRGBColorSpace)}
 
 /* ---------- poses ----------
-   hy hip height, p lean forward, r lean to the right, tw twist of the trunk (+ left), b bend of the back,
+   hy hip height, p lean forward, r lean to the right, lr roll about the length of the body (+ right shoulder down), tw twist of the trunk (+ left), b bend of the back,
    np/ny nod and turn of the head, R/L hand places from the shoulder [left, up, forward], Re/Le where the elbow points,
    Rp/Lp where the palm faces, Rf/Lf how closed the hand is, k leg style: 0 eggbeater, 1 flutter kick */
-const BASE={hy:-.62,p:.16,r:0,tw:0,b:.05,np:-.05,ny:0,R:[-.27,-.26,.33],L:[.27,-.26,.33],Re:[-.8,-.3,-.4],Le:[.8,-.3,-.4],Rp:[0,-1,.2],Lp:[0,-1,.2],Rf:.15,Lf:.15,k:0,kk:1};
+const BASE={hy:-.55,p:.16,r:0,lr:0,tw:0,b:.05,np:-.05,ny:0,R:[-.27,-.26,.33],L:[.27,-.26,.33],Re:[-.8,-.3,-.4],Le:[.8,-.3,-.4],Rp:[0,-1,.2],Lp:[0,-1,.2],Rf:.15,Lf:.15,k:0,kk:1};
 const pose=o=>({...BASE,...o});
 const COCK=pose({hy:-.26,p:-.10,r:-.12,tw:-.62,b:-.05,ny:.55,R:[-.24,.30,-.20],Re:[-.9,-.25,-.35],Rp:[.1,.35,.9],Rf:.2,L:[.22,-.02,.50],Le:[.6,-.6,0],kk:1.5});
 const OVER=pose({hy:-.16,p:.10,tw:.12,ny:0,R:[-.06,.50,.28],Re:[-.8,.1,-.2],Rp:[0,.1,1],Rf:.1,L:[.34,-.10,.22],Le:[.7,-.5,-.3],kk:1.6});
@@ -48,11 +48,23 @@ const MOVES={throw:[[0,COCK],[.07,OVER],[.17,THROUGH],[.34,THROUGH],[.60,BASE]],
  back:[[0,BACKHOLD],[.10,BACK1],[.22,BACK2],[.38,BACK2],[.58,BACK3],[.88,BASE]],fake:[[0,COCK],[.11,pose({...OVER,R:[-.12,.44,.16],p:.16,hy:-.14})],[.24,COCK],[.36,pose({...OVER,R:[-.14,.42,.14],p:.12,hy:-.16})],[.50,COCK]],
  roll:[[0,SHIELD],[.13,TURN1],[.27,TURN2],[.42,TURN1],[.66,TURN2],[.80,BASE]],steal:[[0,MARK],[.10,STEAL],[.26,STEAL],[.45,BASE]]};
 export const LEN=Object.fromEntries(Object.entries(MOVES).map(([k,v])=>[k,v[v.length-1][0]]));
-const NUM=['hy','p','r','tw','b','np','ny','Rf','Lf','k','kk'],VEC=['R','L','Re','Le','Rp','Lp'];
+const NUM=['hy','p','r','lr','tw','b','np','ny','Rf','Lf','k','kk'],VEC=['R','L','Re','Le','Rp','Lp'];
 const copy=o=>{const q={};for(const k of NUM)q[k]=o[k];for(const k of VEC)q[k]=o[k].slice();return q};
 function mixTo(a,b,u){for(const k of NUM)a[k]+=(b[k]-a[k])*u;for(const k of VEC)for(let i=0;i<3;i++)a[k][i]+=(b[k][i]-a[k][i])*u;return a}
 const tmp=copy(BASE);
 function at(name,t){const m=MOVES[name];let i=0;while(i<m.length-2&&t>m[i+1][0])i++;mixTo(tmp,m[i][1],1);return mixTo(tmp,m[i+1][1],ease((t-m[i][0])/(m[i+1][0]-m[i][0])))}
+/* ---------- front crawl ----------
+   one arm's hand path through a stroke, measured from the shoulder: [when, left, up, forward], for the right arm */
+const STROKE=[[0,.03,.03,.56],[.11,.02,-.07,.62],[.24,-.03,-.24,.48],[.36,.05,-.44,.20],[.48,.07,-.47,-.10],[.58,-.05,-.27,-.40],[.65,-.12,-.03,-.50],[.74,-.24,.10,-.30],[.84,-.25,.17,.04],[.93,-.12,.15,.40]];
+function hand(u,out){u-=Math.floor(u);const n=STROKE.length;let i=n-1;while(i>0&&STROKE[i][0]>u)i--;const K=k=>STROKE[(k+n)%n],a=K(i)[0],b=i===n-1?1:K(i+1)[0],t=(u-a)/(b-a),t2=t*t,t3=t2*t;for(let k=0;k<3;k++){const p0=K(i-1)[k+1],p1=K(i)[k+1],p2=K(i+1)[k+1],p3=K(i+2)[k+1];out[k]=.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t2+(3*p1-p0-3*p2+p3)*t3)}return u}
+// u is the stroke, one whole turn per cycle; ball swims with the head high and the elbows wide around the ball
+export function crawl(o,u,ball,hard,bank){const T2=6.28318;Object.assign(o,{hy:ball?-.17:-.135,p:ball?1.20:1.36,b:ball?-.34:-.20,r:0,k:1,kk:.75+.45*hard,np:ball?-.16:.10,ny:0,Rf:.12,Lf:.12});
+ const c=Math.cos((u-.13)*T2);o.lr=(ball?.20:.36)*c+bank;o.tw=(ball?.14:.26)*c;o.r=.05*Math.sin(u*T2);o.hy+=.015*Math.cos(u*2*T2);
+ for(const[S,e,d]of[['R',1,0],['L',-1,.5]]){const h=o[S],v=hand(u+d,h),up=v>.62&&v<.97?Math.sin((v-.62)/.35*Math.PI):0;
+  if(ball){h[2]=h[2]*.72+.02;h[0]=h[0]-.13;h[1]=h[1]*(h[1]>0?1.25:.7)}h[0]*=e;
+  // elbow high and wide on the pull and over the top on the way back; the palm pushes water backwards, then hangs loose
+  const el=o[S+'e'],pa=o[S+'p'];el[0]=-e*(.85-.45*up);el[1]=.45+.75*up;el[2]=.25*(1-up);const pull=v>.16&&v<.62?Math.sin((v-.16)/.46*Math.PI):0;pa[0]=e*.25*up;pa[1]=-1+.75*pull;pa[2]=-.15-1.1*pull-.5*up;o[S+'f']=.08+.35*up}
+ return o}
 export const POSES={BASE,COCK,SIDE,BACKHOLD,LOBUP,HOLD,SHIELD,GRAPPLE,BLOCK,STEAL,MARK,READY,SAVE,JOY,SAD,HURT,EYES};
 
 /* ---------- skeleton ---------- */
@@ -67,7 +79,7 @@ export class Rig{
   o1.copy(u).multiplyScalar(c).addScaledVector(C,s);o2.copy(u).multiplyScalar(d).addScaledVector(o1,-a).normalize()}
  place(i){const p=this.D.par[i];if(p<0)this.x[i].set(0,0,0);else this.x[i].copy(this.off[i]).applyQuaternion(this.q[p]).add(this.x[p])}
  solve(c,ph,reachR,reachL){const I=this.I,q=this.q,set=(n,par,rx,ry,rz)=>{const i=I[n];this.place(i);E.set(rx,ry,rz,'YXZ');q[i].setFromEuler(E);q[i].premultiply(par);return i};
-  E.set(c.p,0,-c.r,'YXZ');q[0].setFromEuler(E);this.x[0].set(0,c.hy,0);const s=[0,.34,.34,.32];let par=q[0];
+  E.set(c.p,0,-c.r,'YXZ');q[0].setFromEuler(E);q3.setFromAxisAngle(Y,c.lr);q[0].multiply(q3);this.x[0].set(0,c.hy,0);const s=[0,.34,.34,.32];let par=q[0];
   ['spine04','spine02','spine01'].forEach((n,k)=>{const i=I[n];this.place(i);q3.setFromAxisAngle(Y,c.tw*s[k+1]);q2.setFromAxisAngle(X,c.b*s[k+1]);q[i].copy(par).multiply(q3).multiply(q2);par=q[i]});
   // the head keeps looking ahead whatever the trunk does
   const nk=I.neck01,hd=I.head;E.set(c.np,c.ny*.9,0,'YXZ');q3.setFromEuler(E);this.place(nk);q[nk].copy(par).slerp(q3,.45);this.place(hd);q[hd].copy(par).slerp(q3,.93);
@@ -82,10 +94,11 @@ export class Rig{
    P1.set(...c[S+'p']).normalize();A1.copy(pn).applyQuaternion(q[w]);q2.setFromUnitVectors(A1,P1);q3.identity().slerp(q2,.5);q[w].premultiply(q3);
    const f=c[S+'f'],bend=(n,par2,a2)=>{const i=I[n+'.'+S];this.place(i);q3.setFromAxisAngle(this.ax[S][0],a2);q[i].copy(q[par2]).multiply(q3);return i};const fa=bend('fingA',w,.12+f*1.25);bend('fingB',fa,.15+f*1.5);bend('thumb',w,.1+f*.7);
    A1.copy(this.tip[S]).sub(this.h[w]).multiplyScalar(.42).applyQuaternion(q[w]);this.pn[S].copy(pn).applyQuaternion(q[w]);this.palm[S].copy(this.x[w]).add(A1);
-  // legs: the eggbeater kick turns each foot in its own circle, the flutter kick beats up and down
-   const e=S==='L'?1:-1,t=I['upperleg01.'+S],n=I['lowerleg01.'+S],g=I['foot.'+S],a3=ph.leg*e+(e>0?0:Math.PI),z=c.k,kk=.12*c.kk;
-   D1.set(e*(.26+kk*Math.cos(a3))*(1-z)+e*.07*z,(-.62+kk*.5*Math.sin(a3))*(1-z)-.93*z,(.20+kk*Math.sin(a3))*(1-z)+(-.04+.15*Math.sin(ph.kick+(e>0?0:Math.PI)))*z).applyQuaternion(q[0]);
-   P1.set(e*.75*(1-z)+e*.1*z,0,1).applyQuaternion(q[0]);this.place(t);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set(.35+z*.65,e*.35*(1-z),0,'YXZ');q[g].setFromEuler(E).premultiply(q[n])}
+  // legs. Eggbeater: knees up and wide, and each foot sweeps out, round the front and in, in its own circle, half a
+  // turn apart, lifting as it comes back. Flutter kick: long legs beating from the hip, with the knee and foot trailing
+   const e=S==='L'?1:-1,t=I['upperleg01.'+S],n=I['lowerleg01.'+S],g=I['foot.'+S],o=e>0?0:Math.PI,th=ph.leg+o,z=c.k,w1=1-z,kk=Math.min(1.5,c.kk),s1=Math.sin(th),c1=Math.cos(th),kf=ph.kick+o,ks=Math.sin(kf),kc=Math.cos(kf);
+   D1.set(e*((.31-.16*kk*s1)*w1+.075*z),(-.53-.075*kk*c1)*w1+(-.955+.06*Math.max(0,-kc))*z,(.15+.15*kk*c1)*w1+(-.03+.17*ks*Math.min(1.2,c.kk))*z).applyQuaternion(q[0]);
+   P1.set(e*(.72+.12*s1)*w1+e*.08*z,.22*w1,1).applyQuaternion(q[0]);this.place(t);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set((.05-.35*c1)*w1+(1.08-.32*kc)*z,e*(.45-.35*s1)*w1-e*.12*z,0,'YXZ');q[g].setFromEuler(E).premultiply(q[n])}
   for(let i=0;i<this.n;i++){M.compose(this.x[i],q[i],ONE);M2.makeTranslation(-this.h[i].x,-this.h[i].y,-this.h[i].z);M.multiply(M2);M.toArray(this.m,i*16);if(i===hd)this.head.copy(M)}}
 }
 const A=new V3(),B=new V3(),C=new V3(),D1=new V3(),D2=new V3(),P1=new V3(),U1=new V3(),U2=new V3(),A1=new V3(),q2=new Q(),q3=new Q(),E=new T.Euler(),X=new V3(1,0,0),Y=new V3(0,1,0),ONE=new V3(1,1,1),M=new T.Matrix4(),M2=new T.Matrix4();
@@ -128,4 +141,4 @@ varying vec3 vRest;uniform sampler2D tL,tD,mask,wav;uniform vec3 mL,mD,tone,suit
   apply(target,rate,dt,rr,rl){mixTo(this.rig.cur,target,1-Math.exp(-rate*dt));this.rig.solve(this.rig.cur,this,rr,rl);this.headG.matrix.copy(this.rig.head);this.headG.matrixWorldNeedsUpdate=true}
   sun(v){this.body.material.userData.u.sunV.value.copy(v)}
  }
- return{Swimmer,at,LEN,POSES,pose,copy,mixTo,ease,cl}}
+ return{Swimmer,at,crawl,LEN,POSES,pose,copy,mixTo,ease,cl}}
