@@ -66,7 +66,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 #pick .sty{grid-column:1/-1;font-size:13px;font-weight:500;line-height:1.35;margin-top:4px}#pick .sty b{background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;margin-right:3px}#pick button[aria-pressed=true] .sty b{background:var(--sun);color:var(--ink)}
 #pick .lock{opacity:.62}#pick .lock svg{filter:grayscale(1) brightness(.6)}
 #cafe{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b5a6a}
-#cafe>svg{flex:1 1 0;min-height:0;width:100%;display:block}
+#cafe>svg{flex:1 1 0;min-height:0;width:100%;display:block}#cafe.real{background:none}#cafe.real>svg{visibility:hidden}
 #serve{background:var(--foam);border-top:8px solid var(--red);padding:16px max(16px,calc(50vw - 480px)) 18px;max-height:62%;overflow-y:auto}
 #serve h1{font-size:clamp(26px,4vw,40px)}#serve p{margin:4px 0 12px}
 #serve .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}#serve .top .num{font-size:26px}
@@ -147,7 +147,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 </main>
 <main id="cafe" hidden>
 <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A waiter in a poolside restaurant">
- <defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfdde0"/><stop offset="1" stop-color="#7f9aa1"/></linearGradient><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0fa6be"/><stop offset="1" stop-color="#5fe0dc"/></linearGradient></defs>
+ <defs><linearGradient id="glr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfdde0"/><stop offset="1" stop-color="#7f9aa1"/></linearGradient><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0fa6be"/><stop offset="1" stop-color="#5fe0dc"/></linearGradient></defs>
  <rect width="800" height="450" y="-300" fill="#0b5a6a"/><rect width="800" height="450" fill="#0e6d7e"/><path d="M0 300h800v150H0Z" fill="#083f4b"/><path d="M0 292h800v10H0Z" fill="#e8371f"/>
  <g><rect x="470" y="50" width="250" height="170" rx="12" fill="#f3fdfc"/><rect x="482" y="62" width="226" height="146" fill="#bdeef0"/><path d="M482 128h226v80H482Z" fill="url(#wa)"/><path d="M490 150q14-8 28 0t28 0 28 0 28 0 28 0 28 0 28 0M490 180q14-8 28 0t28 0 28 0 28 0 28 0 28 0 28 0" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none"/><circle cx="650" cy="146" r="13" fill="#ffd92e"/><path d="M595 62v146" stroke="#f3fdfc" stroke-width="8"/></g>
  <g><rect x="60" y="70" width="130" height="222" rx="8" fill="#053b47"/><rect x="70" y="80" width="110" height="212" rx="4" fill="#e8371f"/><circle cx="125" cy="135" r="28" fill="#ffe9a0"/><circle cx="168" cy="200" r="6" fill="#ffd92e"/></g>
@@ -162,7 +162,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
   <path d="M352 196q34 6 58 48l-12 14q-28-24-52-30Z" fill="#f3f6f8"/><circle cx="410" cy="255" r="13" fill="#a86a42"/>
   <ellipse cx="450" cy="252" rx="98" ry="13" fill="#7f9aa1"/><ellipse cx="450" cy="247" rx="98" ry="13" fill="#e6eff0"/><ellipse cx="450" cy="245" rx="62" ry="8" fill="#fff"/>
   <svg id="food" x="395" y="134" width="110" height="110" viewBox="0 0 40 40"></svg>
-  <g id="lid"><rect x="350" y="130" width="200" height="135" fill="#fff" fill-opacity="0"/><path d="M374 244q0-84 76-84t76 84Z" fill="url(#gl)" stroke="#53707a" stroke-width="3"/><path d="M392 226q4-42 38-50" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="450" cy="152" r="10" fill="url(#gl)" stroke="#53707a" stroke-width="3"/><rect x="368" y="239" width="164" height="9" rx="4" fill="#a9bdc2"/></g>
+  <g id="lid"><rect x="350" y="130" width="200" height="135" fill="#fff" fill-opacity="0"/><path d="M374 244q0-84 76-84t76 84Z" fill="url(#glr)" stroke="#53707a" stroke-width="3"/><path d="M392 226q4-42 38-50" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="450" cy="152" r="10" fill="url(#glr)" stroke="#53707a" stroke-width="3"/><rect x="368" y="239" width="164" height="9" rx="4" fill="#a9bdc2"/></g>
  </g></g>
  <g><path d="M90 398q310-38 620 0l34 60H56Z" fill="#fff"/><path d="M90 398q310-38 620 0l4 12q-314-38-628 0Z" fill="#ffd92e"/><path d="M560 372h12v16h-12Z" fill="#cfe"/><path d="M548 330h36l-4 40q-14 10-28 0Z" fill="#7fd0dc" stroke="#fff" stroke-width="3"/><g stroke="#8fa5ab" stroke-width="5" stroke-linecap="round" fill="none"><path d="M226 392l-10 34M640 392l12 34"/></g></g>
 </svg>
@@ -314,6 +314,7 @@ const SPOT=[0,[2.7,-6],[6.3,-4.6],[7.9,0],[6.3,4.6],[2.7,6],[2.5,0]],MARK=[0,1,2
 const TONE=['#f1cdb4','#e8bd9f','#dba882','#c98e66','#a86d49','#7d4b31','#58331f'],DEEP=[0,0,.05,.2,.55,.9,1];
 // named players get a tone like the real person's; everyone else gets a mix
 const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,fil:1,prl:1,pij:1,mit:1,jok:1,pav:1,tem:2,att:2,est:2,sap:1,udo:1,mil:1,buk:1,rud:1,nac:0,var:1,vam:0,mah:0,gra:2,gya:1,kas:0,ben:1,bir:1,sze:0,sch:1},WOMEN='ste mus ort vil b03 b06 b09 b12'.split(' ');
+const looksOf=(id,k,o)=>{const n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),o);return{body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0}};
 const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
 /* ---------- saved settings ---------- */
 let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0};
@@ -342,7 +343,7 @@ function start(a,b,demo){
  G={demo,club:[A,B],id:[a,b],col:[[A.c,A.k],clash?(far(A.c,'#ffffff')<130?['#1f2a44','#fff']:['#ffffff',B.c]):[B.c,B.k]],
   score:[0,0],q:1,clock:demo?999:LEN[S.len],shot:SHOTCLOCK,poss:-1,phase:'set',pt:1.6,time:0,ps:[],fx:[],cheer:0,cur:null,so:null,penK:0,chg:-1,stats:{shots:[0,0],saves:[0,0],steals:[0,0],out:[0,0]},
   ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,o:null,last:null,cd:0,shot:false,tested:false,to:null,spin:0}};
- for(let t=0;t<2;t++)for(let i=0;i<7;i++){const id=G.club[t].sq?.[i].id,k=toneOf(id,i,t,a,b),n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),i+t);G.ps.push({body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0,t,i,x:0,y:0,vx:0,vy:0,f:t?Math.PI:0,st:1,ex:0,stun:0,safe:0,tk:0,arm:0,dec:0,ph:R()*6,skin:TONE[k],r:G.club[t].sq?G.club[t].sq[i].r:G.club[t].r,nm:G.club[t].sq?.[i].n,sty:G.club[t].sq?.[i].sty,held:0})}
+ for(let t=0;t<2;t++)for(let i=0;i<7;i++){const id=G.club[t].sq?.[i].id,k=toneOf(id,i,t,a,b);G.ps.push({...looksOf(id,k,i+t),t,i,x:0,y:0,vx:0,vy:0,f:t?Math.PI:0,st:1,ex:0,stun:0,safe:0,tk:0,arm:0,dec:0,ph:R()*6,skin:TONE[k],r:G.club[t].sq?G.club[t].sq[i].r:G.club[t].r,nm:G.club[t].sq?.[i].n,sty:G.club[t].sq?.[i].sty,held:0})}
  sprintOff();
 }
 const P=(t,i)=>G.ps[t*7+i],on=p=>p.ex<=0,human=t=>!G.demo&&t===0;
@@ -598,7 +599,7 @@ function step(dt){G.time+=dt;G.cheer=Math.max(0,G.cheer-dt);G.penK=Math.max(0,G.
 function splash(x,y,n){if(G.fx.length>260)return;G.fx.push({ring:1,x,y,z:0,vx:0,vy:0,vz:0,l:.8,m:.8});for(let i=0;i<n;i++){const a=R()*6.3,v=R()*2.2;G.fx.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1.5+R()*3,l:.8,m:.8})}}
 /* ---------- drawing ---------- */
 let R3=null;let W=1,Ht=1,s=30,s0=30,zoom=1,cam=0,cy=0,dpr=1;const KY=.76,KZ=.85;
-function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*dpr;cv.height=Ht*dpr;s0=Math.min(W/17,Ht/18.6);s=s0*zoom;cy=Ht>W?Ht*.45:Ht*.565;R3?.resize(W,Ht)}
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*dpr;cv.height=Ht*dpr;s0=Math.min(W/17,Ht/18.6);s=s0*zoom;cy=Ht>W?Ht*.45:Ht*.565;R3?.resize(W,Ht);if(C3)C3.resize(W,Ht)}
 const X=x=>(x-cam)*s+W/2,Y=(y,z=0)=>cy+(y*KY-z*KZ)*s;
 // tileable light pattern for the water
 const tile=document.createElement('canvas');{const n=192,q=tile.getContext('2d');tile.width=tile.height=n;const pts=[...Array(20)].map(()=>[R()*n,R()*n]),im=q.createImageData(n,n);
@@ -808,7 +809,14 @@ function pace3(ms){if(!r3Auto||paused||document.hidden||ms>400)return;r3T+=(ms-r
 const show3=()=>{$('gl').hidden=!(R3&&!S.look)};
 async function load3(){if(S.look||R3)return show3();try{const m=await import('./3d/scene.js');const a=await m.create({canvas:$('gl'),HX,HY,GW,GH,boards:CLUBS.slice(0,8).map(c=>c.n)});a.resize(W,Ht);R3=a}catch(e){console.warn('3D look not available',e);R3=null}show3();lookUi()}
 let d3=0;
-function draw3(){fpT=fpOn()?fpT+1/60:0;const t=performance.now();R3.frame({G,dt:Math.min(.1,(t-d3)/1000),fp:fpOn(),kind:kindNow(),calm,fade:fpOn()?Math.min(1,.15+fpT/.35):1});pace3(t-d3);d3=t;g.clearRect(0,0,W,Ht);over3()}
+// the realistic restaurant. It loads the first time it is needed, and the drawn one stands in until then
+let C3=null,c3T=0,c3Rat=0,c3Busy=false;
+async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();c3Rat=Math.min(2,devicePixelRatio||1);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
+const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return innerHeight<=480?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
+function drawC3(){const t=performance.now(),ms=t-d3;d3=t;C3.place(free3());C3.frame({dt:Math.min(.1,ms/1000),calm});g.clearRect(0,0,W,Ht);
+ // slow computers get a coarser picture
+ if(r3Auto&&ms<400&&!document.hidden){c3T+=(ms-c3T)*.05;if(c3T>36&&c3Rat>.6){c3Rat=Math.max(.6,c3Rat*.75);C3.resize(W,Ht,c3Rat);c3T=16}}}
+function draw3(){if(cafeOpen){if(C3&&real3())drawC3();return}fpT=fpOn()?fpT+1/60:0;const t=performance.now();R3.frame({G,dt:Math.min(.1,(t-d3)/1000),fp:fpOn(),kind:kindNow(),calm,fade:fpOn()?Math.min(1,.15+fpT/.35):1});pace3(t-d3);d3=t;g.clearRect(0,0,W,Ht);over3()}
 function draw(){g.setTransform(dpr,0,0,dpr,0,0);if(R3&&!S.look)return draw3();pat=pat||g.createPattern(tile,'repeat');
  if(fpOn()){fpT+=1/60;fpDraw();return}fpT=0;fpTrail=[];
  pool();for(const f of G.fx)if(f.ring&&!f.crown){g.strokeStyle=`rgba(255,255,255,${f.l/f.m*.6})`;g.lineWidth=s*.06;const r=(1-f.l/f.m)*1.3+.3;g.beginPath();g.ellipse(X(f.x),Y(f.y),r*s,r*s*KY*.8,0,0,7);g.stroke()}
@@ -885,8 +893,8 @@ $('tname').oninput=e=>{S.dream.name=e.target.value;setDream();save()};
 const MEALS=[{n:'Snack',c:60,q:1,o:[40,52,8]},{n:'Lunch',c:150,q:3,o:[30,58,12]},{n:'Banquet',c:350,q:3,o:[0,70,30],sure:true}],REFUND=[40,100,20],KN=['Food star','Icon','Beginner'];
 let order=null,tick=0;
 const later=(f,ms)=>{const t=++tick;setTimeout(()=>t===tick&&cafeOpen&&f(),ms)};
-function openCafe(){audio();paused=true;cafeOpen=true;order=null;for(const i of['menu','team','box','hud','pse','tools'])$(i).hidden=true;$('touch').classList.remove('on');note('');$('s1').textContent=$('s2').textContent='';$('cafe').hidden=false;offer()}
-function offer(){order=null;const w=$('wtr').className;w.baseVal='snap';$('wtr').getBoundingClientRect();w.baseVal='in';$('serve').innerHTML=`<div class="top"><h1>What would you like?</h1><div>You have <span class="num">${S.coins}</span> coins</div></div><p>Every dish is a player. Win coins by playing matches with your own team; nothing here costs real money.</p>
+function openCafe(){audio();paused=true;cafeOpen=true;order=null;for(const i of['menu','team','box','hud','pse','tools'])$(i).hidden=true;$('touch').classList.remove('on');note('');$('s1').textContent=$('s2').textContent='';$('cafe').hidden=false;loadC3();offer()}
+function offer(){order=null;$('cafe').classList.toggle('real',!!C3&&!!R3&&!S.look);if(real3())C3.offer();const w=$('wtr').className;w.baseVal='snap';$('wtr').getBoundingClientRect();w.baseVal='in';$('serve').innerHTML=`<div class="top"><h1>What would you like?</h1><div>You have <span class="num">${S.coins}</span> coins</div></div><p>Every dish is a player. Win coins by playing matches with your own team; nothing here costs real money.</p>
  <div id="meals">${MEALS.map((m,i)=>`<button data-i="${i}" ${S.coins<m.c?'disabled':''}><span class="num">${m.n}</span><span>${m.c} coins</span><small>${m.q===1?'1 dish':m.q+' dishes'}${m.sure?', the first always an icon. Others':'. Each'}: ${[[2,'icon'],[1,'food star'],[0,'beginner']].filter(([k])=>m.o[k]).map(([k,n])=>m.o[k]+'% '+n).join(', ')}</small></button>`).join('')}</div>
  <div class="row"><button id="cTeam">Build your team</button><button id="cMenu">Main menu</button></div>`;
  $('meals').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(MEALS[b.dataset.i])};$('cTeam').onclick=()=>{closeCafe();menu();openTeam()};$('cMenu').onclick=()=>{closeCafe();menu()}}
@@ -894,20 +902,22 @@ function closeCafe(){tick++;cafeOpen=false;order=null;$('cafe').hidden=true;$('t
 function cook(m){const got=[];for(let i=0;i<m.q;i++){let x=R()*100,k=0;while(k<2&&x>=m.o[k])x-=m.o[k++];if(m.sure&&!i)k=2;const pool=STARS.filter(p=>p.icon===[2,0,1][k]&&!got.some(d=>d.p===p)),p=pool[0|R()*pool.length],isNew=!S.own.includes(p.id);
   if(isNew)S.own.push(p.id);else S.coins+=REFUND[p.icon];got.push({p,isNew})}return got}
 // the whole order is paid for and saved before the first dish comes out, so closing the page loses nothing
-function buy(m){if(S.coins<m.c)return;S.coins-=m.c;const d=cook(m);save();order={m,d,i:0};$('wtr').className.baseVal='go in out';wait('<h1 class="num">Coming right up</h1><p>Your order is off to the kitchen.</p>');later(bring,calm?50:950)}
+function buy(m){if(S.coins<m.c)return;S.coins-=m.c;const d=cook(m);save();order={m,d,i:0};$('wtr').className.baseVal='go in out';if(real3())C3.out();wait('<h1 class="num">Coming right up</h1><p>Your order is off to the kitchen.</p>');later(bring,calm?50:real3()?1200:950)}
 const wait=(h,b='')=>{$('serve').innerHTML=`<div id="dish" aria-live="polite">${h}</div><div class="row">${b}</div>`};
 function bring(){const w=$('wtr').className,{d,i}=order,{p}=d[i],n=d.length;w.baseVal='snap';$('wtr').getBoundingClientRect();$('food').innerHTML=food(p.f).replace(/^<svg[^>]*>|<\/svg>$/g,'');
  $('rays').innerHTML=[...Array(12)].map((_,k)=>`<path d="M450 195 435 20h30Z" transform="rotate(${k*30} 450 195)" fill="${['#8ff0ea','#ffd92e','#a9b5b3'][p.icon]}" fill-opacity=".55"/>`).join('');
  w.baseVal='go in';wait(`<h1 class="num">Here comes ${n>1?'dish '+(i+1)+' of '+n:'your snack'}</h1><p>The waiter is on the way.</p>`);
- later(()=>{w.baseVal='in';tone(1568,.7,.12,'sine');wait(`<h1 class="num">Your ${order.m.n.toLowerCase()} is served</h1><p>Tap the silver lid to see who it is.</p>`,'<button class="go" id="cLift">Lift the lid</button>');order.ready=true;$('cLift').onclick=lift;$('cLift').focus()},calm?50:1500)}
-function lift(){if(!order||!order.ready)return;order.ready=false;const{d,i}=order,{p,isNew}=d[i],last=i===d.length-1;$('wtr').className.baseVal='in open';p.icon===1?sfx.cheer():p.icon===2?sfx.ooh():tone(880,.5,.15,'triangle');
+ const real=real3(),here=()=>{w.baseVal='in';tone(1568,.7,.12,'sine');wait(`<h1 class="num">Your ${order.m.n.toLowerCase()} is served</h1><p>Tap the silver lid to see who it is.</p>`,'<button class="go" id="cLift">Lift the lid</button>');order.ready=true;$('cLift').onclick=lift;$('cLift').focus()};
+ if(real){const k=toneOf(p.id,0,0,0,0),c=S.dream.cap,t=++tick;C3.bring({icon:p.icon,food:p.icon===1?'cake':p.f,logo:p.icon===1?food(p.f):null,tone:TONE[k],...looksOf(p.id,k,0),cap:CLUBS[c].c,ink:CLUBS[c].k,num:S.dream.sq.indexOf(p.id)+1||(p.gk?1:7)},{placed(){tone(1180,.12,.08,'sine');hiss(2600,2,.05,.08)},ready(){t===tick&&cafeOpen&&here()}})}else later(here,calm?50:1500)}
+function lift(){if(!order||!order.ready)return;order.ready=false;const{d,i}=order,{p,isNew}=d[i],last=i===d.length-1;$('wtr').className.baseVal='in open';const yay=()=>p.icon===1?sfx.cheer():p.icon===2?sfx.ooh():tone(880,.5,.15,'triangle');
+ if(!real3())yay();else if(!order.up){order.up=true;order.ready=false;const t=++tick;wait('<h1 class="num">And here it is</h1><p>The waiter lifts the lid.</p>');return C3.lift({off(){tone(2093,1.4,.07,'sine');yay()},show(){if(t===tick&&cafeOpen){order.ready=true;lift()}}})}else order.up=false;
  // offer a swap with the weakest teammate who can play the same role
  const q=S.dream.sq,at=p.gk?0:[1,2,3,4,5,6].reduce((a,b)=>STAR[q[b]].ov<STAR[q[a]].ov?b:a),old=STAR[q[at]],up=!q.includes(p.id)&&p.ov>old.ov;
  wait(`<h1 class="num">${p.n}, ${p.ov}</h1><p>${KN[p.icon]}, ${p.gk?'keeper':'outfield'}${p.w?', after '+p.w:''}. ${p.sty?'<b>'+STYLES[p.sty][0]+':</b> '+STYLES[p.sty][1].toLowerCase()+'. ':''}${isNew?'New player for your team.':'You already have them, so you get '+REFUND[p.icon]+' coins back.'}</p>`,
   (up?`<button id="cPut">Swap in for ${old.n.split(' ')[1]} (${old.ov})</button>`:'')+`<button class="go" id="cNext">${last?'Finish':'Next dish'}</button>`);
  if(up)$('cPut').onclick=()=>{q[at]=p.id;setDream();save();$('cPut').disabled=true;$('cPut').textContent='In your team';$('cNext').focus()};
- $('cNext').onclick=()=>{$('cNext').disabled=true;$('wtr').className.baseVal='go in out open';later(()=>{if(last)offer();else{order.i++;bring()}},calm?50:950)};$('cNext').focus()}
-$('lid').addEventListener('click',lift);$('orderD').onclick=$('tfood').onclick=openCafe;
+ $('cNext').onclick=()=>{$('cNext').disabled=true;$('wtr').className.baseVal='go in out open';if(real3())C3.away();later(()=>{if(last)offer();else{order.i++;bring()}},calm?50:real3()?430:950)};$('cNext').focus()}
+$('lid').addEventListener('click',lift);$('cafe').addEventListener('click',e=>{if(real3()&&!$('serve').contains(e.target)&&order&&!order.up)lift()});$('orderD').onclick=$('tfood').onclick=openCafe;
 $('tback').onclick=()=>{closeTeam();menu()};$('tplay').onclick=()=>{closeTeam();$('play').click()};
 $('play').onclick=()=>{cupMatch=false;let o;do o=0|R()*8;while(o===S.club);begin(o)};
 $('cup').onclick=()=>{audio();S.cup?showCup():newCup()};
@@ -925,6 +935,6 @@ function frame(t){const d=Math.min(.1,(t-last)/1000);last=t;
  const vis=W/s/2,lim=Math.max(0,HX+2.2-vis),off=G.demo&&W>900?-250/s:0,ct=cl(big&&G.shooter?dirOf(G.shooter.t)*(HX-3):G.ball.x,-lim,lim)+off;cam+=(ct-cam)*(1-Math.exp(-4*d));
  cy=Ht>W?Ht*(G.demo&&W<=640?.13:.45):Ht*.565;draw();hud();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);load3();
-window.eggbeater={cook,MEALS,get G(){return G},start,step,begin,startPen,P,S,down,up,shoot,give,inp,get R3(){return R3},auto3(v){r3Auto=v}};
+window.eggbeater={cook,MEALS,get G(){return G},start,step,begin,startPen,P,S,down,up,shoot,give,inp,get R3(){return R3},auto3(v){r3Auto=v},get C3(){return C3},bring(id){order={m:MEALS[0],d:[{p:STAR[id],isNew:true}],i:0};bring()},lift};
 }
 </script></body></html>

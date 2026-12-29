@@ -153,5 +153,5 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   // a place in the pool as [x, y, pixels per metre] on the screen; null when it is behind the camera
   project(x,y,z=0){B.set(x,z,y).applyMatrix4(cam.matrixWorldInverse);const d=-B.z;if(d<.1)return null;B.applyMatrix4(cam.projectionMatrix);return[(B.x+1)/2*W,(1-B.y)/2*H,H/2/Math.tan(cam.fov*Math.PI/360)/d]},
   ball:()=>API.project(ball.position.x,ball.position.z,ball.position.y),ballAt:()=>[ball.position.x,ball.position.z,ball.position.y],
-  info:()=>({calls:r.info.render.calls,tris:r.info.render.triangles,ratio:q.ratio,level:q.level}),men,cam,over:null,dry:false};
+  cafe:async()=>(await import('./cafe.js')).create({r,kit}),info:()=>({calls:r.info.render.calls,tris:r.info.render.triangles,ratio:q.ratio,level:q.level}),men,cam,over:null,dry:false};
  return API}

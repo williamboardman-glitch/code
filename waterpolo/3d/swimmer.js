@@ -4,10 +4,10 @@ import * as T from './three.min.js';
 const V3=T.Vector3,Q=T.Quaternion,cl=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>(t=cl(t,0,1),t*t*(3-2*t));
 export const SC=1.32; // people are a little larger than life so they read from across the pool
 const raw=(b,C)=>new C(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer);
-function geo(d){const g=new T.BufferGeometry(),p=raw(d.p,Uint16Array),v=new Float32Array(d.n*3);for(let i=0;i<d.n*3;i++)v[i]=d.lo[i%3]+(d.hi[i%3]-d.lo[i%3])*p[i]/65535;
+export function geo(d){const g=new T.BufferGeometry(),p=raw(d.p,Uint16Array),v=new Float32Array(d.n*3);for(let i=0;i<d.n*3;i++)v[i]=d.lo[i%3]+(d.hi[i%3]-d.lo[i%3])*p[i]/65535;
  g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(raw(d.nn,Int8Array),3,true));g.setAttribute('uv',new T.BufferAttribute(raw(d.uv,Uint16Array),2,true));g.setIndex(new T.BufferAttribute(raw(d.i,Uint16Array),1));
  if(d.j){g.setAttribute('skinIndex',new T.BufferAttribute(raw(d.j,Uint8Array),4));g.setAttribute('skinWeight',new T.BufferAttribute(raw(d.w,Uint8Array),4,true))}g.boundingSphere=new T.Sphere(new V3(),1.7);return g}
-const image=(b,type,srgb=true)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=`data:image/${type};base64,${b}`});
+export const image=(b,type,srgb=true)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=`data:image/${type};base64,${b}`});
 // average colour, so that a skin texture can be used as detail on top of any skin tone
 function mean(t){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.image,t.image.width*.3,t.image.height*.35,t.image.width*.4,t.image.height*.3,0,0,32,32);const d=g.getImageData(0,0,32,32).data,m=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)m[k]+=d[i+k]/1024;return new T.Color().setRGB(m[0]/255,m[1]/255,m[2]/255,T.SRGBColorSpace)}
 
@@ -97,6 +97,8 @@ export class Rig{
   // legs. Eggbeater: knees up and wide, and each foot sweeps out, round the front and in, in its own circle, half a
   // turn apart, lifting as it comes back. Flutter kick: long legs beating from the hip, with the knee and foot trailing
    const e=S==='L'?1:-1,t=I['upperleg01.'+S],n=I['lowerleg01.'+S],g=I['foot.'+S],o=e>0?0:Math.PI,th=ph.leg+o,z=c.k,w1=1-z,kk=Math.min(1.5,c.kk),s1=Math.sin(th),c1=Math.cos(th),kf=ph.kick+o,ks=Math.sin(kf),kc=Math.cos(kf);
+   // on dry land the feet go where they are told: [side, height, forward, pitch] from the point under the hips
+   if(ph.feet){const f=ph.feet[S];this.place(t);D1.set(f[0],f[1],f[2]).sub(this.x[t]);P1.set(e*.12,0,1);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set(f[3],e*.14,0,'YXZ');q[g].setFromEuler(E);continue}
    D1.set(e*((.31-.16*kk*s1)*w1+.075*z),(-.53-.075*kk*c1)*w1+(-.955+.06*Math.max(0,-kc))*z,(.15+.15*kk*c1)*w1+(-.03+.17*ks*Math.min(1.2,c.kk))*z).applyQuaternion(q[0]);
    P1.set(e*(.72+.12*s1)*w1+e*.08*z,.22*w1,1).applyQuaternion(q[0]);this.place(t);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set((.05-.35*c1)*w1+(1.08-.32*kc)*z,e*(.45-.35*s1)*w1-e*.12*z,0,'YXZ');q[g].setFromEuler(E).premultiply(q[n])}
   for(let i=0;i<this.n;i++){M.compose(this.x[i],q[i],ONE);M2.makeTranslation(-this.h[i].x,-this.h[i].y,-this.h[i].z);M.multiply(M2);M.toArray(this.m,i*16);if(i===hd)this.head.copy(M)}}
@@ -117,7 +119,7 @@ export async function loadKit(D,waves,sun){
 varying vec3 vRest;uniform sampler2D tL,tD,mask,wav;uniform vec3 mL,mD,tone,suit,trim,sunV,legs;uniform float deep,civ,arm;float suitK,wetK;`)
    .replace('#include <map_fragment>',`if(arm>.5&&vRest.x>-.215)discard;vec3 kL=texture2D(tL,vMapUv).rgb/mL,kD=texture2D(tD,vMapUv).rgb/mD;vec3 sk=tone*clamp(mix(kL,kD,deep),0.,2.2);
  float mk=texture2D(mask,vMapUv).r;suitK=smoothstep(.45,.55,mk);float hem=smoothstep(.12,.2,mk)*(1.-suitK);wetK=texture2D(wav,vMapUv*9.).z+.6*texture2D(wav,vMapUv*31.).z;
- if(civ>.5){float sh=step(vRest.y,.60)*step(.02,vRest.y)*step(abs(vRest.x),.37),lg=step(vRest.y,.02)*step(-.95,vRest.y);suitK=max(sh,lg);sk=mix(sk,mix(suit,legs,lg),suitK);}
+ if(civ>.5){float sh=step(vRest.y,.585+.08*smoothstep(.05,.11,abs(vRest.x)))*step(.02,vRest.y)*step(abs(vRest.x),.37),lg=step(vRest.y,.02)*step(-.95,vRest.y);suitK=max(sh,lg);sk=mix(sk,mix(suit,legs,lg),suitK);}
  else{vec3 cs=mix(suit,trim,smoothstep(.012,.008,abs(abs(vRest.x)-.155))*step(vRest.y,.12));sk=mix(sk,cs,suitK);}
  diffuseColor.rgb=sk;`)
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=civ>.5?.85:mix(clamp(.40+wetK*.13,.2,.6),.34,suitK);`)
