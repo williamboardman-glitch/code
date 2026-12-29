@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Eggbeater water polo</title>
-<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch. Similar in genre to football and other arcade sports games.">
+<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or build a dream team of real players with food-pun names, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -42,6 +42,24 @@ button.go:hover{background:#cb2a14}
 .st{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;font-size:15px}
 .st span{height:10px;border-radius:5px;background:#cdeff0;overflow:hidden}.st span b{display:block;height:100%;background:var(--red)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:15px}dt{font-weight:700}dd{margin:0}
+#team{position:fixed;inset:0;overflow-y:auto;background:var(--foam);padding:clamp(16px,3vw,32px) max(16px,calc(50vw - 600px)) 96px}
+#team h1{font-size:clamp(32px,5vw,50px)}#team h2{font-size:19px;margin-bottom:8px}#team p{margin:4px 0 14px}
+#team .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+#half{position:sticky;top:0;aspect-ratio:1/1.12;max-height:calc(100vh - 110px);width:100%;border-radius:14px;border:5px solid #fff;outline:2px solid #9fdadd;background:linear-gradient(#e8371f 0 1.2%,#0fa6be 1.2%,#2fd0d6);overflow:hidden}
+#half::before{content:"";position:absolute;left:0;right:0;top:27%;border-top:3px solid #ffe14d;box-shadow:0 150px 0 -1px #ffffff55}
+#half button{position:absolute;transform:translate(-50%,-50%);width:31%;padding:4px 2px;background:none;color:#fff;font-size:14px;line-height:1.15;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink);display:grid;justify-items:center;gap:2px}
+#half svg{width:clamp(48px,7vw,72px);height:auto;border-radius:50%;background:var(--foam);border:4px solid var(--cap);padding:3px}
+#half button[aria-pressed=true]{background:#053b47cc;text-shadow:none}#half small{font-size:13px;font-weight:500}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+#pick button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 10px;text-align:left;padding:8px 10px;align-items:center}
+#pick svg{width:56px;background:var(--foam);border-radius:50%;padding:6px;grid-row:1/4}#pick small{font-weight:500;font-size:13px}#pick .st{gap:3px 8px;font-size:13px;font-weight:500}#pick .st span{height:7px;background:#fff}
+#pick button[aria-pressed=true] .st span{background:#ffffff44}#pick button[aria-pressed=true] .st b{background:var(--sun)}
+.set{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;margin-bottom:16px}.set label{display:grid;gap:4px}
+.set input{font:500 16px Rubik,sans-serif;min-height:44px;width:190px;border:2px solid var(--ink);border-radius:10px;padding:6px 12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+#caps{margin:12px 6px 0;display:flex;flex-wrap:wrap;gap:10px}#caps button{width:44px;padding:0;border:2px solid var(--ink)}#caps button[aria-pressed=true]{box-shadow:0 0 0 3px var(--foam),0 0 0 6px var(--ink)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding:10px 16px;display:flex;gap:10px;justify-content:center}#bar button{flex:0 1 260px}
+#dream{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#dream svg{width:34px;height:28px;vertical-align:middle;margin-right:8px}
+@media(max-width:640px){#team .cols{grid-template-columns:minmax(0,1fr)}#half{position:relative;max-height:none}}
 #box{position:fixed;inset:0;display:grid;place-items:center;background:#053b4788;padding:16px;overflow:auto}
 #box>div{background:var(--foam);border-radius:16px;padding:24px;width:min(460px,100%);display:grid;gap:14px;border-bottom:8px solid var(--red)}
 #box h2{font-size:32px}#box p{margin:0}#box .big{font-size:52px}
@@ -72,6 +90,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 <main class="sheet" id="menu">
  <div><h1>Eggbeater</h1><p>Seven-a-side water polo, named after the kick that keeps you up.</p></div>
  <section><h2>Your club</h2><div id="clubs"></div></section>
+ <section><h2>Dream team</h2><div id="dream"><button id="useD"></button><button id="editD">Build your team</button></div></section>
  <div class="st" id="stats"></div>
  <section><h2>Quarter length</h2><div class="row" id="len"></div></section>
  <section><h2>Opponents</h2><div class="row" id="dif"></div></section>
@@ -90,6 +109,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
   <dt>P or Esc</dt><dd>Pause</dd></dl></section>
  <section><h2>Rules in play</h2><p>You have 25 seconds to shoot. A rough steal can get you sent out for 12 seconds, or give away a five-metre penalty close to goal. Level after four quarters means a shootout.</p></section>
 </main>
+<main id="team" hidden>
+ <h1>Build your dream team</h1>
+ <p>Tap a place in the pool, then tap who should play there. The players are food-pun versions of real water polo stars, and their ratings are made up for the game.</p>
+ <div class="set"><label for="tname">Team name<input id="tname" maxlength="12" autocomplete="off"></label><div><div>Cap colour</div><div id="caps"></div></div></div>
+ <div class="cols"><div id="half"></div><section><h2 id="ptitle"></h2><div id="pick"></div></section></div>
+ <div id="bar"><button id="tback">Done</button><button class="go" id="tplay">Play a match</button></div>
+</main>
 <div id="box" hidden role="dialog" aria-modal="true"><div id="card"></div></div>
 
 <script>
@@ -107,14 +133,71 @@ const CLUBS=[
  {n:'Ironquay Pikes',s:'Pikes',c:'#4b8f2f',k:'#fff',r:[3,2,5,3]},
  {n:'Lagoon Eels',s:'Eels',c:'#7a3bb0',k:'#fff',r:[4,4,2,3]},
  {n:'Fjord Orcas',s:'Orcas',c:'#f3f6f8',k:'#111',r:[3,4,3,3]}];
+// food drawings, on a 40 by 40 grid
+const E=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`,D=(d,c)=>`<path d="${d}" fill="${c}"/>`,dots=(c,q,z=1.6)=>q.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${z}" fill="${c}" stroke="none"/>`).join('');
+const FOOD={
+ sandwich:D('M5 27 20 9l15 18Z','#f3cf8e')+D('M4 27q4 5 8 0 4 5 8 0 4 5 8 0 4 5 8 0v4H4Z','#6db33f')+D('M5 30h30v4H5Z','#e8371f')+D('M9 26 20 13l11 13Z','#fff0cf'),
+ pizza:D('M6 11 20 36 34 11Z','#ffd25a')+D('M4 11q16-10 32 0l-2 4q-14-8-28 0Z','#d08a3c')+E(16,18,3.4,3.2,'#d8321c')+E(25,19,3.4,3.2,'#d8321c')+E(20,27,3,3,'#d8321c'),
+ margherita:E(20,20,16,16,'#d99a4a')+E(20,20,12.5,12.5,'#e8472e')+E(15,15,3.4,3,'#fff')+E(26,18,3.4,3,'#fff')+E(18,27,3.4,3,'#fff')+D('M20 20q5-5 7 6-6 0-7-6Z','#4b9b2f'),
+ avocado:D('M20 4c6 0 8 8 11 14 4 9-2 18-11 18S5 27 9 18C12 12 14 4 20 4Z','#4f7a28')+D('M20 8c4 0 6 7 8 12 3 7-2 12-8 12s-11-5-8-12c2-5 4-12 8-12Z','#d8e58a')+E(20,24,5,5,'#8a5230'),
+ fish:D('M28 20 37 12v16Z','#6d9bb0')+E(18,20,14,8.5,'#a9cbd8')+D('M15 12q5-6 9 1Z','#6d9bb0')+dots('#222',[[9,18]],1.8)+dots('#4f7a8c',[[15,22],[20,18],[21,23]]),
+ burger:D('M5 19q1-13 15-13t15 13Z','#e2a04a')+D('M4 19h32l-4 5-5-3-5 3-5-3-5 3Z','#6db33f')+D('M5 24h30v4H5Z','#6b3a20')+D('M6 28h28q0 6-5 6H11q-5 0-5-6Z','#e2a04a')+dots('#fff3d0',[[14,12],[20,10],[26,12]]),
+ steak:D('M8 12c7-9 25-6 27 6 1 8-6 8-10 12-5 6-15 5-18-3-2-5-2-11 1-15Z','#a8452f')+D('M12 15c5-6 17-4 18 3 1 5-5 5-8 8-4 4-9 3-11-2-1-3-1-6 1-9Z','#cf6a50')+E(16,19,3,3,'#fff4e2'),
+ praline:D('M6 24q0-14 14-14t14 14Z','#5a2e18')+D('M4 24h32l-4 10H8Z','#f3d9a4')+D('M10 19q5-6 9 0 5-6 10 0','none')+E(20,10,4,3,'#c98a4b'),
+ pie:D('M6 20h28l-4 14H10Z','#d9a35a')+D('M4 20q3-12 16-12t16 12Z','#f0c37a')+D('M16 15l2-3M20 15v-4M24 15l-2-3','none'),
+ choc:D('M8 6h24v28H8Z','#6b3a20')+D('M20 6v28M8 15.500h24M8 25h24','none')+D('M8 22l24-3v15H8Z','#e8371f'),
+ hummus:D('M4 18h32q-1 16-16 16T4 18Z','#3b8fb0')+E(20,18,16,6,'#ecd3a0')+E(20,18,8,2.600,'#d9a94a')+dots('#c2541f',[[14,17],[25,19]]),
+ cheese:D('M4 24 30 9q6 4 6 15Z','#ffe08a')+D('M4 24h32v9H4Z','#ffcf4a')+E(14,28,2.500,2,'#d99a1f')+E(26,29,3,2.200,'#d99a1f'),
+ granola:D('M4 18h32q-1 16-16 16T4 18Z','#fff')+E(20,18,16,6,'#d6a05a')+E(13,17,3,2.500,'#4452b0')+E(22,16,3,2.500,'#d8321c')+E(28,19,3,2.200,'#4452b0'),
+ donut:E(20,20,16,16,'#d99a4a')+E(20,19,14,13,'#f0608f')+E(20,20,5,5,'#f3fdfc')+dots('#fff',[[12,14],[28,14],[11,23],[29,24],[20,10],[21,29]]),
+ ravioli:D('M7 7q3 3 6.500 0 3 3 6.500 0 3 3 6.500 0 3 3 6.500 0v26q-3-3-6.500 0-3-3-6.500 0-3-3-6.500 0-3-3-6.500 0Z','#f5d98a')+E(20,20,8,8,'#fbe9b5')+D('M17 21q3-6 7-3-1 5-7 3Z','#4b9b2f'),
+ muffin:D('M9 20h22l-4 15H13Z','#e8a13c')+D('M5 20q0-6 5-7 3-8 11-8t10 7q5 1 4 8Z','#9c5a2c')+dots('#3b2a6b',[[14,15],[21,10],[27,15],[20,17]],2)+D('M15 21l1 13M20 21v13M25 21l-1 13','none'),
+ mussel:D('M6 26C5 12 18 4 34 7 36 20 26 34 6 26Z','#2f3e5c')+D('M9 25C10 15 19 9 31 9 31 18 23 27 9 25Z','#f0a04a'),
+ tortilla:E(20,24,16,9,'#e0a63a')+E(20,20,16,9,'#ffd25a')+D('M20 20 34 24 25 28Z','#fff0b5')+dots('#c98a2a',[[12,18],[18,16],[26,17]]),
+ pavlova:D('M5 24h30l-4 10H9Z','#fff4e6')+D('M6 24q4-10 14-10t14 10Z','#fff')+E(14,17,3.500,3.500,'#e8371f')+E(25,17,3.500,3.500,'#e8371f')+E(20,12,3.500,3.500,'#5fa83a'),
+ tempura:D('M8 32C4 18 14 8 27 10c6 1 5 8 0 8-8 0-11 5-10 13Z','#f2b84a')+D('M27 10l8-6 1 6-7 4Z','#f07a4a')+dots('#fff0c0',[[14,17],[20,14],[12,24]],1.8),
+ nacho:D('M20 5 36 33H4Z','#f5b93a')+D('M12 19q3-4 8-2t7 1l5 10q-5 5-8 0-3 5-6 0-4 4-9-1Z','#ff8f1f')+dots('#4b9b2f',[[17,22],[24,24],[14,27]],2),
+ meatball:E(20,26,17,8,'#f6e2a8')+E(20,18,11,10,'#7d4425')+D('M10 16q5-9 11-8 8 1 9 8-3 5-6 1-2 6-6 1-4 4-8-2Z','#e8371f')};
+// food-pun versions of real players. w: the player the pun is on; r as for clubs. Ratings are invented. First four are keepers.
+const STARS=[
+ ['pav','Josip Pavlova','pavlova','Josip Pavić, Croatia',[2,2,3,5]],
+ ['tem','Stefano Tempura','tempura','Stefano Tempesti, Italy',[1,2,4,5]],
+ ['nac','Viktor Nacho','nacho','Viktor Nagy, Hungary',[3,2,3,4]],
+ ['mit','Branislav Meatrovic','meatball','Branislav Mitrović, Serbia',[3,3,3,4]],
+ ['man','Dusan Sandwich','sandwich','Dušan Mandić, Serbia',[4,5,3,1]],
+ ['per','Felipe Pepperoni','pizza','Felipe Perrone, Spain',[4,4,4,1]],
+ ['aze','Tony Avocado','avocado','Tony Azevedo, USA',[4,5,2,1]],
+ ['hal','Ben Haddock','fish','Ben Hallock, USA',[3,4,4,1]],
+ ['you','Aaron Burger','burger','Aaron Younger, Australia',[4,4,3,1]],
+ ['fil','Filip Filletovic','steak','Filip Filipović, Serbia',[4,5,3,1]],
+ ['prl','Andrija Pralinovic','praline','Andrija Prlainović, Serbia',[5,4,3,1]],
+ ['pij','Dusko Pietlovic','pie','Duško Pijetlović, Serbia',[2,5,4,1]],
+ ['var','Denes Vargherita','margherita','Dénes Varga, Hungary',[5,4,3,1]],
+ ['jok','Maro Chocovic','choc','Maro Joković, Croatia',[3,5,3,1]],
+ ['vam','Marton Hummus','hummus','Márton Vámos, Hungary',[3,5,3,1]],
+ ['mah','Krisztian Manchego','cheese','Krisztián Manhercz, Hungary',[5,3,4,1]],
+ ['gra','Alvaro Granola','granola','Álvaro Granados, Spain',[4,5,2,1]],
+ ['gen','Kostas Genidoughnut','donut','Konstantinos Genidounias, Greece',[5,4,2,1]],
+ ['fig','Pietro Ravioli','ravioli','Pietro Figlioli, Italy',[3,5,4,1]],
+ ['ste','Maggie Muffins','muffin','Maggie Steffens, USA',[5,4,4,1]],
+ ['mus','Maddie Mussels','mussel','Maddie Musselman, USA',[4,5,3,1]],
+ ['ort','Bea Tortilla','tortilla','Bea Ortiz, Spain',[5,4,3,1]]].map(([id,n,f,w,r],i)=>({id,n,f,w,r,gk:i<4}));
+const STAR=Object.fromEntries(STARS.map(p=>[p.id,p]));
+// place name and its spot in the builder's pool, in the engine's swimmer order
+const PLACE=[['Keeper',50,87],['Left wing',18,15],['Left driver',19,42],['Point',50,61],['Right driver',81,42],['Right wing',82,15],['Centre',50,15]];
+const DREAM=8,SQ0=['pav','per','aze','ste','man','prl','hal'];
 const LEN=[60,120,180],DIF=['Friendly','Club','Elite'];
 const HX=12.5,HY=9,GW=1.9,GH=1.35,GR=9.8,SHOTCLOCK=25,EXCL=12;
 const SKIN=['#f2c6a0','#d99a6c','#a86a42','#6f4329','#eab58c'];
 // attack spots: [metres from goal line, y]; index is the swimmer's number, 0 is the keeper
 const SPOT=[0,[2.7,-6],[6.3,-4.6],[7.9,0],[6.3,4.6],[2.7,6],[2.5,0]],MARK=[0,1,2,6,4,5,3];
 /* ---------- saved settings ---------- */
-let S={club:0,len:1,dif:1,sound:true,cup:null};
-try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];if(!CLUBS[S.club])S.club=0}catch{}
+let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]}};
+try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
+{const d=S.dream,q=d&&d.sq;if(!Array.isArray(q)||q.length!==7||new Set(q).size!==7||!q.every((x,i)=>STAR[x]&&STAR[x].gk===!i))S.dream={name:'Dream team',cap:0,sq:[...SQ0]};if(!CLUBS[S.dream.cap])S.dream.cap=0}
+function setDream(){const d=S.dream,q=d.sq.map(x=>STAR[x]),c=CLUBS[d.cap],n=String(d.name).replace(/[<>&"]/g,'').trim().slice(0,12)||'Dream team',av=i=>Math.round(q.slice(1).reduce((a,p)=>a+p.r[i],0)/6*10)/10;
+ CLUBS[DREAM]={n,s:n,c:c.c,k:c.k,r:[av(0),av(1),av(2),q[0].r[3]],sq:q}}
+setDream();if(!CLUBS[S.club])S.club=0;
 const save=()=>{try{localStorage.setItem('eggbeater',JSON.stringify(S))}catch{}};
 /* ---------- sound ---------- */
 let AC,noise;
@@ -131,7 +214,7 @@ function start(a,b,demo){
  G={demo,club:[A,B],id:[a,b],col:[[A.c,A.k],clash?(far(A.c,'#ffffff')<130?['#1f2a44','#fff']:['#ffffff',B.c]):[B.c,B.k]],
   score:[0,0],q:1,clock:demo?999:LEN[S.len],shot:SHOTCLOCK,poss:-1,phase:'set',pt:1.6,time:0,ps:[],fx:[],cheer:0,cur:null,so:null,penK:0,chg:-1,stats:{shots:[0,0],saves:[0,0],steals:[0,0],out:[0,0]},
   ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,o:null,last:null,cd:0,shot:false,tested:false,to:null,spin:0}};
- for(let t=0;t<2;t++)for(let i=0;i<7;i++)G.ps.push({t,i,x:0,y:0,vx:0,vy:0,f:t?Math.PI:0,st:1,ex:0,stun:0,safe:0,tk:0,arm:0,dec:0,ph:R()*6,skin:SKIN[(i*3+t*2+a+b)%5],r:G.club[t].r,held:0});
+ for(let t=0;t<2;t++)for(let i=0;i<7;i++)G.ps.push({t,i,x:0,y:0,vx:0,vy:0,f:t?Math.PI:0,st:1,ex:0,stun:0,safe:0,tk:0,arm:0,dec:0,ph:R()*6,skin:SKIN[(i*3+t*2+a+b)%5],r:G.club[t].sq?G.club[t].sq[i].r:G.club[t].r,nm:G.club[t].sq?.[i].n,held:0});
  sprintOff();
 }
 const P=(t,i)=>G.ps[t*7+i],on=p=>p.ex<=0,human=t=>!G.demo&&t===0;
@@ -193,7 +276,7 @@ function tackle(p,skill=0){const o=G.ball.o;if(!o||p.tk>0||p.stun>0||!on(p))retu
  if(r<win){o.stun=.6;G.stats.steals[p.t]++;sfx.splash();give(p);p.safe=.7;return}
  if(r<win+.3){const dg=H(dirOf(o.t)*HX-o.x,o.y),rough=back||dg<6;o.safe=1.6;p.stun=.9;sfx.whistle();
   if(rough&&dg<6&&back&&R()<.55){say('Penalty',G.club[o.t].n,1.5);return startPen(o.t,o)}
-  if(rough&&R()<.6&&!G.ps.some(q=>q.t===p.t&&q.ex>0)){p.ex=EXCL;p.x=-dirOf(p.t)*(HX-1);p.y=(p.y<0?-1:1)*(HY+.75);p.vx=p.vy=0;G.stats.out[p.t]++;G.shot=Math.max(G.shot,18);say('Sent out',G.club[p.t].s+' number '+(p.i+1)+' for '+EXCL+' seconds',1.4);if(G.cur===p)G.cur=null}
+  if(rough&&R()<.6&&!G.ps.some(q=>q.t===p.t&&q.ex>0)){p.ex=EXCL;p.x=-dirOf(p.t)*(HX-1);p.y=(p.y<0?-1:1)*(HY+.75);p.vx=p.vy=0;G.stats.out[p.t]++;G.shot=Math.max(G.shot,18);say('Sent out',(p.nm||G.club[p.t].s+' number '+(p.i+1))+' for '+EXCL+' seconds',1.4);if(G.cur===p)G.cur=null}
   else say('','Free throw',.8);
   return}
  p.stun=.45}
@@ -204,7 +287,7 @@ function startPen(t,s){const d=dirOf(t),k=P(1-t,0);G.phase='pen';G.pt=0;G.aim=0;
 /* ---------- results ---------- */
 function goal(t){G.score[t]++;G.cheer=2.5;splash(G.ball.x,G.ball.y,26);sfx.whistle(.5);sfx.cheer();note('');
  if(G.so)return soDone(true);
- const w=G.ball.last;G.phase='goal';G.pt=2.3;G.next=1-t;say('Goal',G.club[t].s+(w&&w.t===t?', number '+(w.i+1):''),2)}
+ const w=G.ball.last;G.phase='goal';G.pt=2.3;G.next=1-t;say('Goal',w&&w.t===t&&w.nm?w.nm:G.club[t].s+(w&&w.t===t?', number '+(w.i+1):''),2)}
 function out(){const b=G.ball,l=b.last?b.last.t:0;if(G.so&&G.phase==='pen')return soDone(false);
  if(Math.abs(b.x)>=HX){const def=b.x>0?1:0;sfx.ooh();if(l===def){const w=near(1-def,b.x,b.y);w.x=dirOf(1-def)*(HX-2);w.y=(b.y<0?-1:1)*(HY-1);restart(w,'Corner')}else restart(P(def,0),'')}
  else{const w=near(1-l,b.x,b.y);w.x=cl(b.x,-HX+1,HX-1);w.y=Math.sign(b.y)*(HY-.7);restart(w,'Out of play')}}
@@ -410,6 +493,7 @@ function man(p){const x=X(p.x);if(x<-60||x>W+60)return;const y0=Y(p.y),v=H(p.vx,
  g.strokeStyle='#ffffff77';g.lineWidth=s*.05;g.beginPath();g.arc(hx,hy-s*.04,s*.27,-2.6,-1.7);g.stroke();
  if(s>19){g.fillStyle=nk;g.font=`700 ${s*.3}px Rubik,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(p.i+1,hx,hy-s*.17)}
  if(p===G.cur&&!G.demo){const ty=y-s*1.25-(up?s*.5:0);g.fillStyle='#fff';g.strokeStyle='#053b47';g.lineWidth=2;g.beginPath();g.moveTo(x-s*.22,ty-s*.28);g.lineTo(x+s*.22,ty-s*.28);g.lineTo(x,ty);g.closePath();g.stroke();g.fill();
+  if(p.nm){const z=Math.max(13,s*.42);g.font=`700 ${z}px Rubik,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.lineJoin='round';g.strokeText(p.nm,x,y0+s*.95);g.fillText(p.nm,x,y0+s*.95)}
   if(G.chg>=0){const w=s*1.7;g.fillStyle='#053b47';g.fillRect(x-w/2-2,ty-s*.75-2,w+4,s*.26+4);g.fillStyle=G.chg>.93?'#e8371f':'#ffd92e';g.fillRect(x-w/2,ty-s*.75,w*G.chg,s*.26)}}
  if(p.ex>0){g.fillStyle='#fff';g.strokeStyle='#053b47';g.lineWidth=4;g.font=`700 ${Math.max(14,s*.5)}px Rubik,sans-serif`;g.textAlign='center';g.strokeText(Math.ceil(p.ex),x,y-s*.95);g.fillText(Math.ceil(p.ex),x,y-s*.95)}}
 function spinDraw(){const s0=G.spin;if(!s0)return;const p=s0.p,x=X(p.x),y=Y(p.y)-s*2.1,w=Math.max(120,s*4),h=Math.max(16,s*.5),k=s0.kick*30;
@@ -452,7 +536,7 @@ function begin(opp){audio();S.opp=opp;save();unbox();paused=false;clearKeys();$(
 function menu(){unbox();paused=false;note('');$('s1').textContent=$('s2').textContent='';$('menu').hidden=false;$('hud').hidden=$('pse').hidden=true;$('touch').classList.remove('on');start(S.club,(S.club+3)%8,true);drawMenu()}
 /* cup: S.cup={r:round, live:[club ids in bracket order], mode} */
 const RN=['Quarter-final','Semi-final','Final'];let cupMatch=false;
-function newCup(){const o=CLUBS.map((_,i)=>i).filter(i=>i!==S.club).sort(()=>R()-.5);S.cup={r:0,club:S.club,live:[S.club,...o]};save();showCup()}
+function newCup(){const o=CLUBS.map((_,i)=>i).filter(i=>i!==S.club&&i!==DREAM).sort(()=>R()-.5).slice(0,7);S.cup={r:0,club:S.club,live:[S.club,...o]};save();showCup()}
 function showCup(){const c=S.cup,l=c.live;S.club=c.club;let h='';for(let i=0;i<l.length;i+=2)h+=`<div class="tie ${i?'':'me'}"><span>${CLUBS[l[i]].n}</span><span>${CLUBS[l[i+1]].n}</span></div>`;
  box(`<h2>${RN[c.r]}</h2><div>${h}</div><div class="row"><button class="go" id="bGo">Play ${CLUBS[l[1]].s}</button><button id="bMenu">Main menu</button></div>`);$('bGo').onclick=()=>{cupMatch=true;begin(l[1])};$('bMenu').onclick=menu}
 function result(){const a=G.score,t=G.so?G.so.r.map(r=>r.filter(x=>x).length):a,win=t[0]>t[1],st=G.stats,row=(n,k)=>`<div class="tie"><span>${st[k][0]}</span><span>${n}</span><span>${st[k][1]}</span></div>`;
@@ -463,12 +547,31 @@ function result(){const a=G.score,t=G.so?G.so.r.map(r=>r.filter(x=>x).length):a,
  $('s1').textContent=$('s2').textContent='';note('');
  box(`<h2>${title}</h2><div class="num big">${f[0]} – ${f[1]}</div><p>${G.club[0].n} against ${G.club[1].n}${G.so?', '+t.join(' – ')+' in the shootout':''}</p><div>${row('Shots','shots')}${row('Saves','saves')}${row('Steals','steals')}${row('Sent out','out')}</div><div class="row">${btn}<button id="bM">Main menu</button></div>`);$('bA').onclick=next;$('bM').onclick=menu}
 const capSvg=c=>`<svg viewBox="0 0 46 38" aria-hidden="true"><path d="M5 27C3 10 13 3 23 3s20 7 18 24c-10 6-26 6-36 0Z" fill="${c.c}" stroke="#053b47" stroke-width="1.5"/><path d="M12 12c3-4 7-5 10-5" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><circle cx="37" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><path d="M11 31q12 8 24 0" fill="none" stroke="#053b47" stroke-width="1.5"/></svg>`;
-function drawMenu(){$('clubs').innerHTML=CLUBS.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
+function drawMenu(){$('useD').innerHTML=capSvg(CLUBS[DREAM])+CLUBS[DREAM].n;$('useD').setAttribute('aria-pressed',S.club===DREAM);
+ $('clubs').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
  $('stats').innerHTML=['Speed','Shooting','Defence','Keeper'].map((n,i)=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
  $('len').innerHTML=LEN.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.len}">${l/60} min</button>`).join('');
  $('dif').innerHTML=DIF.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.dif}">${l}</button>`).join('');
  $('cup').textContent=S.cup?'Continue the cup':'Start the cup'}
 for(const[id,k]of[['clubs','club'],['len','len'],['dif','dif']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.i;save();drawMenu();$(id).children[S[k]].focus();if(k==='club')start(S.club,(S.club+3)%8,true)};
+const food=f=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#053b47" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${FOOD[f]}</g></svg>`;
+const bars=(p)=>(p.gk?[['Keeper',3],['Defence',2]]:[['Speed',0],['Shooting',1],['Defence',2]]).map(([n,i])=>`<div>${n}</div><span role="img" aria-label="${p.r[i]} out of 5"><b style="width:${p.r[i]*20}%"></b></span>`).join('');
+let slot=4;
+function drawTeam(){const q=S.dream.sq;$('half').style.setProperty('--cap',CLUBS[S.dream.cap].c);
+ $('half').innerHTML=PLACE.map(([n,x,y],i)=>`<button data-i="${i}" aria-pressed="${i===slot}" style="left:${x}%;top:${y}%">${food(STAR[q[i]].f)}<span>${STAR[q[i]].n.split(' ')[1]}</span><small>${n}</small></button>`).join('');
+ $('caps').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.dream.cap}" aria-label="${c.s} colour" style="background:${c.c}"></button>`).join('');
+ $('ptitle').textContent='Choose your '+PLACE[slot][0].toLowerCase();
+ $('pick').innerHTML=STARS.filter(p=>p.gk===!slot).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" aria-pressed="${at===slot}">${food(p.f)}<span>${p.n}</span><small>After ${p.w}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():''}</small><div class="st">${bars(p)}</div></button>`}).join('')}
+const dreamed=()=>{setDream();save();drawTeam()};
+function openTeam(){S.club=DREAM;$('menu').hidden=true;$('tools').hidden=true;$('team').hidden=false;$('tname').value=S.dream.name;dreamed();$('team').scrollTop=0}
+function closeTeam(){$('team').hidden=true;$('tools').hidden=false}
+$('editD').onclick=openTeam;$('useD').onclick=()=>{S.club=DREAM;save();drawMenu();start(DREAM,3,true)};
+$('half').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;drawTeam();$('half').children[slot].focus({preventScroll:true});if(innerWidth<=640)$('ptitle').scrollIntoView({behavior:'smooth'})};
+// choosing someone who already plays swaps the two places
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=S.dream.sq,id=b.dataset.id,at=q.indexOf(id);if(at>=0)q[at]=q[slot];q[slot]=id;dreamed();$('pick').querySelector(`[data-id="${id}"]`).focus({preventScroll:true})};
+$('caps').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.dream.cap=+b.dataset.i;dreamed();$('caps').children[S.dream.cap].focus()};
+$('tname').oninput=e=>{S.dream.name=e.target.value;setDream();save()};
+$('tback').onclick=()=>{closeTeam();menu()};$('tplay').onclick=()=>{closeTeam();$('play').click()};
 $('play').onclick=()=>{cupMatch=false;let o;do o=0|R()*8;while(o===S.club);begin(o)};
 $('cup').onclick=()=>{audio();S.cup?showCup():newCup()};
 $('pse').onclick=pause;
