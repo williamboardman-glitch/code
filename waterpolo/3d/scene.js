@@ -8,7 +8,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const D=await(await fetch(new URL('./swimmers.json',import.meta.url))).json();
  const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.info.autoReset=false;
  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,cl=(v,a,b)=>v<a?a:v>b?b:v;
- const S=new T.Scene(),sunDir=new V3(-.42,.80,.43).normalize(),W3=makeWater(r,sunDir),kit=await loadKit(D,W3.waves,sunDir),{Swimmer,at,crawl,LEN,POSES,mixTo,copy}=kit;
+ const S=new T.Scene(),sunDir=new V3(-.42,.80,.43).normalize(),W3=makeWater(r,sunDir),kit=await loadKit(D,W3.waves,sunDir),{Swimmer,at,hero,crawl,LEN,POSES,mixTo,copy}=kit;
  const envs=[];
  // light: a bright sky that everything reflects, and the sun
  {const sky=new T.Scene();sky.add(new T.Mesh(new T.SphereGeometry(10,32,20),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{sun:{value:sunDir},dusk:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;${SKY}void main(){vec3 n=normalize(d);gl_FragColor=vec4(n.y>0.?skyCol(n):mix(vec3(.45,.55,.58),vec3(.10,.42,.50),smoothstep(0.,-.35,n.y)),1.);}`})));const p=new T.PMREMGenerator(r),u=sky.children[0].material.uniforms;envs.push(p.fromScene(sky,.02).texture);u.dusk.value=1;envs.push(p.fromScene(sky,.02).texture);S.environment=envs[0];S.environmentIntensity=.62}
@@ -111,12 +111,15 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(b.o&&b.o.t!==p.t&&Math.hypot(b.o.x-p.x,b.o.y-p.y)<2.4){mixTo(o,POSES.MARK,1);ride();watch();o.R[1]+=.1+Math.sin(time*3+p.i)*.06;o.L[0]=.30+.12*si;o.Lp[0]=-.5*co}
   // strong legs lift a swimmer higher to shoot, block and save
   if((p.arm>0||charging||m.move==='throw'||m.move==='lob')&&!p.ex)o.hy+=((p.r?.[8]||3)-3)*.045;
+  const rp=c.rep&&c.rep.p===p?c.rep:null,ht=rp?time-rp.shot:9,act=rp&&ht>-.8&&ht<(G.phase==='goal'?.75:1.1);
+  if(act){mixTo(o,hero(rp.kind,ht),1);o.hy+=((p.r?.[8]||3)-3)*.03;rate=55;m.rt=55;if((pr.ht??-9)<-.2&&ht>=-.2)burst(p.x,p.y,40,1.5,2.6,.35);if(ht>-.35&&ht<.3&&dt>0)for(let i=0;i<dt*260+Math.random()-.5;i++){A.copy(m.rig.palm.R).applyMatrix4(m.g.matrixWorld);emit(A.x+(Math.random()-.5)*.2,A.y-Math.random()*.2,A.z+(Math.random()-.5)*.2,(Math.random()-.5)*.8,-.2,(Math.random()-.5)*.8,1.2,.008+Math.random()**4*.018)}}
+  pr.ht=ht;
   // ease from one kind of movement into the next, then follow it closely
   m.rt=m.rt===undefined||rate>14&&rate!==26?rate:m.rt+(rate-m.rt)*(1-Math.exp(-5*dt));rate=m.rt;
   // where the body is and which way it faces
-  const goal=p.f+turn,lim=m.move==='roll'||p.roll>0?40:m.move==='back'?26:10;m.yaw=snap?goal:m.yaw+cl(wrap(goal-m.yaw),-lim*dt,lim*dt);
+  const goal=act&&ht>-.6?rp.aim+(rp.kind==='back'?Math.PI*(1+kit.ease(cl((ht-.28)/.42,0,1))):0):p.f+turn,lim=act?14:m.move==='roll'||p.roll>0?40:m.move==='back'?26:10;m.yaw=snap?goal:m.yaw+cl(wrap(goal-m.yaw),-lim*dt,lim*dt);
   m.lg=(m.lg||0)+((m.lunge||0)-(m.lg||0))*(1-Math.exp(-12*dt));if(p.i)m.lg=0;const side=m.lg;
-  m.bk=(m.bk||0)+((p.i||p.rush>0?fast*(m.move?0:1):0)*.46-(m.bk||0))*(1-Math.exp(-8*dt));m.g.position.set(p.x-Math.cos(m.yaw)*m.bk,0,p.y+side*(p.t?-1:1)-Math.sin(m.yaw)*m.bk);if(c.fp&&p===G.shooter){fpCam();m.g.position.set(FPV.e.x-.02,.50,FPV.e.z)}m.g.rotation.y=Math.PI/2-m.yaw;m.g.updateMatrixWorld();
+  m.bk=(m.bk||0)+((p.i||p.rush>0?fast*(m.move?0:1):0)*(act?0:.46)-(m.bk||0))*(1-Math.exp(-8*dt));m.g.position.set(p.x-Math.cos(m.yaw)*m.bk,0,p.y+side*(p.t?-1:1)-Math.sin(m.yaw)*m.bk);if(c.fp&&p===G.shooter){fpCam();m.g.position.set(FPV.e.x-.02,.50,FPV.e.z)}m.g.rotation.y=Math.PI/2-m.yaw;m.g.updateMatrixWorld();
   for(const re of[reachR,reachL])if(re.w&&re.world)m.g.worldToLocal(re.p);
   m.apply(o,snap?1e3:rate,Math.max(dt,1e-4),reachR,reachL);m.g.updateMatrixWorld();reachR.world=reachL.world=0;
   // wakes, foam and drips
@@ -145,6 +148,11 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
    else{if(lastO&&rel.last){rel.o.copy(rel.last).sub(ball.position);rel.off=1}rel.off=(rel.off||0)*Math.exp(-11*dt);ball.position.addScaledVector(rel.o,rel.off||0);rel.who=null;rel.w=0;const v=Math.hypot(b.vx,b.vy);if(v>.2){A.set(b.vy/v,0,-b.vx/v);if(b.kind==='screw'&&b.shot)A.set(b.vx/v,0,b.vy/v);ball.rotateOnWorldAxis(A,b.kind==='screw'&&b.shot?26*dt:Math.min(v*1.6,b.kind==='back'?22:16)*dt)}
     if(b.shot&&b.kind==='screw'&&v>6)for(let i=0;i<3;i++){const a=time*34+i*2.1,e=Math.cos(a)*.24;emit(b.x-b.vy/v*e,Math.max(.03,b.z+Math.sin(a)*.24),b.y+b.vx/v*e,b.vx*.15,.5,b.vy*.15,.7,.018)}
     if(b.shot&&v>6&&Math.random()<dt*60)emit(ball.position.x,ball.position.y,ball.position.z,b.vx*.2,.3,b.vy*.2,.8,.02);if(b.z<.05)W3.hit(b.x,b.y,.16,.006*Math.sin(time*11),.004)}
+   // replay: the ball stays on the scorer's palm until it is let go, then eases onto its real path
+   if(c.rep){const r=c.rep,h=time-r.shot,m=men[G.ps.indexOf(r.p)];if(h<0&&h>-.8){A.copy(m.rig.palm.R).addScaledVector(m.rig.pn.R,(BR*ball.scale.x+.008)/m.g.scale.x).applyMatrix4(m.g.matrixWorld);const w=cl(r.kind==='volley'?(h+.58)/.42:(h+.8)/.2,0,1);ball.position.lerp(A,w*w*(3-2*w));r.last=(r.last||new V3()).copy(ball.position)}
+    else if(h>=0&&h<1&&r.last){B.set(b.x,b.z,b.y);if(!r.off)r.off=r.last.clone().sub(B);ball.position.copy(B).addScaledVector(r.off,Math.exp(-8*h))}
+    // anyone who comes between the camera and the scorer is left out
+    if(API.over){const o=API.over,x=r.p.x-o[0],z=r.p.y-o[2],l=x*x+z*z||1;G.ps.forEach((p,i)=>{if(p===r.p||!p.i)return;const u=((p.x-o[0])*x+(p.y-o[2])*z)/l;if(u<.88&&u>-.3&&Math.hypot(p.x-o[0]-x*u,p.y-o[2]-z*u)<.75)r.hide.add(i);if(r.hide.has(i))men[i].g.visible=false})}}
    lastO=b.o;lastAge=b.age;
    // the net bulges where a goal goes in
    for(const n of nets){const hit=G.phase==='goal'&&Math.sign(b.x)===n.d;if(hit&&!n.on){n.k=1;n.z=b.y;n.t=0}n.on=hit;if(n.k>.002){n.t+=real;n.k*=Math.exp(-2.6*real);const w=n.k*Math.cos(n.t*17)*.42,a=n.g.attributes.position;for(let i=0;i<a.count;i++){const u=Math.abs(n.p0[i*3])-HX,z=n.p0[i*3+2]-n.z;a.setX(i,n.p0[i*3]+n.d*w*Math.exp(-z*z*1.5)*Math.sin(cl(u/1.05,0,1)*2.2))}a.needsUpdate=true}}

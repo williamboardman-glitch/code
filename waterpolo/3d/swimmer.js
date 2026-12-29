@@ -51,12 +51,33 @@ const MOVES={throw:[[0,COCK],[.07,OVER],[.17,THROUGH],[.34,THROUGH],[.60,BASE]],
  lob:[[0,COCK],[.13,LOBUP],[.24,LOBHANG],[.72,LOBHANG],[1.05,BASE]],skip:[[0,SIDE],[.10,pose({...SIDE,tw:-.05,R:[-.42,.0,.34]})],[.19,SKIPOUT],[.40,SKIPOUT],[.70,BASE]],
  back:[[0,BACKHOLD],[.10,BACK1],[.22,BACK2],[.38,BACK2],[.58,BACK3],[.88,BASE]],fake:[[0,COCK],[.11,pose({...OVER,R:[-.12,.44,.16],p:.16,hy:-.14})],[.24,COCK],[.36,pose({...OVER,R:[-.14,.42,.14],p:.12,hy:-.16})],[.50,COCK]],
  roll:[[0,SHIELD],[.13,TURN1],[.27,TURN2],[.42,TURN1],[.66,TURN2],[.80,BASE]],screw:[[0,SCREW1],[.05,SCREW1],[.14,SCREW2],[.32,SCREW2],[.55,BASE]],volley:[[0,REACH],[.05,OVER],[.16,THROUGH],[.38,THROUGH],[.66,BASE]],steal:[[0,MARK],[.10,STEAL],[.26,STEAL],[.45,BASE]]};
+/* replay only: fuller versions of each shot, timed from the moment the ball is let go (0), so the wind-up comes
+   before it and the hand is on the ball the whole way */
+const LIFT=pose({hy:-.30,p:-.05,tw:-.50,ny:.45,R:[-.22,.10,.30],Re:[-.9,-.4,-.2],Rp:[.1,.9,.3],Rf:.35,L:[.30,-.05,.48],Le:[.6,-.6,0],kk:1.7});
+const COIL=pose({hy:-.08,p:-.20,r:-.14,tw:-.95,b:-.12,ny:.85,R:[-.34,.34,-.30],Re:[-.8,-.3,-.5],Rp:[.1,.25,.95],Rf:.25,L:[.16,.16,.54],Le:[.6,-.6,0],kk:1.9});
+const LEAD=pose({hy:-.04,p:-.02,tw:-.35,ny:.3,R:[-.30,.44,-.10],Re:[-.7,.2,.5],Rp:[0,.3,1],Rf:.25,L:[.36,0,.34],Le:[.6,-.5,-.2],kk:1.9});
+const LETGO=pose({hy:-.04,p:.14,tw:.28,b:.08,ny:-.2,R:[-.08,.52,.30],Re:[-.9,.1,.1],Rp:[0,-.15,1],Rf:.12,L:[.42,-.16,.10],Le:[.6,-.4,-.5],kk:1.8});
+const WRIST=pose({hy:-.08,p:.30,tw:.62,b:.18,ny:-.5,R:[.06,.22,.56],Re:[-.8,.3,0],Rp:[0,-.95,.3],Rf:.3,L:[.42,-.12,-.08],Le:[.5,-.3,-.7],kk:1.7});
+const FINISH=pose({hy:-.16,p:.50,tw:.95,b:.26,ny:-.8,R:[.30,-.18,.46],Re:[-.7,.3,.1],Rp:[.2,-.9,-.3],Rf:.35,L:[.40,-.08,-.24],Le:[.5,-.2,-.8],kk:1.6});
+const BCOIL=pose({...BACKHOLD,hy:-.12,p:.22,tw:.75,ny:-1,R:[.16,.06,.50],Rf:.35,kk:1.9}),BLIFT=pose({...BACK1,hy:-.04,tw:-.10,R:[-.50,.30,.22],Rp:[.3,.1,-.95],Rf:.2}),BGO=pose({...BACK2,hy:0,tw:-1.15,R:[-.34,.34,-.42],Rp:[-.2,.1,-1],Rf:.08}),BEND=pose({...BACK2,hy:-.04,p:-.30,tw:-1.35,R:[-.14,.20,-.56],Rp:[0,-.7,-.7],Rf:.25});
+const SGRIP=pose({hy:-.36,p:.26,tw:-.45,ny:.3,R:[-.26,-.04,.34],Re:[-.9,.3,-.4],Rp:[.25,.2,.95],Rf:.35,L:[.36,-.16,.34],kk:1.7}),SLOAD=pose({...SGRIP,hy:-.30,p:.16,tw:-.80,ny:.6,R:[-.36,.02,.08]}),SGO=pose({hy:-.18,p:.30,tw:.35,b:.1,ny:-.25,R:[-.02,.16,.60],Re:[-.8,-.3,0],Rp:[.25,.1,1],Rf:.1,L:[.42,-.12,.02],Le:[.6,-.3,-.5],kk:2}),STWIST=pose({...SGO,hy:-.20,p:.40,tw:.70,ny:-.5,R:[.16,.10,.58],Rp:[.95,-.2,.2],Rf:.25});
+const KCOIL=pose({...SIDE,hy:-.16,p:0,r:.50,tw:-1,ny:.9,R:[-.50,.16,-.30],Rp:[.1,0,1],kk:1.9}),KGO=pose({hy:-.18,p:.34,r:.50,tw:.15,ny:-.1,R:[-.46,.12,.36],Re:[-.6,-.1,-.6],Rp:[.1,-.25,1],Rf:.1,L:[.46,.14,.10],Le:[.5,-.4,-.4],kk:1.9}),KEND=pose({...SKIPOUT,hy:-.20,tw:.95,ny:-.8});
+const LDIP=pose({...COCK,hy:-.36,p:-.05,tw:-.30,ny:.25,R:[-.22,.16,.10],Rp:[0,.9,.4],Rf:.3}),LGO=pose({...LOBUP,hy:-.02,R:[-.06,.58,.22],Rp:[0,.5,.85]}),LFLOP=pose({...LOBHANG,hy:-.04});
+const VLOOK=pose({hy:-.34,p:-.06,tw:-.30,ny:.5,np:-.2,R:[-.36,.10,.10],Re:[-.7,-.4,-.4],Rp:[.2,.2,.9],L:[.22,.16,.50],Le:[.6,-.6,0],kk:1.8}),VCOIL=pose({...COIL,hy:0,R:[-.30,.42,-.22]}),VGO=pose({...LETGO,hy:.05,R:[-.10,.56,.22]});
+const HERO={'':[[-.8,HOLD],[-.55,LIFT],[-.28,COIL],[-.16,COIL],[-.06,LEAD],[0,LETGO],[.09,WRIST],[.24,FINISH],[.55,FINISH],[1,BASE]],
+ back:[[-.8,BACKHOLD],[-.35,BCOIL],[-.18,BCOIL],[-.08,BLIFT],[0,BGO],[.12,BEND],[.42,BEND],[.75,BACK3],[1.1,BASE]],
+ screw:[[-.8,HOLD],[-.45,SGRIP],[-.2,SLOAD],[-.1,SLOAD],[0,SGO],[.1,STWIST],[.45,STWIST],[.9,BASE]],
+ skip:[[-.8,HOLD],[-.52,LIFT],[-.25,KCOIL],[-.12,KCOIL],[0,KGO],[.12,KEND],[.45,KEND],[.95,BASE]],
+ lob:[[-.8,HOLD],[-.45,LIFT],[-.2,LDIP],[0,LGO],[.14,LFLOP],[.7,LFLOP],[1.1,BASE]],
+ volley:[[-.8,BASE],[-.5,VLOOK],[-.22,VCOIL],[-.1,VCOIL],[0,VGO],[.09,WRIST],[.24,FINISH],[.6,FINISH],[1,BASE]]};
 export const LEN=Object.fromEntries(Object.entries(MOVES).map(([k,v])=>[k,v[v.length-1][0]]));
 const NUM=['hy','p','r','lr','tw','b','np','ny','Rf','Lf','k','kk'],VEC=['R','L','Re','Le','Rp','Lp'];
 const copy=o=>{const q={};for(const k of NUM)q[k]=o[k];for(const k of VEC)q[k]=o[k].slice();return q};
 function mixTo(a,b,u){for(const k of NUM)a[k]+=(b[k]-a[k])*u;for(const k of VEC)for(let i=0;i<3;i++)a[k][i]+=(b[k][i]-a[k][i])*u;return a}
 const tmp=copy(BASE);
 function at(name,t){const m=MOVES[name];let i=0;while(i<m.length-2&&t>m[i+1][0])i++;mixTo(tmp,m[i][1],1);return mixTo(tmp,m[i+1][1],ease((t-m[i][0])/(m[i+1][0]-m[i][0])))}
+// through the throw itself the arm keeps moving; only the slow parts ease in and out
+function hero(name,t){const m=HERO[name]||HERO[''];let i=0;while(i<m.length-2&&t>m[i+1][0])i++;mixTo(tmp,m[i][1],1);const u=cl((t-m[i][0])/(m[i+1][0]-m[i][0]),0,1);return mixTo(tmp,m[i+1][1],t>-.12&&t<.12?u:ease(u))}
 /* ---------- front crawl ----------
    one arm's hand path through a stroke, measured from the shoulder: [when, left, up, forward], for the right arm */
 const STROKE=[[0,.03,.03,.56],[.11,.02,-.07,.62],[.24,-.03,-.24,.48],[.36,.05,-.44,.20],[.48,.07,-.47,-.10],[.58,-.05,-.27,-.40],[.65,-.12,-.03,-.50],[.74,-.24,.10,-.30],[.84,-.25,.17,.04],[.93,-.12,.15,.40]];
@@ -147,4 +168,4 @@ varying vec3 vRest;uniform sampler2D tL,tD,mask,wav;uniform vec3 mL,mD,tone,suit
   apply(target,rate,dt,rr,rl){mixTo(this.rig.cur,target,1-Math.exp(-rate*dt));this.rig.solve(this.rig.cur,this,rr,rl);this.headG.matrix.copy(this.rig.head);this.headG.matrixWorldNeedsUpdate=true}
   sun(v){this.body.material.userData.u.sunV.value.copy(v)}
  }
- return{Swimmer,at,crawl,LEN,POSES,pose,copy,mixTo,ease,cl}}
+ return{Swimmer,at,hero,crawl,LEN,POSES,pose,copy,mixTo,ease,cl}}
