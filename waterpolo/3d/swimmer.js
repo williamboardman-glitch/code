@@ -42,11 +42,15 @@ const JOY=pose({hy:-.18,p:-.14,np:-.30,R:[-.16,.54,.08],L:[.30,.46,.06],Re:[-.9,
 const SAD=pose({hy:-.60,p:.22,np:.42,b:.12,R:[-.30,-.34,.22],L:[.30,-.34,.22]});
 const HURT=pose({hy:-.62,p:-.30,r:.2,np:-.45,R:[-.46,.10,.16],L:[.44,.16,.10],Re:[-.5,-.7,0],Le:[.5,-.7,0],Rf:.4,Lf:.4,kk:2});
 const EYES=pose({hy:-.22,p:-.02,tw:-.25,R:[-.17,.17,.36],Re:[-.8,-.6,0],Rp:[.25,.3,.9],Rf:.32,L:[.30,-.30,.30]});
+// a screw shot is flicked up from under the ball; a volley meets it high
+const SCREW1=pose({...HOLD,hy:-.44,p:.22,tw:-.22,R:[-.16,-.14,.40],Rp:[.5,.6,.5],Rf:.35});
+const SCREW2=pose({...HOLD,hy:-.34,p:.34,tw:.42,r:.12,R:[.02,.10,.62],Re:[-.8,-.4,0],Rp:[.8,.1,.5],Rf:.1,L:[.42,-.10,.0],Le:[.6,-.3,-.5],kk:1.7});
+const REACH=pose({...OVER,hy:-.12,p:-.08,tw:-.40,ny:.3,R:[-.16,.54,-.02],Rp:[0,.2,1],Rf:0,kk:1.8});
 // moves as [time, pose] keys; the swimmer passes through each one
 const MOVES={throw:[[0,COCK],[.07,OVER],[.17,THROUGH],[.34,THROUGH],[.60,BASE]],pass:[[0,COCK],[.09,OVER],[.22,pose({...THROUGH,hy:-.40,p:.28,tw:.4})],[.46,BASE]],
  lob:[[0,COCK],[.13,LOBUP],[.24,LOBHANG],[.72,LOBHANG],[1.05,BASE]],skip:[[0,SIDE],[.10,pose({...SIDE,tw:-.05,R:[-.42,.0,.34]})],[.19,SKIPOUT],[.40,SKIPOUT],[.70,BASE]],
  back:[[0,BACKHOLD],[.10,BACK1],[.22,BACK2],[.38,BACK2],[.58,BACK3],[.88,BASE]],fake:[[0,COCK],[.11,pose({...OVER,R:[-.12,.44,.16],p:.16,hy:-.14})],[.24,COCK],[.36,pose({...OVER,R:[-.14,.42,.14],p:.12,hy:-.16})],[.50,COCK]],
- roll:[[0,SHIELD],[.13,TURN1],[.27,TURN2],[.42,TURN1],[.66,TURN2],[.80,BASE]],steal:[[0,MARK],[.10,STEAL],[.26,STEAL],[.45,BASE]]};
+ roll:[[0,SHIELD],[.13,TURN1],[.27,TURN2],[.42,TURN1],[.66,TURN2],[.80,BASE]],screw:[[0,SCREW1],[.05,SCREW1],[.14,SCREW2],[.32,SCREW2],[.55,BASE]],volley:[[0,REACH],[.05,OVER],[.16,THROUGH],[.38,THROUGH],[.66,BASE]],steal:[[0,MARK],[.10,STEAL],[.26,STEAL],[.45,BASE]]};
 export const LEN=Object.fromEntries(Object.entries(MOVES).map(([k,v])=>[k,v[v.length-1][0]]));
 const NUM=['hy','p','r','lr','tw','b','np','ny','Rf','Lf','k','kk'],VEC=['R','L','Re','Le','Rp','Lp'];
 const copy=o=>{const q={};for(const k of NUM)q[k]=o[k];for(const k of VEC)q[k]=o[k].slice();return q};

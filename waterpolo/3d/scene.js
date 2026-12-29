@@ -75,9 +75,9 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  function dressAll(G){match=G;snap=true;rel.k=0;G.ps.forEach((p,i)=>{const m=men[i],[c,k]=G.col[p.t];m.dress({v:p.body??[0,1,2][(p.i*2+p.t)%3],tone:p.skin,deep:p.deep??0,col:c,ink:k,num:p.i+1,blue:p.blue});m.move='';m.prev={}})}
  // pick the pose for one swimmer from what the match says they are doing
- function drive(p,m,c,dt){const G=c.G,b=G.ball,own=b.o===p,sp=Math.hypot(p.vx,p.vy),pr=m.prev,o=pose0,charging=own&&G.cur===p&&G.chg>=0,pen=G.phase==='pen'&&p===G.shooter&&own;let rate=9;reachR.w=reachL.w=0;
+ function drive(p,m,c,dt){const G=c.G,b=G.ball,own=b.o===p,sp=Math.hypot(p.vx,p.vy),pr=m.prev,o=pose0,charging=own&&G.cur===p&&G.chg>=0&&(G.phase==='pen'||G.hold>=.18),pen=G.phase==='pen'&&p===G.shooter&&own;let rate=9;reachR.w=reachL.w=0;
   // notice the start of a move
-  if(lastO===p&&!b.o&&b.last===p&&b.age<.2&&pr.age!==b.shotId){m.start(b.shot?(b.kind==='back'?'back':b.kind==='skip'?'skip':b.lob?'lob':'throw'):'pass');pr.age=b.shotId}
+  if((lastO===p||b.kind==='volley')&&!b.o&&b.last===p&&b.age<.2&&pr.age!==b.shotId){m.start(b.shot?(b.kind?b.kind:b.lob?'lob':'throw'):'pass');pr.age=b.shotId}
   if((p.fcd||0)>(pr.fcd||0)+1)m.start('fake');if((p.roll||0)>(pr.roll||0)+.2)m.start('roll');if((p.tk||0)>(pr.tk||0)+.4&&!own)m.start('steal');pr.fcd=p.fcd;pr.roll=p.roll;pr.tk=p.tk;
   if(m.move){m.t+=dt;if(m.t>LEN[m.move]||(p.stun>0&&m.move!=='fake')||(m.move==='fake'&&!own))m.move=''}
   // swim or tread: it takes a moment to change over, and small changes of speed do not flick between the two
@@ -125,7 +125,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
     if(v>.62&&v<.9&&Math.random()<dt*40){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);emit(A.x,A.y,A.z,p.vx*.6,-.2,p.vy*.6,1,.008+Math.random()**4*.012)}pr[k]=v}
    if(fast>.4)W3.hit(p.x-fx*.86,p.y-fz*.86,.26,.004*Math.sin(time*17),.05*fast*dt*60);
    if(fast>.5&&Math.random()<dt*(20+45*hard))emit(p.x-fx*.93+(Math.random()-.5)*.3,.05,p.y-fz*.93+(Math.random()-.5)*.3,(Math.random()-.5)*1.2-fx*.4,1+Math.random()*1.9,(Math.random()-.5)*1.2-fz*.4,1,.008+Math.random()**4*.024)}
-   const wet=m.move&&m.move!=='pass'&&m.move!=='steal',nR=wet?dt*({back:420,roll:380,lob:120,skip:260,throw:170,fake:70}[m.move]||0):0;for(let i=0;i<nR+Math.random()-.5;i++){m.rig.palm.R.toArray(TA);A.fromArray(TA).applyMatrix4(m.g.matrixWorld);const v=pr.h?B.copy(A).sub(pr.h).divideScalar(dt).clampLength(0,9):B.set(0,0,0);emit(A.x+(Math.random()-.5)*.2,A.y-Math.random()*.25,A.z+(Math.random()-.5)*.2,v.x*.55+(Math.random()-.5),v.y*.4+(Math.random()-.2),v.z*.55+(Math.random()-.5),1.4,.008+Math.random()**4*.026)}
+   const wet=m.move&&m.move!=='pass'&&m.move!=='steal',nR=wet?dt*({back:420,roll:380,lob:120,skip:260,throw:170,volley:260,screw:240,fake:70}[m.move]||0):0;for(let i=0;i<nR+Math.random()-.5;i++){m.rig.palm.R.toArray(TA);A.fromArray(TA).applyMatrix4(m.g.matrixWorld);const v=pr.h?B.copy(A).sub(pr.h).divideScalar(dt).clampLength(0,9):B.set(0,0,0);emit(A.x+(Math.random()-.5)*.2,A.y-Math.random()*.25,A.z+(Math.random()-.5)*.2,v.x*.55+(Math.random()-.5),v.y*.4+(Math.random()-.2),v.z*.55+(Math.random()-.5),1.4,.008+Math.random()**4*.026)}
    A.copy(m.rig.palm.R).applyMatrix4(m.g.matrixWorld);if(wet&&m.t<.7)W3.hit(p.x,p.y,.55,-.006,.035*dt*60);(pr.h||(pr.h=new V3())).copy(A)}
  }
  const CR=copy(POSES.BASE),TA=[0,0,0],FPV={e:new V3(),fov:46,h:new V3()};
@@ -140,9 +140,10 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
    for(const f of G.fx)if(!seen.has(f)){seen.add(f);if(f.ring){if(f.crown===2)continue;const big=f.crown===1;W3.hit(f.x,f.y,big?.6:.34,big?-.16:-.05,big?.42:.16);burst(f.x,f.y,big?120:16,big?2.6:1.3,big?6.2:2.6,big?.35:.2)}else if(f.c){const k=new T.Color(f.c);emit(f.x,f.z,f.y,f.vx,f.vz,f.vy,2.2,.045,.95,[k.r*1.3,k.g*1.3,k.b*1.3],.35)}else for(let i=0;i<2;i++)emit(f.x+(Math.random()-.5)*.12,f.z,f.y+(Math.random()-.5)*.12,f.vx*(.8+Math.random()*.4),f.vz*(.7+Math.random()*.4),f.vy*(.8+Math.random()*.4),1.5,.008+Math.random()**4*.024)}
    G.ps.forEach((p,i)=>{const m=men[i],me=c.fp&&p===G.shooter;m.headG.visible=!me;m.body.material.userData.u.arm.value=me?1:0;m.g.visible=!(c.fp&&p.t===G.shooter?.t&&!me)&&!(me&&!b.o&&b.age>.55);drive(p,m,c,dt);m.sun(API.sv)});
    // the ball sits in the raised hand, then leaves from there
-   const raised=b.o&&((G.cur===b.o&&G.chg>=0)||b.o.arm>0||G.phase==='pen'||['fake','roll'].includes(men[G.ps.indexOf(b.o)].move));ball.scale.setScalar(c.fp?1:BALL);ball.position.set(b.x,b.z+(b.o?-.05:b.z<.05?.06:0),b.y);if(b.o&&!raised){const m=men[G.ps.indexOf(b.o)],k=(m.bk||0)*.35+.06;ball.position.x+=Math.cos(m.yaw)*k;ball.position.z+=Math.sin(m.yaw)*k}
+   const raised=b.o&&((G.cur===b.o&&G.chg>=0&&(G.phase==='pen'||G.hold>=.18))||b.o.arm>0||G.phase==='pen'||['fake','roll'].includes(men[G.ps.indexOf(b.o)].move));ball.scale.setScalar(c.fp?1:BALL);ball.position.set(b.x,b.z+(b.o?-.05:b.z<.05?.06:0),b.y);if(b.o&&!raised){const m=men[G.ps.indexOf(b.o)],k=(m.bk||0)*.35+.06;ball.position.x+=Math.cos(m.yaw)*k;ball.position.z+=Math.sin(m.yaw)*k}
    if(b.o){const m=men[G.ps.indexOf(b.o)];A.copy(m.rig.palm.R).addScaledVector(m.rig.pn.R,(BR*ball.scale.x+.02)/m.g.scale.x).applyMatrix4(m.g.matrixWorld);hold.lerp(ball.position,snap?1:0);rel.w=(rel.w||0)+((raised?1:0)-(rel.w||0))*(1-Math.exp(-18*dt));if(rel.who!==b.o){rel.who=b.o;rel.from=ball.position.clone();rel.k=1}ball.position.lerp(A,rel.w);rel.last=(rel.last||new V3()).copy(ball.position);if(!raised){ball.rotation.x+=(b.vy||0)*dt*3;ball.rotation.z-=(b.vx||0)*dt*3}rel.off=1}
-   else{if(lastO&&rel.last){rel.o.copy(rel.last).sub(ball.position);rel.off=1}rel.off=(rel.off||0)*Math.exp(-11*dt);ball.position.addScaledVector(rel.o,rel.off||0);rel.who=null;rel.w=0;const v=Math.hypot(b.vx,b.vy);if(v>.2){A.set(b.vy/v,0,-b.vx/v);ball.rotateOnWorldAxis(A,Math.min(v*1.6,b.kind==='back'?22:16)*dt)}
+   else{if(lastO&&rel.last){rel.o.copy(rel.last).sub(ball.position);rel.off=1}rel.off=(rel.off||0)*Math.exp(-11*dt);ball.position.addScaledVector(rel.o,rel.off||0);rel.who=null;rel.w=0;const v=Math.hypot(b.vx,b.vy);if(v>.2){A.set(b.vy/v,0,-b.vx/v);if(b.kind==='screw'&&b.shot)A.set(b.vx/v,0,b.vy/v);ball.rotateOnWorldAxis(A,b.kind==='screw'&&b.shot?26*dt:Math.min(v*1.6,b.kind==='back'?22:16)*dt)}
+    if(b.shot&&b.kind==='screw'&&v>6)for(let i=0;i<3;i++){const a=time*34+i*2.1,e=Math.cos(a)*.24;emit(b.x-b.vy/v*e,Math.max(.03,b.z+Math.sin(a)*.24),b.y+b.vx/v*e,b.vx*.15,.5,b.vy*.15,.7,.018)}
     if(b.shot&&v>6&&Math.random()<dt*60)emit(ball.position.x,ball.position.y,ball.position.z,b.vx*.2,.3,b.vy*.2,.8,.02);if(b.z<.05)W3.hit(b.x,b.y,.16,.006*Math.sin(time*11),.004)}
    lastO=b.o;lastAge=b.age;
    // the net bulges where a goal goes in
@@ -152,7 +153,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
    /* camera */
    const tall=H>W,fp=c.fp,ps=G.penZ>0&&!fp&&!G.demo&&G.shooter;let k=1-Math.exp(-(fp?14:3.6)*real);if(snap||fp!==wasFp)k=1;wasFp=fp;
    if(fp){fpCam();cam.fov=FPV.fov;want.copy(FPV.e);wl.set(HX,tall?-.55:.62,0)}
-   else{const star=men.find((m,i)=>['back','lob','skip','roll','throw'].includes(m.move)&&G.ps[i].t===0&&!G.demo&&(G.slow>0)),p=star&&G.ps[men.indexOf(star)];push+=((p&&!c.calm?1:0)-push)*(1-Math.exp(-(p?7:2.4)*real));
+   else{const star=men.find((m,i)=>['back','lob','skip','roll','throw','volley','screw'].includes(m.move)&&G.ps[i].t===0&&!G.demo&&(G.slow>0)),p=star&&G.ps[men.indexOf(star)];push+=((p&&!c.calm?1:0)-push)*(1-Math.exp(-(p?7:2.4)*real));
     cam.fov=tall?38:27;const view=(tall?13:cl(12*W/H,14,21.5))*(1-.36*push-(ps&&!c.calm?.25:0)),ta=Math.tan(cam.fov*Math.PI/360),dist=view/2/(ta*W/H),pitch=(tall?.98:.66)-push*.20;
     const lim=Math.max(0,HX+1.6-view/2),tx=ps?Math.sign(G.shooter.t?-1:1)*(HX-3):p?(p.x*.62+b.x*.38):b.x,x=cl(tx,-lim-push*2,lim+push*2),z=(ps?0:p?p.y*.7:cl(b.y,-HY,HY)*(tall?.12:.22));wl.set(x+(G.demo&&W>900?-view*.18:0),0,z+(tall?(G.demo?2.6:1.5):-.7)*(1-push*.7));want.set(wl.x,Math.sin(pitch)*dist,wl.z+Math.cos(pitch)*dist)}
    eye.lerp(want,k);look.lerp(wl,k);if(API.over){const o=API.over;eye.set(o[0],o[1],o[2]);look.set(o[3],o[4],o[5]);cam.fov=o[6]}cam.position.copy(eye);cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();snap=false;API.sv=A.copy(sunDir).transformDirection(cam.matrixWorldInverse).clone();
