@@ -121,6 +121,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
  <div class="st" id="stats"></div>
  <section><h2>Quarter length</h2><div class="row" id="len"></div></section>
  <section><h2>Look</h2><div class="row" id="look"></div></section>
+ <section><h2>Small map</h2><div class="row" id="map"></div></section>
  <section><h2>Time of day</h2><div class="row" id="sky"></div></section>
  <section><h2>Opponents</h2><div class="row" id="dif"></div></section>
  <div class="row"><button class="go" id="play">Play a match</button><button class="go" id="cup">Start the cup</button></div>
@@ -335,7 +336,7 @@ const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,f
 const looksOf=(id,k,o)=>{const n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),o);return{body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0}};
 const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
 /* ---------- saved settings ---------- */
-let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0};
+let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0,map:0};
 try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
 // a save from before food orders keeps its team name and colour and starts again with the beginners
 S.night=S.night?1:0;
@@ -563,22 +564,22 @@ function ballStep(dt){const b=G.ball;b.cd-=dt;b.age+=dt;
 const inp={x:0,y:0},keys={},pad={x:0,y:0};let sprintHeld=false;
 const KEY={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyJ:'pass',Space:'pass',KeyK:'shoot',KeyL:'lob',KeyI:'spin',KeyU:'fake',ShiftLeft:'sprint',ShiftRight:'sprint'};
 const live=()=>!G.demo&&!paused&&['play','pen'].includes(G.phase);
-function down(k){if(keys[k])return;keys[k]=1;if(!live())return;const b=G.ball,c=G.cur,mine=b.o&&b.o===c&&human(c.t),pen=G.phase==='pen';
+function down(k,at=performance.now()){if(keys[k])return;keys[k]=1;if(!live())return;const b=G.ball,c=G.cur,mine=b.o&&b.o===c&&human(c.t),pen=G.phase==='pen';
  if(pen&&!(mine&&c===G.shooter))return;
  if(k==='spin'){if(mine&&c.i&&!pen)spin(c);return}
  if(G.spin)return;
  if(k==='fake'){if(mine){if(c.i&&!pen)fake(c)}else if(!pen&&G.poss!==0)rush(0);return}
  if(k==='pass'){if(mine){if(!pen){const m=bestMate(c,inp.x,inp.y);if(m)pass(c,m.q);G.chg=-1}}else if(c)tackle(c)}
- if(k==='shoot'){if(mine){if(c.i){if(!pen)G.aim=aimY();G.chg=0;G.hold=0;G.held0=performance.now();G.steer=false}}else if(volleyOn()){if(!b.vtry){b.vtry=true;if(volleyIn()<=VOL){c.vol=VOL+.08;c.arm=.5}else say('','Too early to volley',.7)}}else if(c)c.arm=.7}
+ if(k==='shoot'){if(mine){if(c.i){if(!pen)G.aim=aimY();G.chg=0;G.hold=0;G.held0=at;G.steer=false}}else if(volleyOn()){if(!b.vtry){b.vtry=true;if(volleyIn()<=VOL){c.vol=VOL+.08;c.arm=.5}else say('','Too early to volley',.7)}}else if(c)c.arm=.7}
  if(k==='lob'){if(mine){if(c.i)shoot(c,G.chg>=0||pen?G.aim:aimY(),.5,true,.6);G.chg=-1}else{const a=G.ps.filter(p=>p.t===0&&p.i&&on(p)).sort((p,q)=>H(p.x-b.x,p.y-b.y)-H(q.x-b.x,q.y-b.y));G.cur=a[0]===c?a[1]:a[0];G.lock=2.5}}}
-function up(k){keys[k]=0;if(k==='shoot'&&G.chg>=0){const c=G.cur;if(G.held0)G.hold=(performance.now()-G.held0)/1000;if(live()&&G.ball.o===c&&c.i)shoot(c,G.aim,G.chg,false,AIM[S.dif],kindNow());G.chg=-1}}
+function up(k,at=performance.now()){keys[k]=0;if(k==='shoot'&&G.chg>=0){const c=G.cur;if(G.held0)G.hold=(at-G.held0)/1000;if(live()&&G.ball.o===c&&c.i)shoot(c,G.aim,G.chg,false,AIM[S.dif],kindNow());G.chg=-1}}
 const AIM=[.4,.55,.7],TAP_T=.18,
  // back on the stick is a backhand, a quick tap is a screw shot, and a stick left alone for the whole hold is a bounce shot
  kindNow=()=>G.phase==='pen'?'':inp.x<-.35?'back':G.chg>=0&&G.hold<TAP_T?'screw':G.chg>=0&&!G.steer&&H(inp.x,inp.y)<.25?'skip':'';
 // where the aim line starts: a corner with up/down; with no input, go away from the keeper
 const aimY=()=>Math.abs(inp.y)>.25?Math.sign(inp.y)*(.6+Math.abs(inp.y)*.38):P(1,0).y>0?-.6:.6;
-addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape'){if(!G.demo&&!e.repeat)pause();return}const k=KEY[e.code];if(!k||G.demo||paused||!$('box').hidden)return;e.preventDefault();if(!e.repeat)down(k)});
-addEventListener('keyup',e=>{const k=KEY[e.code];if(k)up(k)});
+addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape'){if(!G.demo&&!e.repeat)pause();return}const k=KEY[e.code];if(!k||G.demo||paused||!$('box').hidden)return;e.preventDefault();if(!e.repeat)down(k,e.timeStamp)});
+addEventListener('keyup',e=>{const k=KEY[e.code];if(k)up(k,e.timeStamp)});
 function clearKeys(){for(const k in keys)keys[k]=0;stickOff();if(G)G.chg=-1}
 addEventListener('blur',()=>{clearKeys();if(live())pause()});
 const stick=$('stick');let sid=null;
@@ -590,7 +591,7 @@ cv.addEventListener('pointerdown',e=>{if(sid!==null||G.demo||paused||!$('touch')
  stick.style.cssText=`position:fixed;bottom:auto;opacity:.5;left:${x-d/2}px;top:${y-d/2}px`;mv(e)});
 cv.addEventListener('pointermove',mv);
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===sid)stickOff()});
-for(const b of document.querySelectorAll('#pad button')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(b.dataset.k)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>up(b.dataset.k))}
+for(const b of document.querySelectorAll('#pad button')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(b.dataset.k,e.timeStamp)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,e=>up(b.dataset.k,e.timeStamp))}
 let touch=matchMedia('(pointer:coarse)').matches;addEventListener('touchstart',()=>{touch=true;if(!G.demo)$('touch').classList.add('on')},{passive:true});
 /* ---------- main step ---------- */
 function step(dt){G.time+=dt;G.cheer=Math.max(0,G.cheer-dt);G.penK=Math.max(0,G.penK-dt);G.penZ=G.phase==='pen'?1:Math.max(0,(G.penZ||0)-dt);
@@ -839,7 +840,7 @@ function over3(){const b=G.ball,c=G.cur,P3=R3.project,fp=fpOn(),oval=(x,y,r,col,
    g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=P3(HX,ty+Math.cos(a)*rr,tz+Math.sin(a)*rr);if(q)i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.fillStyle=hot?'#ff5a4033':'#ffe14d33';g.fill();g.strokeStyle='#04202a';g.lineWidth=5;g.stroke();g.strokeStyle=col;g.lineWidth=2.5;g.stroke();circ(t[0],t[1],3.5,col)}
   if(fp&&G.chg>=0){const l=P3(HX,0,0),short=Ht<=480,w=short?Math.min(240,W*.3):Math.min(260,W*.5),bx=(short?W*.383:W/2)-w/2,y=l[1]+l[2]*(Ht>W?.75:.42);g.fillStyle='#053b47';g.fillRect(bx-4,y-4,w+8,24);g.fillStyle=G.chg>.93?'#e8371f':'#ffd92e';g.fillRect(bx,y,w*G.chg,16)}}
  // small map
- if(!G.demo&&!fp&&!(G.penZ>0)&&(Ht>W||W<1100)){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Ht-h-stick.offsetHeight-26:Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#1597a8';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===c?5.5:4.2,p===c?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(b.x),my(b.y),3,'#ffe14d')}}
+ if(S.map&&!G.demo&&!fp&&!(G.penZ>0)){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Ht-h-stick.offsetHeight-26:Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#1597a8';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===c?5.5:4.2,p===c?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(b.x),my(b.y),3,'#ffe14d')}}
 // drop detail when frames are slow, and go back to the simple look if that is not enough
 function pace3(ms){if(!r3Auto||paused||document.hidden){r3Big=0;return}r3Big=ms>600?r3Big+1:0;ms=Math.min(ms,400);if(r3Big>2){r3Big=0;r3Slow=1600;r3T=99}r3T+=(ms-r3T)*.05;r3Slow=r3T>36?r3Slow+ms:Math.max(0,r3Slow-ms*2);if(r3Slow<1600)return;r3Slow=0;const q=R3.q;
  if(q.ratio>1.25)R3.quality(1,1.25);else if(q.level>0)R3.quality(0,1);else if(q.ratio>.7)R3.quality(0,.7);else if(r3T>45){S.look=1;save();lookUi();show3();say('','3D was running slowly here, so this is the simple look. You can change it in the menu.',5)}r3T=20}
@@ -871,7 +872,7 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);if(R3&&!S.look)return draw3();pa
  for(const f of G.fx)if(f.crown)f.crown===2?sparkle(f):crown(f);
  rope(HY);spinDraw();
  if(!G.demo&&G.penZ>0&&G.shooter)spot();
- if(!G.demo&&W/s<27&&zoom<1.04){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Math.min(Y(HY+1.1)+14,Ht-h-stick.offsetHeight-22):Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#17bccd';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===G.cur?5.5:4.2,p===G.cur?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(G.ball.x),my(G.ball.y),3,'#ffe14d')}}
+ if(S.map&&!G.demo&&W/s<27&&zoom<1.04){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Math.min(Y(HY+1.1)+14,Ht-h-stick.offsetHeight-22):Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#17bccd';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===G.cur?5.5:4.2,p===G.cur?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(G.ball.x),my(G.ball.y),3,'#ffe14d')}}
 /* ---------- interface ---------- */
 let sayT=0;function say(a,b,t){if(G.demo)return;$('s1').textContent=a;$('s2').textContent=b;sayT=t}
 function note(t){$('note').textContent=t;$('note').hidden=!t}
@@ -887,6 +888,7 @@ function begin(opp){audio();S.opp=opp;save();unbox();paused=false;clearKeys();$(
  note(touch?'':'J pass or steal · K shoot · L lob or switch · I spin · U fake or keeper rush · Shift sprint');document.activeElement?.blur()}
 function menu(){unbox();paused=false;note('');$('s1').textContent=$('s2').textContent='';$('menu').hidden=false;$('hud').hidden=$('pse').hidden=true;$('touch').classList.remove('on');start(S.club,(S.club+3)%8,true);drawMenu()}
 const setSky=n=>{S.night=n;save();R3?.setNight(!!n);C3?.night(!!n);skyUi()},skyUi=()=>{$('sky').innerHTML=['Day','Night'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.night}">${l}</button>`).join('');for(const b of $('sky').children)b.onclick=()=>{setSky(+b.dataset.i);$('sky').children[S.night].focus()}};
+const mapUi=()=>{$('map').innerHTML=['Off','On'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===+!!S.map}">${l}</button>`).join('');for(const b of $('map').children)b.onclick=()=>{S.map=+b.dataset.i;save();mapUi();$('map').children[S.map].focus()}};
 const lookUi=()=>{$('look').innerHTML=['Realistic 3D','Simple'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.look}">${l}</button>`).join('');for(const b of $('look').children)b.onclick=()=>{S.look=+b.dataset.i;save();lookUi();load3()}};
 /* cup: S.cup={r:round, live:[club ids in bracket order], mode} */
 const RN=['Quarter-final','Semi-final','Final'];let cupMatch=false;
@@ -906,7 +908,7 @@ function drawMenu(){$('styles').innerHTML=Object.values(STYLES).map(([n,d])=>`<d
  $('clubs').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
  $('stats').innerHTML=`<div>Overall</div><div class="num" id="mov">${teamOv(CLUBS[S.club])}</div>`+[0,1,5,7,2,8,4,6,3,9].map(i=>[RATE[i],i]).map(([n,i])=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
  $('len').innerHTML=LEN.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.len}">${l/60} min</button>`).join('');
- lookUi();skyUi();$('dif').innerHTML=DIF.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.dif}">${l}</button>`).join('');
+ lookUi();skyUi();mapUi();$('dif').innerHTML=DIF.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.dif}">${l}</button>`).join('');
  $('cup').textContent=S.cup?'Continue the cup':'Start the cup'}
 for(const[id,k]of[['clubs','club'],['len','len'],['dif','dif']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.i;save();drawMenu();$(id).children[S[k]].focus();if(k==='club')start(S.club,(S.club+3)%8,true)};
 const food=f=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#053b47" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${FOOD[f]}</g></svg>`;
