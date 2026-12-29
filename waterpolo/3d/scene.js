@@ -3,7 +3,7 @@
 import * as T from './three.min.js';
 import {makeWater,PX,PZ,SKY} from './water.js';
 import {loadKit,SC} from './swimmer.js';
-const V3=T.Vector3,BR=.165,BACK=.75;
+const V3=T.Vector3,BR=.165,BALL=.8,FPS=1.32,BACK=.75;
 export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const D=await(await fetch(new URL('./swimmers.json',import.meta.url))).json();
  const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.info.autoReset=false;
@@ -83,6 +83,8 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   o.p+=cl(sp*.22,0,.3);ride();watch();m.bank=(m.bank||0)+(cl(wrap(p.f-m.yaw)*1.2,-.35,.35)-(m.bank||0))*(1-Math.exp(-6*dt));
   const swim=(k,ball)=>{mixTo(o,crawl(CR,u,ball,hard,m.bank),k);if(!ball&&k>.5&&p.i%2)o.np=-.02};
   let dy=0,turn=0;
+  // through your own eyes the arm stays the size the first-person view was framed for
+  m.g.scale.setScalar(c.fp&&p===G.shooter?FPS:SC);
   if(p.ex>0){o.hy=-.55}
   else if(m.move){mixTo(o,at(m.move,m.t),1);rate=m.move==='steal'?16:30;if(m.move==='back')turn=Math.PI*kit.ease((m.t-.12)/.42)}
   else if(G.phase==='goal'&&G.pt<2.6&&p.i!==undefined){const win=p.t!==G.next;mixTo(o,win?POSES.JOY:POSES.SAD,1);if(win){o.hy+=Math.abs(Math.sin(time*5+p.i))*.14;o.R[1]-=Math.max(0,Math.sin(time*10+p.i))*.16}rate=6}
@@ -92,7 +94,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(!p.i&&!own){const gx=p.t?HX:-HX,inc=b.shot&&!b.o&&b.last?.t!==p.t,near=b.x*Math.sign(gx)>2;
    if(p.rush>0&&sp>1){swim(1,false);o.hy+=.03;o.np=-.15}else{if(near||G.phase==='pen'){mixTo(o,POSES.READY,1);ride(1.2)}const w=Math.sin(time*5.2+p.t);o.R[1]+=w*.05;o.L[1]-=w*.05;o.hy+=Math.abs(w)*.03}
    if(inc||p.arm>.02&&!b.o||p.arm>.2){let ty=b.y,tz=b.z;const t=inc?(p.x-b.x)/(b.vx||1e-3):0;if(t>0&&t<1.2){ty=b.y+b.vy*t;tz=b.z+b.vz*t-4.9*t*t}else if(b.o===p){ty=p.y;tz=1}ty=cl(ty-p.y,-1.7,1.7);tz=cl(tz,.1,1.75);const lat=ty*(p.t?-1:1),side=-lat,go=t>.45?.35:1;// lat: + is the keeper's right
-    const s=cl(Math.abs(lat)/1.1,0,1)*go;mixTo(o,POSES.SAVE,go);o.hy=-.40+cl(tz-.35,0,1)*.36*go+s*.05;o.r=cl(lat*.85,-1.0,1.0)*go;m.lunge=side*.34*go;
+    const s=cl(Math.abs(lat)/1.1,0,1)*go;mixTo(o,POSES.SAVE,go);o.hy=-.40+(cl(tz-.35,0,1)*.42+cl(tz-.95,0,.5)*.36)*go+s*.05;o.r=cl(lat*.85,-1.0,1.0)*go;m.lunge=side*.50*go;
     if(go===1){A.set(p.x+Math.cos(p.f)*.35,tz,p.y+ty);for(const[re,k]of[[reachR,lat>-.25?1:.55],[reachL,lat<.25?1:.55]]){re.p.copy(A);re.w=k;re.world=1}}rate=15}
    else m.lunge=0}
   else if(p.arm>0&&!own){mixTo(o,POSES.BLOCK,1);o.R[0]-=.02;rate=14}
@@ -106,15 +108,15 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   // where the body is and which way it faces
   const goal=p.f+turn,lim=m.move==='roll'||p.roll>0?40:m.move==='back'?26:10;m.yaw=snap?goal:m.yaw+cl(wrap(goal-m.yaw),-lim*dt,lim*dt);
   m.lg=(m.lg||0)+((m.lunge||0)-(m.lg||0))*(1-Math.exp(-12*dt));if(p.i)m.lg=0;const side=m.lg;
-  m.bk=(m.bk||0)+((p.i||p.rush>0?fast*(m.move?0:1):0)*.62-(m.bk||0))*(1-Math.exp(-8*dt));m.g.position.set(p.x-Math.cos(m.yaw)*m.bk,0,p.y+side*(p.t?-1:1)-Math.sin(m.yaw)*m.bk);if(c.fp&&p===G.shooter){fpCam();m.g.position.set(FPV.e.x-.02,.50,FPV.e.z)}m.g.rotation.y=Math.PI/2-m.yaw;m.g.updateMatrixWorld();
+  m.bk=(m.bk||0)+((p.i||p.rush>0?fast*(m.move?0:1):0)*.46-(m.bk||0))*(1-Math.exp(-8*dt));m.g.position.set(p.x-Math.cos(m.yaw)*m.bk,0,p.y+side*(p.t?-1:1)-Math.sin(m.yaw)*m.bk);if(c.fp&&p===G.shooter){fpCam();m.g.position.set(FPV.e.x-.02,.50,FPV.e.z)}m.g.rotation.y=Math.PI/2-m.yaw;m.g.updateMatrixWorld();
   for(const re of[reachR,reachL])if(re.w&&re.world)m.g.worldToLocal(re.p);
   m.apply(o,snap?1e3:rate,Math.max(dt,1e-4),reachR,reachL);m.g.updateMatrixWorld();reachR.world=reachL.world=0;
   // wakes, foam and drips
   const fx=Math.cos(m.yaw),fz=Math.sin(m.yaw),sw=p.ex>0?0:Math.min(sp,5);
-  if(dt>0){const on=Math.hypot(p.x,p.y)<99;if(on){const s=Math.sin(st),lead=.1*fast;W3.hit(p.x+fx*lead,p.y+fz*lead,.30,(.0035+.004*sw)*Math.sin(time*9+p.i*2),(.003+sw*.011)*(dt*60));if(fast>.6&&!m.move)for(const[S,d]of[['R',0],['L',.5]]){const v=u+d-Math.floor(u+d),k='v'+S;if(pr[k]>.8&&v<.3){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);W3.hit(A.x,A.z,.17,-.022,.16);for(let i=0;i<5+hard*8;i++)emit(A.x,.03,A.z,(Math.random()-.5)*1.1+fx*.7,.6+Math.random()*1.3,(Math.random()-.5)*1.1+fz*.7,1,.008+Math.random()**4*.02)}
+  if(dt>0){const on=Math.hypot(p.x,p.y)<99;if(on){const s=Math.sin(st),lead=.1*fast;W3.hit(p.x+fx*lead,p.y+fz*lead,.24,(.0035+.004*sw)*Math.sin(time*9+p.i*2),(.003+sw*.011)*(dt*60));if(fast>.6&&!m.move)for(const[S,d]of[['R',0],['L',.5]]){const v=u+d-Math.floor(u+d),k='v'+S;if(pr[k]>.8&&v<.3){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);W3.hit(A.x,A.z,.17,-.022,.16);for(let i=0;i<5+hard*8;i++)emit(A.x,.03,A.z,(Math.random()-.5)*1.1+fx*.7,.6+Math.random()*1.3,(Math.random()-.5)*1.1+fz*.7,1,.008+Math.random()**4*.02)}
     if(v>.62&&v<.9&&Math.random()<dt*40){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);emit(A.x,A.y,A.z,p.vx*.6,-.2,p.vy*.6,1,.008+Math.random()**4*.012)}pr[k]=v}
-   if(fast>.4)W3.hit(p.x-fx*1.15,p.y-fz*1.15,.26,.004*Math.sin(time*17),.05*fast*dt*60);
-   if(fast>.5&&Math.random()<dt*(20+45*hard))emit(p.x-fx*1.25+(Math.random()-.5)*.3,.05,p.y-fz*1.25+(Math.random()-.5)*.3,(Math.random()-.5)*1.2-fx*.4,1+Math.random()*1.9,(Math.random()-.5)*1.2-fz*.4,1,.008+Math.random()**4*.024)}
+   if(fast>.4)W3.hit(p.x-fx*.86,p.y-fz*.86,.26,.004*Math.sin(time*17),.05*fast*dt*60);
+   if(fast>.5&&Math.random()<dt*(20+45*hard))emit(p.x-fx*.93+(Math.random()-.5)*.3,.05,p.y-fz*.93+(Math.random()-.5)*.3,(Math.random()-.5)*1.2-fx*.4,1+Math.random()*1.9,(Math.random()-.5)*1.2-fz*.4,1,.008+Math.random()**4*.024)}
    const wet=m.move&&m.move!=='pass'&&m.move!=='steal',nR=wet?dt*({back:420,roll:380,lob:120,skip:260,throw:170,fake:70}[m.move]||0):0;for(let i=0;i<nR+Math.random()-.5;i++){m.rig.palm.R.toArray(TA);A.fromArray(TA).applyMatrix4(m.g.matrixWorld);const v=pr.h?B.copy(A).sub(pr.h).divideScalar(dt).clampLength(0,9):B.set(0,0,0);emit(A.x+(Math.random()-.5)*.2,A.y-Math.random()*.25,A.z+(Math.random()-.5)*.2,v.x*.55+(Math.random()-.5),v.y*.4+(Math.random()-.2),v.z*.55+(Math.random()-.5),1.4,.008+Math.random()**4*.026)}
    A.copy(m.rig.palm.R).applyMatrix4(m.g.matrixWorld);if(wet&&m.t<.7)W3.hit(p.x,p.y,.55,-.006,.035*dt*60);(pr.h||(pr.h=new V3())).copy(A)}
  }
@@ -130,8 +132,8 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
    for(const f of G.fx)if(!seen.has(f)){seen.add(f);if(f.ring){if(f.crown===2)continue;const big=f.crown===1;W3.hit(f.x,f.y,big?.6:.34,big?-.16:-.05,big?.42:.16);burst(f.x,f.y,big?120:16,big?2.6:1.3,big?6.2:2.6,big?.35:.2)}else if(f.c){const k=new T.Color(f.c);emit(f.x,f.z,f.y,f.vx,f.vz,f.vy,2.2,.045,.95,[k.r*1.3,k.g*1.3,k.b*1.3],.35)}else for(let i=0;i<2;i++)emit(f.x+(Math.random()-.5)*.12,f.z,f.y+(Math.random()-.5)*.12,f.vx*(.8+Math.random()*.4),f.vz*(.7+Math.random()*.4),f.vy*(.8+Math.random()*.4),1.5,.008+Math.random()**4*.024)}
    G.ps.forEach((p,i)=>{const m=men[i],me=c.fp&&p===G.shooter;m.headG.visible=!me;m.body.material.userData.u.arm.value=me?1:0;m.g.visible=!(c.fp&&p.t===G.shooter?.t&&!me)&&!(me&&!b.o&&b.age>.55);drive(p,m,c,dt);m.sun(API.sv)});
    // the ball sits in the raised hand, then leaves from there
-   const raised=b.o&&((G.cur===b.o&&G.chg>=0)||b.o.arm>0||G.phase==='pen'||['fake','roll'].includes(men[G.ps.indexOf(b.o)].move));ball.position.set(b.x,b.z+(b.o?-.05:b.z<.05?.06:0),b.y);if(b.o&&!raised){const m=men[G.ps.indexOf(b.o)],k=(m.bk||0)*.35+.06;ball.position.x+=Math.cos(m.yaw)*k;ball.position.z+=Math.sin(m.yaw)*k}
-   if(b.o){const m=men[G.ps.indexOf(b.o)];A.copy(m.rig.palm.R).addScaledVector(m.rig.pn.R,(BR+.025)/SC).applyMatrix4(m.g.matrixWorld);hold.lerp(ball.position,snap?1:0);rel.w=(rel.w||0)+((raised?1:0)-(rel.w||0))*(1-Math.exp(-18*dt));if(rel.who!==b.o){rel.who=b.o;rel.from=ball.position.clone();rel.k=1}ball.position.lerp(A,rel.w);rel.last=(rel.last||new V3()).copy(ball.position);if(!raised){ball.rotation.x+=(b.vy||0)*dt*3;ball.rotation.z-=(b.vx||0)*dt*3}rel.off=1}
+   const raised=b.o&&((G.cur===b.o&&G.chg>=0)||b.o.arm>0||G.phase==='pen'||['fake','roll'].includes(men[G.ps.indexOf(b.o)].move));ball.scale.setScalar(c.fp?1:BALL);ball.position.set(b.x,b.z+(b.o?-.05:b.z<.05?.06:0),b.y);if(b.o&&!raised){const m=men[G.ps.indexOf(b.o)],k=(m.bk||0)*.35+.06;ball.position.x+=Math.cos(m.yaw)*k;ball.position.z+=Math.sin(m.yaw)*k}
+   if(b.o){const m=men[G.ps.indexOf(b.o)];A.copy(m.rig.palm.R).addScaledVector(m.rig.pn.R,(BR*ball.scale.x+.02)/m.g.scale.x).applyMatrix4(m.g.matrixWorld);hold.lerp(ball.position,snap?1:0);rel.w=(rel.w||0)+((raised?1:0)-(rel.w||0))*(1-Math.exp(-18*dt));if(rel.who!==b.o){rel.who=b.o;rel.from=ball.position.clone();rel.k=1}ball.position.lerp(A,rel.w);rel.last=(rel.last||new V3()).copy(ball.position);if(!raised){ball.rotation.x+=(b.vy||0)*dt*3;ball.rotation.z-=(b.vx||0)*dt*3}rel.off=1}
    else{if(lastO&&rel.last){rel.o.copy(rel.last).sub(ball.position);rel.off=1}rel.off=(rel.off||0)*Math.exp(-11*dt);ball.position.addScaledVector(rel.o,rel.off||0);rel.who=null;rel.w=0;const v=Math.hypot(b.vx,b.vy);if(v>.2){A.set(b.vy/v,0,-b.vx/v);ball.rotateOnWorldAxis(A,Math.min(v*1.6,b.kind==='back'?22:16)*dt)}
     if(b.shot&&v>6&&Math.random()<dt*60)emit(ball.position.x,ball.position.y,ball.position.z,b.vx*.2,.3,b.vy*.2,.8,.02);if(b.z<.05)W3.hit(b.x,b.y,.16,.006*Math.sin(time*11),.004)}
    lastO=b.o;lastAge=b.age;
@@ -143,7 +145,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
    const tall=H>W,fp=c.fp,ps=G.penZ>0&&!fp&&!G.demo&&G.shooter;let k=1-Math.exp(-(fp?14:3.6)*real);if(snap||fp!==wasFp)k=1;wasFp=fp;
    if(fp){fpCam();cam.fov=FPV.fov;want.copy(FPV.e);wl.set(HX,tall?-.55:.62,0)}
    else{const star=men.find((m,i)=>['back','lob','skip','roll','throw'].includes(m.move)&&G.ps[i].t===0&&!G.demo&&(G.slow>0)),p=star&&G.ps[men.indexOf(star)];push+=((p&&!c.calm?1:0)-push)*(1-Math.exp(-(p?7:2.4)*real));
-    cam.fov=tall?38:27;const view=(tall?14.5:cl(13*W/H,15,23))*(1-.36*push-(ps&&!c.calm?.25:0)),ta=Math.tan(cam.fov*Math.PI/360),dist=view/2/(ta*W/H),pitch=(tall?.98:.66)-push*.20;
+    cam.fov=tall?38:27;const view=(tall?13:cl(12*W/H,14,21.5))*(1-.36*push-(ps&&!c.calm?.25:0)),ta=Math.tan(cam.fov*Math.PI/360),dist=view/2/(ta*W/H),pitch=(tall?.98:.66)-push*.20;
     const lim=Math.max(0,HX+1.6-view/2),tx=ps?Math.sign(G.shooter.t?-1:1)*(HX-3):p?(p.x*.62+b.x*.38):b.x,x=cl(tx,-lim-push*2,lim+push*2),z=(ps?0:p?p.y*.7:cl(b.y,-HY,HY)*(tall?.12:.22));wl.set(x+(G.demo&&W>900?-view*.18:0),0,z+(tall?(G.demo?2.6:1.5):-.7)*(1-push*.7));want.set(wl.x,Math.sin(pitch)*dist,wl.z+Math.cos(pitch)*dist)}
    eye.lerp(want,k);look.lerp(wl,k);if(API.over){const o=API.over;eye.set(o[0],o[1],o[2]);look.set(o[3],o[4],o[5]);cam.fov=o[6]}cam.position.copy(eye);cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();snap=false;API.sv=A.copy(sunDir).transformDirection(cam.matrixWorldInverse).clone();
    const half=fp?6:Math.min(17,tall?13:14),cx=fp?HX-2:cl(look.x,-9,9);sun.target.position.set(cx,0,fp?0:look.z*.5-1);sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position);const sc=sun.shadow.camera;if(sc.right!==half){sc.left=sc.bottom=-half;sc.right=sc.top=half;sc.near=5;sc.far=60;sc.updateProjectionMatrix()}

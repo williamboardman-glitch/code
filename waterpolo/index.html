@@ -792,12 +792,12 @@ function over3(){const b=G.ball,c=G.cur,P3=R3.project,fp=fpOn(),oval=(x,y,r,col,
  const bp=R3.ball();if(b.shot&&!b.o&&bp){tail3.push(bp);if(tail3.length>(b.lob?34:14))tail3.shift()}else if(tail3.length)tail3.shift();
  g.lineCap='butt';for(let i=1;i<tail3.length;i++){const k=i/tail3.length,p=tail3[i-1],q=tail3[i];line([p,q],b.pen?`rgba(255,226,120,${k*.5})`:`rgba(255,255,255,${k*.42})`,Math.min(22,q[2]*.24)*k)}g.lineCap='round';
  if(!G.demo&&!fp&&G.phase!=='over'){
-  for(const p of G.ps){if(p.rush>0){g.setLineDash([9,7]);g.lineDashOffset=-G.time*40;oval(p.x,p.y,.95,'#ffe14d',3);g.setLineDash([])}if(p.ex>0){const q=P3(p.x,p.y,1);if(q)text(Math.ceil(p.ex),q[0],q[1],18)}}
-  if(c&&G.phase!=='goal'){const q=P3(c.x,c.y,1.2),n=P3(c.x,c.y+1.15,0);
-   if(q){const y=q[1]-(G.chg>=0?q[2]*.65:0);const mw=cl(q[2]*.34,11,19),top=y-mw*1.25-14;marker(q[0],y-2+bob()*mw*.12,mw,c.st);if(G.chg>=0){const w=64;g.fillStyle='#053b47';g.fillRect(q[0]-w/2-2,top-11,w+4,13);g.fillStyle=G.chg>.93?'#e8371f':'#ffd92e';g.fillRect(q[0]-w/2,top-9,w*G.chg,9)}}
+  for(const p of G.ps){if(p.rush>0){g.setLineDash([9,7]);g.lineDashOffset=-G.time*40;oval(p.x,p.y,.8,'#ffe14d',3);g.setLineDash([])}if(p.ex>0){const q=P3(p.x,p.y,.8);if(q)text(Math.ceil(p.ex),q[0],q[1],18)}}
+  if(c&&G.phase!=='goal'){const q=P3(c.x,c.y,.95),n=P3(c.x,c.y+.92,0);
+   if(q){const y=q[1]-(G.chg>=0?q[2]*.5:0);const mw=cl(q[2]*.34,11,19),top=y-mw*1.25-14;marker(q[0],y-2+bob()*mw*.12,mw,c.st);if(G.chg>=0){const w=64;g.fillStyle='#053b47';g.fillRect(q[0]-w/2-2,top-11,w+4,13);g.fillStyle=G.chg>.93?'#e8371f':'#ffd92e';g.fillRect(q[0]-w/2,top-9,w*G.chg,9)}}
    if(n&&c.nm){const z=cl(n[2]*.36,13,17);text(c.nm,n[0],n[1]+4,z);if(c.sty)text(STYLES[c.sty][0],n[0],n[1]+4+z*1.15,z*.88,'#ffe14d')}}
-  if(G.phase==='play'&&b.o===c&&c){const m=bestMate(c,inp.x,inp.y);if(m){const q=P3(m.q.x,m.q.y,1.2);if(q)marker(q[0],q[1]-2,cl(q[2]*.24,8,13))}}
-  if(G.spin){const q=P3(G.spin.p.x,G.spin.p.y,1.6);if(q){const w=140,h=16,k=G.spin.kick*30,x=q[0],y=q[1]-46;g.fillStyle='#053b47';g.fillRect(x-w/2-4,y-4-k/2,w+8,h+8+k);g.fillStyle=G.spin.m<.25?'#e8371f':'#ffd92e';g.fillRect(x-w/2,y-k/2,w*cl(G.spin.m,0,1),h+k)}}}
+  if(G.phase==='play'&&b.o===c&&c){const m=bestMate(c,inp.x,inp.y);if(m){const q=P3(m.q.x,m.q.y,.95);if(q)marker(q[0],q[1]-2,cl(q[2]*.24,8,13))}}
+  if(G.spin){const q=P3(G.spin.p.x,G.spin.p.y,1.35);if(q){const w=140,h=16,k=G.spin.kick*30,x=q[0],y=q[1]-46;g.fillStyle='#053b47';g.fillRect(x-w/2-4,y-4-k/2,w+8,h+8+k);g.fillStyle=G.spin.m<.25?'#e8371f':'#ffd92e';g.fillRect(x-w/2,y-k/2,w*cl(G.spin.m,0,1),h+k)}}}
  // aim line and target
  const pen=G.phase==='pen';if(!G.demo&&c&&!c.t&&b.o===c&&bp&&(G.chg>=0||(pen&&c===G.shooter))){const kind=kindNow(),pow=Math.max(0,G.chg),hot=pow>.93,ty=G.aim*(GW-.3),tz=fp?.2+G.aimZ*.95:.6,col=hot?'#ff5a40':'#ffe14d',t=P3(HX,ty,tz),rr=cl(spread(c,pow,kind,fp?penAim():AIM[S.dif]),.16,1.6);
   if(t){const pts=[],[ax,ay,az]=R3.ballAt(),skip=kind==='skip',u=.72;for(let i=0;i<=20;i++){const k=i/20;let z;if(skip)z=k<u?az*(1-k/u):tz*(k-u)/(1-u);else z=az+(tz-az)*k+Math.sin(k*Math.PI)*.18;const q=P3(ax+(HX-ax)*k,ay+(ty-ay)*k,Math.max(.03,z));if(q)pts.push(q)}

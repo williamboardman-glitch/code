@@ -2,7 +2,7 @@
 // Model space: +z is forward, +x is the swimmer's left, y is up, and the hips are at the origin.
 import * as T from './three.min.js';
 const V3=T.Vector3,Q=T.Quaternion,cl=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>(t=cl(t,0,1),t*t*(3-2*t));
-export const SC=1.32; // people are a little larger than life so they read from across the pool
+export const SC=.98; // life size: the men come out about 2 m tall and the women about 1.85 m, in a pool 25 m long
 const raw=(b,C)=>new C(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer);
 export function geo(d){const g=new T.BufferGeometry(),p=raw(d.p,Uint16Array),v=new Float32Array(d.n*3);for(let i=0;i<d.n*3;i++)v[i]=d.lo[i%3]+(d.hi[i%3]-d.lo[i%3])*p[i]/65535;
  g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(raw(d.nn,Int8Array),3,true));g.setAttribute('uv',new T.BufferAttribute(raw(d.uv,Uint16Array),2,true));g.setIndex(new T.BufferAttribute(raw(d.i,Uint16Array),1));
