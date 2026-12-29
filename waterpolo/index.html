@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Eggbeater water polo</title>
-<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or build a dream team of real players with food and company pun names, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch.">
+<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or build a dream team of real players with food and company pun names and overall scores, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -53,7 +53,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 #pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
 #pick button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 10px;text-align:left;padding:8px 10px;align-items:center}
 #pick svg{width:56px;background:var(--foam);border-radius:50%;padding:6px;grid-row:1/4}#pick small{font-weight:500;font-size:13px}#pick .st{gap:3px 8px;font-size:13px;font-weight:500}#pick .st span{height:7px;background:#fff}
-#kind{margin-bottom:10px}#pick .icon:not([aria-pressed=true]){background:#ffe981}#pick .icon:not([aria-pressed=true]):hover{background:#ffdf4d}
+#kind{margin-bottom:10px}#pick .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}#pick .num{font-size:24px}#pick .weak:not([aria-pressed=true]){background:#dcdad2}#pick .weak:not([aria-pressed=true]):hover{background:#cbc8bd}
+#half .num{position:absolute;top:2px;left:calc(50% + 14px);background:var(--sun);color:var(--ink);font-size:15px;border-radius:7px;padding:3px 6px;text-shadow:none}
+#ovr{display:flex;align-items:center;gap:10px;min-height:44px}#ovr .num{font-size:40px}#mov{font-size:24px}
+#pick .icon:not([aria-pressed=true]){background:#ffe981}#pick .icon:not([aria-pressed=true]):hover{background:#ffdf4d}
 #pick button[aria-pressed=true] .st span{background:#ffffff44}#pick button[aria-pressed=true] .st b{background:var(--sun)}
 .set{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;margin-bottom:16px}.set label{display:grid;gap:4px}
 .set input{font:500 16px Rubik,sans-serif;min-height:44px;width:190px;border:2px solid var(--ink);border-radius:10px;padding:6px 12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
@@ -112,8 +115,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 </main>
 <main id="team" hidden>
  <h1>Build your dream team</h1>
- <p>Tap a place in the pool, then tap who should play there. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. All ratings are invented for the game.</p>
- <div class="set"><label for="tname">Team name<input id="tname" maxlength="12" autocomplete="off"></label><div><div>Cap colour</div><div id="caps"></div></div></div>
+ <p>Tap a place in the pool, then tap who should play there. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. Beginners are invented and hopeless. All ratings are made up for the game.</p>
+ <div class="set"><label for="tname">Team name<input id="tname" maxlength="12" autocomplete="off"></label><div><div>Cap colour</div><div id="caps"></div></div><div id="ovr">Team overall <b class="num" id="tov"></b></div></div>
  <div class="cols"><div id="half"></div><section><h2 id="ptitle"></h2><div class="row" id="kind"></div><div id="pick"></div></section></div>
  <div id="bar"><button id="tback">Done</button><button class="go" id="tplay">Play a match</button></div>
 </main>
@@ -176,7 +179,24 @@ Object.assign(FOOD,{
  shred:T('#d9391e')+D('M12 6h16v10H12Z','#fff')+D('M7 16h26v6H7Z','#2b2f36')+Ln('M12 24v8M16 24v6M20 24v8M24 24v6M28 24v8','#fff',2),
  villa:T('#6db33f')+D('M7 21 20 9l13 12Z','#e8371f')+D('M11 21h18v11H11Z','#fff')+D('M18 25h5v7h-5Z','#5a2e18'),
  book:T('#075e6e')+D('M20 13q-6-4-13-2v17q7-2 13 2 6-4 13-2V11q-7-2-13 2Z','#fff')+Ln('M20 13v17','#053b47',2)});
-// food-pun versions of real players. w: the player the pun is on; r as for clubs. Ratings are invented. Anyone with a keeper rating above 1 is a keeper.
+// sad snacks for the beginners
+Object.assign(FOOD,{
+ toast:D('M8 14q-3-9 12-9t12 9l-1 20H9Z','#3a2a22')+D('M12 15q-1-6 8-6t8 6l-1 15H13Z','#5c4334')+Ln('M15 4q-2-2 0-4M24 4q2-2 0-4','#7f9a9c',2),
+ chips:Ln('M13 20 11 7M18 20V5M23 20l1-14M28 20l3-11','#e8d58a',4)+D('M7 17h26l-4 18H11Z','#8fc3dc'),
+ lettuce:D('M20 34C8 32 5 22 10 17 8 9 18 7 21 11c7-4 13 3 10 9 4 7-3 14-11 14Z','#a9b45a')+Ln('M20 32Q19 22 21 14M20 26l-6-5M20 24l6-4','#7d6a35',1.8),
+ gruel:D('M4 18h32q-1 16-16 16T4 18Z','#8a6a4a')+E(20,18,16,6,'#b9b7a2')+dots('#8f8d78',[[14,17],[21,20],[27,17]],2),
+ cone:E(20,31,15,5,'#f7b7cd')+E(18,27,9,6,'#f0608f')+D('M14 24 25 4l7 7Z','#d99a4a')+Ln('M20 14l7 5','#8a5230',1.4),
+ cereal:D('M4 18h32q-1 16-16 16T4 18Z','#f3f6f8')+E(20,18,16,6,'#dfeef2')+Ln('M12 17a2 1.500 0 1 0 4 0 2 1.500 0 1 0-4 0M22 19a2 1.500 0 1 0 4 0 2 1.500 0 1 0-4 0','#c08a4a',2)+Ln('M29 16 36 4','#7f9a9c',3),
+ mould:D('M7 14q-2-8 13-8t13 8l-2 20H9Z','#e2c08a')+E(15,17,4.5,4,'#6f9a6a')+E(26,24,4,3.5,'#6f9a6a')+E(17,28,2.500,2.200,'#6f9a6a'),
+ water:D('M10 6h20l-3 29H13Z','#e6f6f4')+D('M11.500 17h17L27 34H13Z','#7fd0dc'),
+ banana:D('M9 6l5-1c0 12 8 20 20 20l1 4C20 36 6 24 9 6Z','#c99a2e')+dots('#4a2f18',[[13,17],[18,25],[26,29]],2.2),
+ crumbs:E(20,27,16,6,'#fff')+dots('#c98a4b',[[12,26],[17,28],[21,25],[26,28],[29,25],[19,30]],1.8),
+ butter:D('M7 18l6-6h20l-5 6Z','#fff0a0')+D('M7 18h21v11H7Z','#ffd92e')+D('M28 18l5-6v11l-5 6Z','#e8bd1a')+Ln('M11 29v4M20 29v5','#ffd92e',3),
+ holes:D('M4 22 28 7q8 4 8 13v13H4Z','#ffcf4a')+E(13,26,4.500,4.500,'#fff')+E(26,17,4,4,'#fff')+E(27,28,3.500,3.500,'#fff')});
+// food-pun versions of real players. w: the player the pun is on; r as for clubs. Ratings are invented. Anyone with a keeper rating above 1, or a 1 in the last column, is a keeper.
+// overall out of 99, worked out from the ratings
+const overall=(r,gk)=>Math.round(25+14.7*(gk?r[3]*.7+r[2]*.2+r[0]*.1:r[0]*.3+r[1]*.4+r[2]*.3)),
+ teamOv=c=>Math.round(c.sq?c.sq.reduce((a,p)=>a+p.ov,0)/7:(overall(c.r)*6+overall(c.r,true))/7);
 const STARS=[
  ['pav','Josip Pavlova','pavlova','Josip Pavić, Croatia',[2,2,3,5]],
  ['tem','Stefano Tempura','tempura','Stefano Tempesti, Italy',[1,2,4,5]],
@@ -214,7 +234,20 @@ const STARS=[
  ['sch','Terry Shredder','shred','Terry Schroeder, USA',[3,5,5,1]],
  ['vil','Brenda Villas','villa','Brenda Villa, USA',[5,5,3,1]],
  ['sze','Zoltan Szecurity','guard','Zoltán Szécsi, Hungary',[3,3,4,5]],
- ['att','Francesco Attelco','mast','Francesco Attolico, Italy',[2,3,5,5]]].map(p=>[...p,1])).map(([id,n,f,w,r,icon])=>({id,n,f,w,r,icon,gk:r[3]>1}));
+ ['att','Francesco Attelco','mast','Francesco Attolico, Italy',[2,3,5,5]]].map(p=>[...p,1]),[
+ // beginners: weak on purpose, and invented so that nobody real is called bad
+ ['b01','Barry Burntoast','toast','',[2,1,2,1]],
+ ['b02','Colin Coldchips','chips','',[1,2,1,1]],
+ ['b03','Wendy Wiltlettuce','lettuce','',[2,2,1,1]],
+ ['b04','Gary Gruel','gruel','',[1,1,3,1]],
+ ['b05','Dave Droppedcone','cone','',[3,1,1,1]],
+ ['b06','Sally Soggycereal','cereal','',[2,2,2,1]],
+ ['b07','Morris Mouldybread','mould','',[1,1,2,1]],
+ ['b08','Trevor Tapwater','water','',[2,1,1,1]],
+ ['b09','Nora Brownbanana','banana','',[1,3,1,1]],
+ ['b10','Keith Crumbs','crumbs','',[1,1,1,1]],
+ ['b11','Percy Butterhands','butter','',[2,1,1,1],1],
+ ['b12','Holly Holecheese','holes','',[1,1,2,2],1]].map(([a,b,c,d,e,k])=>[a,b,c,d,e,2,k])).map(([id,n,f,w,r,icon,k])=>{const gk=!!k||r[3]>1;return{id,n,f,w,r,icon,gk,ov:overall(r,gk)}}).sort((a,b)=>b.ov-a.ov);
 const STAR=Object.fromEntries(STARS.map(p=>[p.id,p]));
 // place name and its spot in the builder's pool, in the engine's swimmer order
 const PLACE=[['Keeper',50,87],['Left wing',18,15],['Left driver',19,42],['Point',50,61],['Right driver',81,42],['Right wing',82,15],['Centre',50,15]];
@@ -278,7 +311,7 @@ function bestMate(p,ax=0,ay=0){let best=null,bs=-99;const aim=H(ax,ay)>.3,d=dirO
 function pass(p,q){const D=H(q.x-p.x,q.y-p.y),v=9+D*.22,t=D/v,e=gap(p,p.t)<1.2?.6:.22;
  toss(p,q.x+q.vx*t*.8+(R()-.5)*e*2,q.y+q.vy*t*.8+(R()-.5)*e*2,.6,v,{to:q});if(human(p.t)&&q.i)G.cur=q}
 // widest sideways miss in metres; the aim ring is drawn at this size
-const spread=(p,pow,kind,skill)=>{const D=H(dirOf(p.t)*HX-p.x,p.y);return kind==='back'?(.12+Math.max(0,D-3)*.75)*skill:1.3*((.12+D*.045+(gap(p,p.t)<1.2?.28:0))*(1.25-p.r[1]*.08)*skill+(pow>.93?.35:0))};
+const spread=(p,pow,kind,skill)=>{const D=H(dirOf(p.t)*HX-p.x,p.y);return kind==='back'?(.12+Math.max(0,D-3)*.75)*skill:1.3*((.12+D*.045+(gap(p,p.t)<1.2?.28:0))*(1.49-p.r[1]*.16)*skill+(pow>.93?.35:0))};
 // kind: 'back' is a backhand (shielded from pressure, late for the keeper to read, wild from range); 'skip' bounces off the water
 function shoot(p,aim,pow,lob,skill=1,kind=''){const d=dirOf(p.t),gx=d*HX,D=H(gx-p.x,p.y),sh=p.r[1];
  const e=spread(p,pow,kind,skill)/(kind==='back'?1:1.3);
@@ -305,7 +338,7 @@ function fake(c){G.chg=-1;c.arm=.3;if(c.fcd>0||G.phase!=='play')return;c.fcd=2.5
 /* ---------- fouls ---------- */
 function tackle(p,skill=0){const o=G.ball.o;if(!o||p.tk>0||p.stun>0||!on(p))return;p.tk=.75;p.arm=.3;
  const D=H(o.x-p.x,o.y-p.y);splash(p.x,p.y,6);if(D>1.55||o.safe>0||o.t===p.t)return;
- const back=((p.x-o.x)*Math.cos(o.f)+(p.y-o.y)*Math.sin(o.f))/(D||1)<-.3,win=.36+p.r[2]*.03+skill-(back?.15:0),r=R();
+ const back=((p.x-o.x)*Math.cos(o.f)+(p.y-o.y)*Math.sin(o.f))/(D||1)<-.3,win=.27+p.r[2]*.06+skill-(back?.15:0),r=R();
  if(r<win){o.stun=.6;G.stats.steals[p.t]++;sfx.splash();give(p);p.safe=.7;return}
  if(r<win+.3){const dg=H(dirOf(o.t)*HX-o.x,o.y),rough=back||dg<6;o.safe=1.6;p.stun=.9;sfx.whistle();
   if(rough&&dg<6&&back&&R()<.55){say('Penalty',G.club[o.t].n,1.5);return startPen(o.t,o)}
@@ -339,7 +372,7 @@ const skillOf=t=>human(t)||G.demo?1:S.dif;
 function go(p,tx,ty,dt,rush){const dx=tx-p.x,dy=ty-p.y,D=H(dx,dy);swim(p,D>.15?dx/D*Math.min(1,D):0,D>.15?dy/D*Math.min(1,D):0,rush&&D>1.5,dt)}
 function swim(p,ix,iy,spr,dt){if(p.stun>0)ix=iy=0,spr=false;const m=H(ix,iy);if(m>1){ix/=m;iy/=m}
  spr=spr&&p.st>.03&&m>.2;p.st=cl(p.st+(spr?-.2:.13)*dt,0,1);
- let v=(spr?4.7:3.15)*(.9+p.r[0]*.033);if(G.ball.o===p)v*=.9;if(p.t===1&&!G.demo)v*=[.88,.99,1.06][S.dif];
+ let v=(spr?4.7:3.15)*(.84+p.r[0]*.053);if(G.ball.o===p)v*=.9;if(p.t===1&&!G.demo)v*=[.88,.99,1.06][S.dif];
  const a=1-Math.exp(-5*dt);p.vx+=(ix*v-p.vx)*a;p.vy+=(iy*v-p.vy)*a;
  if(m>.15){const f=Math.atan2(iy,ix);p.f+=Math.atan2(Math.sin(f-p.f),Math.cos(f-p.f))*(1-Math.exp(-10*dt))}
  if(spr&&R()<dt*14)splash(p.x-Math.cos(p.f)*.8,p.y-Math.sin(p.f)*.8,2)}
@@ -364,7 +397,7 @@ function field(p,dt){const b=G.ball,d=dirOf(p.t),sk=skillOf(p.t);
  const gx=-d*HX,dx=gx-m.x,dy=-m.y,D=H(dx,dy)||1,c=m.i===6?.7:1.15;
  go(p,m.x+dx/D*c,m.y+dy/D*c,dt,H(m.x-p.x,m.y-p.y)>4&&p.st>.25);
  if(b.shot&&H(b.x-p.x,b.y-p.y)<3)p.arm=Math.max(p.arm,.15)}
-function keeper(p,dt){const b=G.ball,d=dirOf(p.t),gx=-d*HX,sk=human(p.t)||G.demo?1:S.dif;let tx,ty,v=1.7+p.r[3]*.13+(sk-1)*.25;
+function keeper(p,dt){const b=G.ball,d=dirOf(p.t),gx=-d*HX,sk=human(p.t)||G.demo?1:S.dif;let tx,ty,v=1.4+p.r[3]*.23+(sk-1)*.25;
  const inc=b.shot&&b.last&&b.last.t!==p.t;
  if(G.penK>0||G.phase==='pen'){tx=gx+d*.35;if(human(p.t)){p.vy+=(cl(inp.y*1.2,-1,1)*3-p.vy)*Math.min(1,dt*9);p.y=cl(p.y+p.vy*dt,-GW,GW);p.x=tx;if(inc)p.arm=.2;return}
   ty=inc&&b.age>.12?cl(b.y+b.vy*Math.max(0,(gx-b.x)/(b.vx||1)),-1.7,1.7):Math.sin(G.time*2.4)*.35}
@@ -382,7 +415,7 @@ function ballStep(dt){const b=G.ball;b.cd-=dt;b.age+=dt;
  const v=H(b.vx,b.vy);
  if(b.shot&&!b.tested&&b.last){const k=P(1-b.last.t,0);
   if((px-k.x)*(b.x-k.x)<=0&&px!==b.x){b.tested=true;const dy=Math.abs(b.y-k.y),reach=1.12+k.r[3]*.04,sk=human(k.t)||G.demo?1:S.dif;
-   if(dy<reach&&b.z<1.7&&R()<(1-(dy/reach)**2*.7)*(1.24-v*.02)+(sk-1)*.07+(human(k.t)?[.12,.05,0][S.dif]:0)-(b.kind?.17:0)){G.stats.saves[k.t]++;splash(k.x,k.y,14);k.arm=.5;sfx.ooh();sfx.catch();
+   if(dy<reach&&b.z<1.7&&R()<(1-(dy/reach)**2*.7)*(1.24-v*.02)+(sk-1)*.07+(human(k.t)?[.12,.05,0][S.dif]:0)-(b.kind?.17:0)+(k.r[3]-3)*.045){G.stats.saves[k.t]++;splash(k.x,k.y,14);k.arm=.5;sfx.ooh();sfx.catch();
     if(G.so&&G.phase==='pen')return soDone(false);
     if(v<14||R()<.45){say('','Saved',.8);return give(k)}
     b.shot=false;b.vx*=-.28;b.vy=(b.y-k.y>0?1:-1)*(2+R()*4);b.vz=1.5;b.x=k.x+dirOf(k.t)*.3;b.cd=.25;b.last=k;G.shot=Math.max(G.shot,15);return}}}
@@ -582,20 +615,21 @@ function result(){const a=G.score,t=G.so?G.so.r.map(r=>r.filter(x=>x).length):a,
 const capSvg=c=>`<svg viewBox="0 0 46 38" aria-hidden="true"><path d="M5 27C3 10 13 3 23 3s20 7 18 24c-10 6-26 6-36 0Z" fill="${c.c}" stroke="#053b47" stroke-width="1.5"/><path d="M12 12c3-4 7-5 10-5" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><circle cx="37" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><path d="M11 31q12 8 24 0" fill="none" stroke="#053b47" stroke-width="1.5"/></svg>`;
 function drawMenu(){$('useD').innerHTML=capSvg(CLUBS[DREAM])+CLUBS[DREAM].n;$('useD').setAttribute('aria-pressed',S.club===DREAM);
  $('clubs').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
- $('stats').innerHTML=['Speed','Shooting','Defence','Keeper'].map((n,i)=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
+ $('stats').innerHTML=`<div>Overall</div><div class="num" id="mov">${teamOv(CLUBS[S.club])}</div>`+['Speed','Shooting','Defence','Keeper'].map((n,i)=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
  $('len').innerHTML=LEN.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.len}">${l/60} min</button>`).join('');
  $('dif').innerHTML=DIF.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.dif}">${l}</button>`).join('');
  $('cup').textContent=S.cup?'Continue the cup':'Start the cup'}
 for(const[id,k]of[['clubs','club'],['len','len'],['dif','dif']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.i;save();drawMenu();$(id).children[S[k]].focus();if(k==='club')start(S.club,(S.club+3)%8,true)};
 const food=f=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#053b47" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${FOOD[f]}</g></svg>`;
 const bars=(p)=>(p.gk?[['Keeper',3],['Defence',2]]:[['Speed',0],['Shooting',1],['Defence',2]]).map(([n,i])=>`<div>${n}</div><span role="img" aria-label="${p.r[i]} out of 5"><b style="width:${p.r[i]*20}%"></b></span>`).join('');
-let slot=4,kind=0;const KIND=['Everyone','Food stars','Icons'];
+let slot=4,kind=0;const KIND=['Everyone','Food stars','Icons','Beginners'];
 function drawTeam(){const q=S.dream.sq;$('half').style.setProperty('--cap',CLUBS[S.dream.cap].c);
- $('half').innerHTML=PLACE.map(([n,x,y],i)=>`<button data-i="${i}" aria-pressed="${i===slot}" style="left:${x}%;top:${y}%">${food(STAR[q[i]].f)}<span>${STAR[q[i]].n.split(' ')[1]}</span><small>${n}</small></button>`).join('');
+ $('half').innerHTML=PLACE.map(([n,x,y],i)=>`<button data-i="${i}" aria-pressed="${i===slot}" style="left:${x}%;top:${y}%">${food(STAR[q[i]].f)}<b class="num">${STAR[q[i]].ov}</b><span>${STAR[q[i]].n.split(' ')[1]}</span><small>${n}</small></button>`).join('');
  $('caps').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.dream.cap}" aria-label="${c.s} colour" style="background:${c.c}"></button>`).join('');
+ $('tov').textContent=teamOv(CLUBS[DREAM]);
  $('kind').innerHTML=KIND.map((k,i)=>`<button data-i="${i}" aria-pressed="${i===kind}">${k}</button>`).join('');
  $('ptitle').textContent='Choose your '+PLACE[slot][0].toLowerCase();
- $('pick').innerHTML=STARS.filter(p=>p.gk===!slot&&(!kind||p.icon===kind-1)).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" class="${p.icon?'icon':''}" aria-pressed="${at===slot}">${food(p.f)}<span>${p.n}</span><small>${p.icon?'Icon, after ':'After '}${p.w}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():''}</small><div class="st">${bars(p)}</div></button>`}).join('')}
+ $('pick').innerHTML=STARS.filter(p=>p.gk===!slot&&(!kind||p.icon===kind-1)).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" class="${['','icon','weak'][p.icon]}" aria-pressed="${at===slot}">${food(p.f)}<span class="nm">${p.n}<b class="num" aria-label="Overall ${p.ov}">${p.ov}</b></span><small>${['After '+p.w,'Icon, after '+p.w,'Invented beginner'][p.icon]}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():''}</small><div class="st">${bars(p)}</div></button>`}).join('')}
 const dreamed=()=>{setDream();save();drawTeam()};
 function openTeam(){S.club=DREAM;$('menu').hidden=true;$('tools').hidden=true;$('team').hidden=false;$('tname').value=S.dream.name;dreamed();$('team').scrollTop=0}
 function closeTeam(){$('team').hidden=true;$('tools').hidden=false}
