@@ -121,6 +121,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
  <div class="st" id="stats"></div>
  <section><h2>Quarter length</h2><div class="row" id="len"></div></section>
  <section><h2>Look</h2><div class="row" id="look"></div></section>
+ <section><h2>Time of day</h2><div class="row" id="sky"></div></section>
  <section><h2>Opponents</h2><div class="row" id="dif"></div></section>
  <div class="row"><button class="go" id="play">Play a match</button><button class="go" id="cup">Start the cup</button></div>
  <section><h2>Controls</h2><dl>
@@ -317,9 +318,10 @@ const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,f
 const looksOf=(id,k,o)=>{const n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),o);return{body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0}};
 const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
 /* ---------- saved settings ---------- */
-let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0};
+let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0};
 try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
 // a save from before food orders keeps its team name and colour and starts again with the beginners
+S.night=S.night?1:0;
 if(!Array.isArray(S.own)){S.own=[...SQ0];S.club=DREAM;S.dif=0;if(S.dream)S.dream.sq=[...SQ0]}
 S.own=[...new Set([...SQ0,...S.own])].filter(x=>STAR[x]);if(!(S.coins>=0))S.coins=150;S.coins=Math.floor(S.coins);
 {const d=S.dream,q=d&&d.sq;if(!Array.isArray(q)||q.length!==7||new Set(q).size!==7||!q.every((x,i)=>S.own.includes(x)&&STAR[x].gk===!i))S.dream={name:'Dream team',cap:0,sq:[...SQ0]};if(!CLUBS[S.dream.cap])S.dream.cap=0}
@@ -810,20 +812,22 @@ function over3(){const b=G.ball,c=G.cur,P3=R3.project,fp=fpOn(),oval=(x,y,r,col,
 function pace3(ms){if(!r3Auto||paused||document.hidden||ms>400)return;r3T+=(ms-r3T)*.05;r3Slow=r3T>36?r3Slow+ms:Math.max(0,r3Slow-ms*2);if(r3Slow<1600)return;r3Slow=0;const q=R3.q;
  if(q.ratio>1.25)R3.quality(1,1.25);else if(q.level>0)R3.quality(0,1);else if(q.ratio>.7)R3.quality(0,.7);else if(r3T>45){S.look=1;save();lookUi();show3();say('','3D was running slowly here, so this is the simple look. You can change it in the menu.',5)}r3T=20}
 const show3=()=>{$('gl').hidden=!(R3&&!S.look)};
-async function load3(){if(S.look||R3)return show3();try{const m=await import('./3d/scene.js');const a=await m.create({canvas:$('gl'),HX,HY,GW,GH,boards:CLUBS.slice(0,8).map(c=>c.n)});a.resize(W,Ht);R3=a}catch(e){console.warn('3D look not available',e);R3=null}show3();lookUi()}
+async function load3(){if(S.look||R3)return show3();try{const m=await import('./3d/scene.js');const a=await m.create({canvas:$('gl'),HX,HY,GW,GH,boards:CLUBS.slice(0,8).map(c=>c.n)});a.resize(W,Ht);a.setNight(!!S.night);R3=a}catch(e){console.warn('3D look not available',e);R3=null}show3();lookUi()}
 let d3=0;
 // the realistic restaurant. It loads the first time it is needed, and the drawn one stands in until then
 // c3Slow: too slow even at its coarsest, so the next order goes back to the drawn one
 let C3=null,c3Slow=false,c3T=0,c3Rat=0,c3Busy=false;
-async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();c3Rat=Math.min(2,devicePixelRatio||1);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
+async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();C3.night(!!S.night);c3Rat=Math.min(2,devicePixelRatio||1);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
 const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return innerHeight<=480&&innerWidth>=innerHeight?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
 function drawC3(){const t=performance.now(),ms=t-d3;d3=t;C3.place(free3());C3.frame({dt:Math.min(.25,ms/1000),calm});g.clearRect(0,0,W,Ht);
  // slow computers get a coarser picture
  if(r3Auto&&ms<400&&!document.hidden){c3T+=(ms-c3T)*.05;if(c3T>36&&c3Rat>.6){c3Rat=Math.max(.6,c3Rat*.75);C3.resize(W,Ht,c3Rat);c3T=16}else if(c3T>70)c3Slow=true}}
 function draw3(){if(cafeOpen){if(C3&&real3())drawC3();return}fpT=fpOn()?fpT+1/60:0;const t=performance.now();R3.frame({G,dt:Math.min(.1,(t-d3)/1000),fp:fpOn(),kind:kindNow(),calm,fade:fpOn()?Math.min(1,.15+fpT/.35):1});pace3(t-d3);d3=t;g.clearRect(0,0,W,Ht);over3()}
+// night in the simple look: the pool goes dark and the floodlights leave bright pools of light on it
+function dark2(){g.fillStyle='#04103399';g.fillRect(0,0,W,Ht);g.save();g.globalCompositeOperation='lighter';for(const[x,y]of[[-8,-5],[8,-5],[-8,5],[8,5],[0,0]]){const a=X(x),b=Y(y),r=s*7,q=g.createRadialGradient(a,b,0,a,b,r);q.addColorStop(0,'rgba(120,190,215,.26)');q.addColorStop(1,'rgba(120,190,215,0)');g.fillStyle=q;g.fillRect(a-r,b-r,r*2,r*2)}g.restore()}
 function draw(){g.setTransform(dpr,0,0,dpr,0,0);if(R3&&!S.look)return draw3();pat=pat||g.createPattern(tile,'repeat');
- if(fpOn()){fpT+=1/60;fpDraw();return}fpT=0;fpTrail=[];
- pool();for(const f of G.fx)if(f.ring&&!f.crown){g.strokeStyle=`rgba(255,255,255,${f.l/f.m*.6})`;g.lineWidth=s*.06;const r=(1-f.l/f.m)*1.3+.3;g.beginPath();g.ellipse(X(f.x),Y(f.y),r*s,r*s*KY*.8,0,0,7);g.stroke()}
+ if(fpOn()){fpT+=1/60;fpDraw();if(S.night){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#06123a55';g.fillRect(0,0,W,Ht)}return}fpT=0;fpTrail=[];
+ pool();if(S.night)dark2();for(const f of G.fx)if(f.ring&&!f.crown){g.strokeStyle=`rgba(255,255,255,${f.l/f.m*.6})`;g.lineWidth=s*.06;const r=(1-f.l/f.m)*1.3+.3;g.beginPath();g.ellipse(X(f.x),Y(f.y),r*s,r*s*KY*.8,0,0,7);g.stroke()}
  whirl();rope(-HY);goalDraw(-1);goalDraw(1);
  const L=[...G.ps.map(p=>({y:p.y,f:()=>man(p)})),{y:G.ball.o?G.ball.o.y+(Math.sin(G.ball.o.f)>-.2?.01:-.01):G.ball.y,f:ballDraw}].sort((a,b)=>a.y-b.y);let done=false;
  for(const o of L){if(!done&&o.y>GW){goalDraw(-1,1);goalDraw(1,1);done=true}o.f()}if(!done){goalDraw(-1,1);goalDraw(1,1)}
@@ -844,11 +848,12 @@ function hud(){if(G.demo)return;const so=G.so,sc=so?so.r.map(r=>r.filter(x=>x).l
 let paused=false;
 function box(h){$('card').innerHTML=h;$('box').hidden=false;$('card').querySelector('button')?.focus()}
 function unbox(){$('box').hidden=true}
-function pause(){if(G.demo||G.phase==='over')return;if(paused){paused=false;unbox();return}paused=true;clearKeys();box('<h2>Paused</h2><div class="row"><button class="go" id="bRes">Resume</button><button id="bQuit">Leave match</button></div>');$('bRes').onclick=pause;$('bQuit').onclick=menu}
+function pause(){if(G.demo||G.phase==='over')return;if(paused){paused=false;unbox();return}paused=true;clearKeys();box('<h2>Paused</h2><div class="row"><button class="go" id="bRes">Resume</button><button id="bSky"></button><button id="bQuit">Leave match</button></div>');const sk=()=>{$('bSky').textContent=S.night?'Switch to day':'Switch to night'};sk();$('bSky').onclick=()=>{setSky(S.night?0:1);sk()};$('bRes').onclick=pause;$('bQuit').onclick=menu}
 function begin(opp){audio();S.opp=opp;save();unbox();paused=false;clearKeys();$('menu').hidden=true;$('hud').hidden=$('pse').hidden=false;start(S.club,opp,false);
  $('touch').classList.toggle('on',touch);put('na',CLUBS[S.club].s);put('nb',CLUBS[opp].s);$('ca').style.background=G.col[0][0];$('cb').style.background=G.col[1][0];
  note(touch?'':'J pass or steal · K shoot · L lob or switch · I spin · U fake or keeper rush · Shift sprint');document.activeElement?.blur()}
 function menu(){unbox();paused=false;note('');$('s1').textContent=$('s2').textContent='';$('menu').hidden=false;$('hud').hidden=$('pse').hidden=true;$('touch').classList.remove('on');start(S.club,(S.club+3)%8,true);drawMenu()}
+const setSky=n=>{S.night=n;save();R3?.setNight(!!n);C3?.night(!!n);skyUi()},skyUi=()=>{$('sky').innerHTML=['Day','Night'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.night}">${l}</button>`).join('');for(const b of $('sky').children)b.onclick=()=>{setSky(+b.dataset.i);$('sky').children[S.night].focus()}};
 const lookUi=()=>{$('look').innerHTML=['Realistic 3D','Simple'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.look}">${l}</button>`).join('');for(const b of $('look').children)b.onclick=()=>{S.look=+b.dataset.i;save();lookUi();load3()}};
 /* cup: S.cup={r:round, live:[club ids in bracket order], mode} */
 const RN=['Quarter-final','Semi-final','Final'];let cupMatch=false;
@@ -868,7 +873,7 @@ function drawMenu(){$('styles').innerHTML=Object.values(STYLES).map(([n,d])=>`<d
  $('clubs').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
  $('stats').innerHTML=`<div>Overall</div><div class="num" id="mov">${teamOv(CLUBS[S.club])}</div>`+['Speed','Shooting','Defence','Keeper','Strength'].map((n,i)=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
  $('len').innerHTML=LEN.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.len}">${l/60} min</button>`).join('');
- lookUi();$('dif').innerHTML=DIF.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.dif}">${l}</button>`).join('');
+ lookUi();skyUi();$('dif').innerHTML=DIF.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.dif}">${l}</button>`).join('');
  $('cup').textContent=S.cup?'Continue the cup':'Start the cup'}
 for(const[id,k]of[['clubs','club'],['len','len'],['dif','dif']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.i;save();drawMenu();$(id).children[S[k]].focus();if(k==='club')start(S.club,(S.club+3)%8,true)};
 const food=f=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#053b47" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${FOOD[f]}</g></svg>`;

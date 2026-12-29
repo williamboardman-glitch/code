@@ -20,7 +20,10 @@ function bubbles(){const n=256,pts=[];let s=5;const R=()=>(s=(s*16807)%214748364
 export const SKY=`
 uniform vec3 sun;uniform float dusk;
 vec3 skyCol(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.86,1.02,1.16),vec3(.16,.36,.80),pow(clamp(y*1.25,0.,1.),.55));
- float s=max(dot(d,sun),0.);c+=vec3(1.,.82,.55)*(.35*pow(s,8.)+.9*pow(s,90.));return c*mix(1.,.45,dusk);}`;
+ float s=max(dot(d,sun),0.);c+=vec3(1.,.82,.55)*(.35*pow(s,8.)+.9*pow(s,90.));if(dusk<.5)return c;
+ // night: a dark sky with stars, and floodlights on four towers that shine on the water
+ c=mix(vec3(.050,.060,.105),vec3(.007,.013,.040),pow(clamp(y*1.6,0.,1.),.5));vec3 g=floor(d*85.);float k=fract(sin(dot(g,vec3(12.99,78.23,37.72)))*43758.5);vec3 q=fract(d*85.)-.5;c+=vec3(.8,.88,1.)*step(.988,k)*smoothstep(.34,.0,length(q))*smoothstep(.08,.3,y);
+ vec3 f=vec3(abs(d.x),d.y,abs(d.z)),l=normalize(vec3(29.,10.,8.)),l2=normalize(vec3(12.,12.,24.));float a=max(max(dot(f,l),0.),max(dot(f,l2),0.));c+=vec3(.92,.97,1.)*(6.*pow(a,1400.)+.35*pow(a,90.)+.05*pow(a,10.));return c;}`;
 const V='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const SIM=`precision highp float;varying vec2 vUv;uniform sampler2D prev;uniform vec2 px;uniform float dt;uniform vec4 hit[28];uniform vec2 amt[28];uniform int cnt;
 void main(){vec4 c=texture2D(prev,vUv);float s=texture2D(prev,vUv+vec2(px.x,0.)).r+texture2D(prev,vUv-vec2(px.x,0.)).r+texture2D(prev,vUv+vec2(0.,px.y)).r+texture2D(prev,vUv-vec2(0.,px.y)).r;
@@ -39,10 +42,10 @@ vec4 wav(vec2 p){vec4 a=texture2D(tWav,p*.105+vec2(time*.013,time*.009)),b=textu
 float caus(vec2 p){float a=texture2D(tWav,p*.17+vec2(time*.021,time*.012)).a,b=texture2D(tWav,p.yx*.21-vec2(time*.017,-time*.02)).a;return min(a,b)*1.55;}
 vec3 under(vec3 col,vec3 P,float len){float dep=max(0.,-P.y);vec2 q=P.xz+sun.xz/sun.y*dep*.75;
  col*=mix(1.,.55+.75*caus(q),smoothstep(0.,.35,dep)*exp(-dep*.12));
- vec3 tr=exp(-vec3(.62,.13,.07)*len);return col*tr+vec3(.006,.20,.30)*(1.-exp(-len*.42))*mix(1.,.5,dusk);}
+ vec3 tr=exp(-vec3(.62,.13,.07)*len);return col*tr+vec3(.006,.20,.30)*(1.-exp(-len*.42))*mix(1.,.36,dusk);}
 void main(){
  float d=texture2D(tDep,vUv).x;vec3 P=wpos(vUv,d),F=wpos(vUv,1.),rd=normalize(F-eye);vec3 col=texture2D(tCol,vUv).rgb;
- if(d>.99999)col=skyCol(rd);
+ if(d>.99999)col=skyCol(rd);else{vec2 o=max(abs(P.xz)-vec2(13.5,9.6),0.);col*=mix(1.,.30+.70*exp(-length(o)*.30),dusk);}
  if(rd.y<-.001){
   float t=-eye.y/rd.y;vec3 W=eye+rd*t;vec2 e=vec2(15.,10.25);
   if(abs(W.x)<e.x&&abs(W.z)<e.y){
@@ -54,10 +57,10 @@ void main(){
     vec2 uv2=clamp(vUv+off,.001,.999);float d2=texture2D(tDep,uv2).x;vec3 P2=wpos(uv2,d2);if(P2.y>h+.01){uv2=vUv;P2=P;}
     vec3 bed=texture2D(tCol,uv2).rgb;bed=under(bed,P2,length(P2-W));
     vec3 r=reflect(rd,n);r.y=abs(r.y);float fr=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);
-    vec3 env=skyCol(normalize(r+vec3(0.,.06,0.)));float st=smoothstep(.30,.12,r.y);env=mix(env,vec3(.16,.20,.24)+.10*sin(vec3(3.,5.,7.)*r.x*9.),st*.75);
+    vec3 env=skyCol(normalize(r+vec3(0.,.06,0.)));float st=smoothstep(.30,.12,r.y);env=mix(env,(vec3(.16,.20,.24)+.10*sin(vec3(3.,5.,7.)*r.x*9.))*mix(1.,.25,dusk),st*.75);
     if(ssr>.5&&t<26.){vec3 q=W;float stp=.22;for(int i=0;i<11;i++){q+=r*stp;stp*=1.32;vec4 c=vp*vec4(q,1.);vec2 c2=c.xy/c.w*.5+.5;if(c2.x<0.||c2.x>1.||c2.y>1.||c2.y<0.)break;float sd=texture2D(tDep,c2).x;vec3 sp=wpos(c2,sd);float a=distance(sp,eye),b=distance(q,eye);if(a<b&&b-a<stp*1.6+.15&&sp.y>.02&&abs(sp.x)<14.8&&abs(sp.z)<9.4){env=texture2D(tCol,c2).rgb;break;}}}
     vec3 hv=normalize(sun-rd);float sp=pow(max(dot(n,hv),0.),900.)*26.+pow(max(dot(n,hv),0.),120.)*.5;
-    vec3 wc=mix(bed,env,fr)+vec3(1.,.92,.78)*sp*mix(1.,.3,dusk);
+    vec3 wc=mix(bed,env,fr)+vec3(1.,.92,.78)*sp*mix(1.,.5,dusk);
     // light seen through the tops of the ripples
     wc+=vec3(.01,.10,.11)*max(0.,h*3.+w.x*.3)*mix(1.,.4,dusk);
     // foam: bubbles that thin out as it fades
@@ -65,7 +68,7 @@ void main(){
     float fm=smoothstep(.02,.55,fo-(cell*.62)*(1.-smoothstep(.75,1.4,fo)*.6));float lit=.62+.38*max(dot(n,sun),0.)+.25*(1.-cell);
     wc=mix(wc,vec3(.86,.94,.96)*lit*mix(1.0,.55,dusk),fm*.94);
     // a soft white line where the water meets a body
-    float edge=1.-smoothstep(0.,.10,length(P-W));wc+=vec3(.5,.56,.58)*edge*.35*step(d,.9999);
+    float edge=1.-smoothstep(0.,.10,length(P-W));wc+=vec3(.5,.56,.58)*edge*.35*mix(1.,.5,dusk)*step(d,.9999);
     col=wc;
    }}}
  float v=length((vUv-.5)*vec2(1.,.9));col*=1.-smoothstep(.35,.95,v)*(.22+vig*.75);
