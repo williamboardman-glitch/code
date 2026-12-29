@@ -48,7 +48,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 .tie{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #9fdadd}.tie.me{font-weight:700;color:var(--red)}
 #touch{position:fixed;inset:auto 0 0 0;height:210px;pointer-events:none;display:none}
 #touch.on{display:block}
-#stick{--d:clamp(150px,41vw,230px);position:absolute;left:6px;bottom:12px;width:var(--d);height:var(--d);border-radius:50%;background:#053b4733;border:3px solid #053b4799;pointer-events:auto;touch-action:none}
+#stick{--d:clamp(150px,41vw,230px);position:absolute;left:6px;bottom:12px;width:var(--d);height:var(--d);border-radius:50%;background:#053b4733;border:3px solid #053b4799;pointer-events:none;touch-action:none}
 #stick i{position:absolute;inset:29%;border-radius:50%;background:var(--foam);border:3px solid var(--ink)}
 #pad{position:absolute;right:12px;bottom:12px;width:clamp(172px,calc(100vw - 186px),290px);display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}
 #pad button{height:clamp(68px,10.5vh,110px);font-size:20px;border-radius:16px;padding:4px;background:#f3fdfcdd;touch-action:none}#pad .go{background:var(--red)}#pad #tspin{grid-column:1/-1;height:clamp(54px,8vh,84px);background:var(--sun)}
@@ -86,6 +86,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
   <dt>Shift + shoot</dt><dd>Skip shot that bounces off the water</dd>
   <dt>I while holding shoot</dt><dd>Fake, to send the keeper the wrong way</dd>
   <dt>Shift</dt><dd>Sprint while your stamina lasts</dd>
+  <dt>On a phone</dt><dd>Touch anywhere off the buttons and the stick appears under your thumb</dd>
   <dt>P or Esc</dt><dd>Pause</dd></dl></section>
  <section><h2>Rules in play</h2><p>You have 25 seconds to shoot. A rough steal can get you sent out for 12 seconds, or give away a five-metre penalty close to goal. Level after four quarters means a shootout.</p></section>
 </main>
@@ -296,12 +297,17 @@ const AIM=[.4,.55,.7],kindNow=()=>G.phase==='pen'?'':inp.x<-.35?'back':keys.spri
 const aimY=()=>Math.abs(inp.y)>.25?Math.sign(inp.y)*(.6+Math.abs(inp.y)*.38):P(1,0).y>0?-.6:.6;
 addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape'){if(!G.demo&&!e.repeat)pause();return}const k=KEY[e.code];if(!k||G.demo||paused||!$('box').hidden)return;e.preventDefault();if(!e.repeat)down(k)});
 addEventListener('keyup',e=>{const k=KEY[e.code];if(k)up(k)});
-function clearKeys(){for(const k in keys)keys[k]=0;pad.x=pad.y=0;$('nub').style.transform='';if(G)G.chg=-1}
+function clearKeys(){for(const k in keys)keys[k]=0;stickOff();if(G)G.chg=-1}
 addEventListener('blur',()=>{clearKeys();if(live())pause()});
 const stick=$('stick');let sid=null;
 const mv=e=>{if(e.pointerId!==sid)return;const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.37),y=(e.clientY-r.top-r.height/2)/(r.width*.37),m=H(x,y);if(m>1){x/=m;y/=m}pad.x=x;pad.y=y;$('nub').style.transform=`translate(${x*r.width*.29}px,${y*r.width*.29}px)`};
-stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid);mv(e)});stick.addEventListener('pointermove',mv);
-for(const n of['pointerup','pointercancel'])stick.addEventListener(n,()=>{sid=null;pad.x=pad.y=0;$('nub').style.transform=''});
+// the stick jumps to wherever the thumb lands on the pool, and goes back to its corner on release
+function stickOff(){sid=null;pad.x=pad.y=0;stick.style.cssText='';$('nub').style.transform=''}
+cv.addEventListener('pointerdown',e=>{if(sid!==null||G.demo||paused||!$('touch').classList.contains('on'))return;e.preventDefault();sid=e.pointerId;cv.setPointerCapture(sid);
+ const d=stick.offsetWidth,m=44,x=cl(e.clientX,m,innerWidth-m),y=cl(e.clientY,m,innerHeight-m);
+ stick.style.cssText=`position:fixed;bottom:auto;opacity:.5;left:${x-d/2}px;top:${y-d/2}px`;mv(e)});
+cv.addEventListener('pointermove',mv);
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===sid)stickOff()});
 for(const b of document.querySelectorAll('#pad button')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(b.dataset.k)});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>up(b.dataset.k))}
 let touch=matchMedia('(pointer:coarse)').matches;addEventListener('touchstart',()=>{touch=true;if(!G.demo)$('touch').classList.add('on')},{passive:true});
 /* ---------- main step ---------- */
