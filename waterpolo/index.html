@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Eggbeater water polo</title>
-<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch. Similar in genre to football and other arcade sports games.">
+<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, then swim, pass, steal and shoot in a seven-a-side match or an eight-team knockout cup, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move. Bright turquoise pool seen from the stands. Keyboard or touch. Similar in genre to football and other arcade sports games.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -79,7 +79,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
  <section><h2>Controls</h2><dl>
   <dt>WASD or arrows</dt><dd>Swim, and aim passes and shots</dd>
   <dt>J or Space</dt><dd>Pass; steal when defending</dd>
-  <dt>K</dt><dd>Hold and release to shoot; raise an arm to block when defending</dd>
+  <dt>K</dt><dd>Hold to show the aim line, steer it with up and down, release to shoot. A smaller ring is a more accurate shot. Raises an arm to block when defending</dd>
   <dt>L</dt><dd>Lob the keeper; switch swimmer when defending</dd>
   <dt>I</dt><dd>Spin: next to a defender, press it, then tap fast to fill the bar and roll past. Too slow and you lose the ball</dd>
   <dt>Back + shoot</dt><dd>Backhand: hide the ball from a defender and surprise the keeper</dd>
@@ -160,12 +160,14 @@ function bestMate(p,ax=0,ay=0){let best=null,bs=-99;const aim=H(ax,ay)>.3,d=dirO
  return best&&{q:best,s:bs}}
 function pass(p,q){const D=H(q.x-p.x,q.y-p.y),v=9+D*.22,t=D/v,e=gap(p,p.t)<1.2?.6:.22;
  toss(p,q.x+q.vx*t*.8+(R()-.5)*e*2,q.y+q.vy*t*.8+(R()-.5)*e*2,.6,v,{to:q});if(human(p.t)&&q.i)G.cur=q}
+// widest sideways miss in metres; the aim ring is drawn at this size
+const spread=(p,pow,kind,skill)=>{const D=H(dirOf(p.t)*HX-p.x,p.y);return kind==='back'?(.12+Math.max(0,D-3)*.75)*skill:1.3*((.12+D*.045+(gap(p,p.t)<1.2?.28:0))*(1.25-p.r[1]*.08)*skill+(pow>.93?.35:0))};
 // kind: 'back' is a backhand (shielded from pressure, late for the keeper to read, wild from range); 'skip' bounces off the water
-function shoot(p,aim,pow,lob,skill=1,kind=''){const d=dirOf(p.t),gx=d*HX,D=H(gx-p.x,p.y),pr=gap(p,p.t),sh=p.r[1];
- let e=(.12+D*.045+(pr<1.2?.28:0))*(1.25-sh*.08)*skill+(pow>.93?.35:0);
+function shoot(p,aim,pow,lob,skill=1,kind=''){const d=dirOf(p.t),gx=d*HX,D=H(gx-p.x,p.y),sh=p.r[1];
+ const e=spread(p,pow,kind,skill)/(kind==='back'?1:1.3);
  let ty=aim*(GW-.3)+(R()+R()-1)*e*1.3,tz=.25+R()*.75+(pow>.93?R()*.9:0),v=lob?Math.max(3.6,D/1.15):11+pow*7.5+sh*.35;
  if(lob)tz=.45+(R()-.5)*e;
- if(kind==='back'){v*=.88;ty=aim*(GW-.35)+(R()+R()-1)*(.12+Math.max(0,D-3)*.75)*skill;tz=.25+R()*.7}
+ if(kind==='back'){v*=.88;ty=aim*(GW-.35)+(R()+R()-1)*e;tz=.25+R()*.7}
  let ex=gx;if(kind==='skip'){const u=.72;ex=p.x+(gx-p.x)*u;ty=p.y+(ty+(R()-.5)*.35-p.y)*u;tz=0}
  if(human(p.t)&&kind)say('',kind==='back'?'Backhand':'Skip shot',.7);
  G.stats.shots[p.t]++;toss(p,ex,ty,tz,v,{shot:true,lob,kind});if(G.phase==='pen'){G.penK=2;if(!G.so)G.phase='play'}}
@@ -194,10 +196,10 @@ function tackle(p,skill=0){const o=G.ball.o;if(!o||p.tk>0||p.stun>0||!on(p))retu
   else say('','Free throw',.8);
   return}
  p.stun=.45}
-function startPen(t,s){const d=dirOf(t),k=P(1-t,0);G.phase='pen';G.pt=0;G.chg=-1;G.penK=0;
+function startPen(t,s){const d=dirOf(t),k=P(1-t,0);G.phase='pen';G.pt=0;G.aim=0;G.chg=-1;G.penK=0;
  for(const p of G.ps){if(p===s||p===k||!p.i||!on(p))continue;p.vx=p.vy=0;p.x=d*(HX-8.2-(p.i%2)*.9);p.y=(p.i-3)*2.4+(p.t?1.1:0);p.f=d>0?0:Math.PI}
  if(s.ex>0)s.ex=0;s.x=d*(HX-5);s.y=0;s.vx=s.vy=0;s.f=d>0?0:Math.PI;s.stun=0;k.x=d*(HX-.35);k.y=0;k.vx=k.vy=0;loose(s.x,0);give(s);G.shooter=s;s.dec=1+R()*1.2;
- if(!G.demo)note(human(t)?'Hold up or down to pick a corner, then shoot':'Move up or down to save it')}
+ if(!G.demo)note(human(t)?'Steer the aim line up or down, then hold and release shoot':'Move up or down to save it')}
 /* ---------- results ---------- */
 function goal(t){G.score[t]++;G.cheer=2.5;splash(G.ball.x,G.ball.y,26);sfx.whistle(.5);sfx.cheer();note('');
  if(G.so)return soDone(true);
@@ -286,10 +288,11 @@ function down(k){if(keys[k])return;keys[k]=1;if(!live())return;const b=G.ball,c=
  if(k==='spin'){if(mine&&c.i&&!pen)spin(c);return}
  if(G.spin)return;
  if(k==='pass'){if(mine){if(!pen){const m=bestMate(c,inp.x,inp.y);if(m)pass(c,m.q);G.chg=-1}}else if(c)tackle(c)}
- if(k==='shoot'){if(mine){if(c.i)G.chg=0}else if(c)c.arm=.7}
- if(k==='lob'){if(mine){if(c.i)shoot(c,aimY(),.5,true,.9);G.chg=-1}else{const a=G.ps.filter(p=>p.t===0&&p.i&&on(p)).sort((p,q)=>H(p.x-b.x,p.y-b.y)-H(q.x-b.x,q.y-b.y));G.cur=a[0]===c?a[1]:a[0];G.lock=2.5}}}
-function up(k){keys[k]=0;if(k==='shoot'&&G.chg>=0){const c=G.cur;if(live()&&G.ball.o===c&&c.i)shoot(c,aimY(),G.chg,false,[.7,.85,1][S.dif],G.phase==='pen'?'':inp.x<-.35?'back':keys.sprint?'skip':'');G.chg=-1}}
-// aim at a corner with up/down; with no input, go away from the keeper
+ if(k==='shoot'){if(mine){if(c.i){if(!pen)G.aim=aimY();G.chg=0}}else if(c)c.arm=.7}
+ if(k==='lob'){if(mine){if(c.i)shoot(c,G.chg>=0||pen?G.aim:aimY(),.5,true,.6);G.chg=-1}else{const a=G.ps.filter(p=>p.t===0&&p.i&&on(p)).sort((p,q)=>H(p.x-b.x,p.y-b.y)-H(q.x-b.x,q.y-b.y));G.cur=a[0]===c?a[1]:a[0];G.lock=2.5}}}
+function up(k){keys[k]=0;if(k==='shoot'&&G.chg>=0){const c=G.cur;if(live()&&G.ball.o===c&&c.i)shoot(c,G.aim,G.chg,false,AIM[S.dif],kindNow());G.chg=-1}}
+const AIM=[.4,.55,.7],kindNow=()=>G.phase==='pen'?'':inp.x<-.35?'back':keys.sprint?'skip':'';
+// where the aim line starts: a corner with up/down; with no input, go away from the keeper
 const aimY=()=>Math.abs(inp.y)>.25?Math.sign(inp.y)*(.6+Math.abs(inp.y)*.38):P(1,0).y>0?-.6:.6;
 addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Escape'){if(!G.demo&&!e.repeat)pause();return}const k=KEY[e.code];if(!k||G.demo||paused||!$('box').hidden)return;e.preventDefault();if(!e.repeat)down(k)});
 addEventListener('keyup',e=>{const k=KEY[e.code];if(k)up(k)});
@@ -307,6 +310,7 @@ function step(dt){G.time+=dt;G.cheer=Math.max(0,G.cheer-dt);G.penK=Math.max(0,G.
  for(const f of G.fx){f.l-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=GR*dt}G.fx=G.fx.filter(f=>f.l>0&&(f.ring||f.z>-.1));
  for(const p of G.ps){for(const k of['stun','safe','tk','arm','bl','scd','roll','fool','fcd'])p[k]=Math.max(0,(p[k]||0)-dt);p.ph+=dt*(2+H(p.vx,p.vy)*2.6)}
  const ph=G.phase;spinStep(dt);
+ if(G.chg>=0||ph==='pen')G.aim=cl((G.aim||0)+inp.y*1.9*dt,-1,1);
  if(ph==='set'){G.pt-=dt;ballStep(dt);if(G.pt<=0){G.phase='play';if(!G.ball.o)sfx.whistle()}return}
  if(ph==='goal'){G.pt-=dt;G.ball.x=cl(G.ball.x,-HX-.8,HX+.8);if(G.pt<=0)kickoff(G.next);return}
  if(ph==='brk'){G.pt-=dt;if(G.pt<=0){if(G.so)soNext();else{G.q++;G.clock=LEN[S.len];sprintOff()}}return}
@@ -325,7 +329,7 @@ function step(dt){G.time+=dt;G.cheer=Math.max(0,G.cheer-dt);G.penK=Math.max(0,G.
  for(const p of G.ps){if(p.ex>0){p.ex-=dt;if(p.ex<=0)comeBack(p);continue}
   if(G.spin&&(p===G.spin.p||p===G.spin.q))continue;
   if(p.roll>0&&b.o===p){p.vx=dirOf(p.t)*6;p.vy=p.side*2.4;p.f=(p.t?Math.PI:0)+p.roll/.4*6.28*p.side}
-  else if(p===G.cur&&!G.demo&&(p.i||b.o===p)){let x=inp.x,y=inp.y;if(G.chg>=0){x*=.45;y*=.45}
+  else if(p===G.cur&&!G.demo&&(p.i||b.o===p)){let x=inp.x,y=inp.y;if(G.chg>=0){x*=.45;y*=.08}
    if(b.o!==p&&H(x,y)<.2)field(p,dt);else swim(p,x,y,keys.sprint&&G.chg<0,dt);
    if(b.o===p&&!p.i&&p.held>5){const m=bestMate(p);if(m)pass(p,m.q)}}
   else if(b.o===p)owner(p,dt);else if(!p.i){keeper(p,dt);continue}else field(p,dt);
@@ -405,6 +409,12 @@ function man(p){const x=X(p.x);if(x<-60||x>W+60)return;const y0=Y(p.y),v=H(p.vx,
 function spinDraw(){const s0=G.spin;if(!s0)return;const p=s0.p,x=X(p.x),y=Y(p.y)-s*2.1,w=Math.max(120,s*4),h=Math.max(16,s*.5),k=s0.kick*30;
  g.fillStyle='#053b47';g.fillRect(x-w/2-4,y-4-k/2,w+8,h+8+k);g.fillStyle=s0.m<.25?'#e8371f':'#ffd92e';g.fillRect(x-w/2,y-k/2,w*cl(s0.m,0,1),h+k);
  g.strokeStyle='#fff';g.lineWidth=s*.12;g.lineCap='round';for(const o of[0,3.14]){g.beginPath();g.ellipse(x,Y(p.y)+s*.1,s*1.5,s*1.05,0,s0.a*2+o,s0.a*2+o+1.9);g.stroke()}}
+function aimDraw(c){const b=G.ball,pen=G.phase==='pen';if(G.demo||!c||b.o!==c||c.t||!(G.chg>=0||(pen&&c===G.shooter)))return;
+ const kind=kindNow(),pow=Math.max(0,G.chg),hot=pow>.93,ty=G.aim*(GW-.3),col=hot?'#e8371f':'#ffe14d',pts=[[X(b.x),Y(b.y,b.z)]],tx=X(HX),yy=Y(ty,.6);
+ if(kind==='skip'){const u=.72;pts.push([X(c.x+(HX-c.x)*u),Y(c.y+(ty-c.y)*u)])}pts.push([tx,yy]);
+ g.lineCap='round';g.lineJoin='round';line(pts,'#053b4788',s*.2);g.setLineDash([s*.42,s*.3]);g.lineDashOffset=-G.time*s*3;line(pts,col,s*.11);g.setLineDash([]);
+ if(kind==='skip'){g.strokeStyle='#fff';g.lineWidth=s*.07;g.beginPath();g.ellipse(...pts[1],s*.35,s*.18,0,0,7);g.stroke()}
+ const rr=Math.max(.24,Math.min(1.6,spread(c,pow,kind,AIM[S.dif])))*s*KY;ell(tx,yy,rr*.6,rr,hot?'#e8371f44':'#ffe14d44');g.strokeStyle='#053b47';g.lineWidth=s*.16;g.beginPath();g.ellipse(tx,yy,rr*.6,rr,0,0,7);g.stroke();g.strokeStyle=col;g.lineWidth=s*.08;g.stroke();circ(tx,yy,s*.1,col)}
 const trail=[];
 function ballDraw(){const b=G.ball,x=X(b.x),y=Y(b.y,b.z+.12),r=s*.27;
  if(!b.o){ell(x,Y(b.y)+s*.06,r*1.05,r*.5,'#053b4755');if(b.shot){trail.push([b.x,b.y,b.z]);if(trail.length>9)trail.shift();trail.forEach((t,i)=>circ(X(t[0]),Y(t[1],t[2]+.12),r*i/10,'#ffffff66'))}else trail.length=0}else trail.length=0;
@@ -416,7 +426,7 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);pat=pat||g.createPattern(tile,'r
  for(const o of L){if(!done&&o.y>GW){goalDraw(-1,1);goalDraw(1,1);done=true}o.f()}if(!done){goalDraw(-1,1);goalDraw(1,1)}
  // pass target
  const c=G.cur;if(!G.demo&&G.phase==='play'&&G.ball.o===c&&c){const m=bestMate(c,inp.x,inp.y);if(m){const q=m.q;g.setLineDash([s*.2,s*.2]);g.strokeStyle='#ffffffcc';g.lineWidth=s*.08;g.beginPath();g.ellipse(X(q.x),Y(q.y)+s*.14,s*.85,s*.5,0,0,7);g.stroke();g.setLineDash([])}}
- if(!G.demo&&G.phase==='pen'&&G.ball.o===c&&c===G.shooter){const ax=X(HX),ay=Y(aimY()*(GW-.3),.6);g.strokeStyle='#e8371f';g.lineWidth=s*.1;g.beginPath();g.arc(ax,ay,s*.35,0,7);g.stroke();circ(ax,ay,s*.09,'#e8371f')}
+ aimDraw(c);
  for(const f of G.fx)if(!f.ring)circ(X(f.x),Y(f.y,f.z),s*.06*(1+f.l),'#ffffffcc');
  rope(HY);spinDraw();
  if(!G.demo&&W/s<27){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Y(HY+1.1)+14:Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#17bccd';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===G.cur?5.5:4.2,p===G.cur?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(G.ball.x),my(G.ball.y),3,'#ffe14d')}}
