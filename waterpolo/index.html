@@ -82,7 +82,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 #rays{pointer-events:none;opacity:0;transition:opacity .4s .2s}#wtr.open #rays{opacity:1}
 @media(max-width:640px){#meals{grid-template-columns:minmax(0,1fr);gap:8px}#meals button{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px}#meals small{grid-column:1/-1}#serve{max-height:70%}}
 @media(prefers-reduced-motion:reduce){#wtr,#wtr *{transition:none!important;animation:none!important}}
-@media(max-height:480px){#cafe{flex-direction:row}#cafe>svg{height:100%}#serve{flex:0 0 52%;max-height:none;padding:14px 16px;border-top:0;border-left:8px solid var(--red)}#meals{grid-template-columns:minmax(0,1fr);gap:8px}#meals button{padding:8px 12px}}
+@media(max-height:480px) and (orientation:landscape){#cafe{flex-direction:row}#cafe>svg{height:100%}#serve{flex:0 0 52%;max-height:none;padding:14px 16px;border-top:0;border-left:8px solid var(--red)}#meals{grid-template-columns:minmax(0,1fr);gap:8px}#meals button{padding:8px 12px}}
 #orderD{grid-column:1/-1;background:var(--sun)}#orderD:hover{background:#f5cb12}
 #dream{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#dream svg{width:34px;height:28px;vertical-align:middle;margin-right:8px}
 @media(max-width:640px){#team .cols{grid-template-columns:minmax(0,1fr)}#half{position:relative;max-height:none}}
@@ -810,12 +810,13 @@ const show3=()=>{$('gl').hidden=!(R3&&!S.look)};
 async function load3(){if(S.look||R3)return show3();try{const m=await import('./3d/scene.js');const a=await m.create({canvas:$('gl'),HX,HY,GW,GH,boards:CLUBS.slice(0,8).map(c=>c.n)});a.resize(W,Ht);R3=a}catch(e){console.warn('3D look not available',e);R3=null}show3();lookUi()}
 let d3=0;
 // the realistic restaurant. It loads the first time it is needed, and the drawn one stands in until then
-let C3=null,c3T=0,c3Rat=0,c3Busy=false;
+// c3Slow: too slow even at its coarsest, so the next order goes back to the drawn one
+let C3=null,c3Slow=false,c3T=0,c3Rat=0,c3Busy=false;
 async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();c3Rat=Math.min(2,devicePixelRatio||1);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
-const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return innerHeight<=480?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
-function drawC3(){const t=performance.now(),ms=t-d3;d3=t;C3.place(free3());C3.frame({dt:Math.min(.1,ms/1000),calm});g.clearRect(0,0,W,Ht);
+const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return innerHeight<=480&&innerWidth>=innerHeight?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
+function drawC3(){const t=performance.now(),ms=t-d3;d3=t;C3.place(free3());C3.frame({dt:Math.min(.25,ms/1000),calm});g.clearRect(0,0,W,Ht);
  // slow computers get a coarser picture
- if(r3Auto&&ms<400&&!document.hidden){c3T+=(ms-c3T)*.05;if(c3T>36&&c3Rat>.6){c3Rat=Math.max(.6,c3Rat*.75);C3.resize(W,Ht,c3Rat);c3T=16}}}
+ if(r3Auto&&ms<400&&!document.hidden){c3T+=(ms-c3T)*.05;if(c3T>36&&c3Rat>.6){c3Rat=Math.max(.6,c3Rat*.75);C3.resize(W,Ht,c3Rat);c3T=16}else if(c3T>70)c3Slow=true}}
 function draw3(){if(cafeOpen){if(C3&&real3())drawC3();return}fpT=fpOn()?fpT+1/60:0;const t=performance.now();R3.frame({G,dt:Math.min(.1,(t-d3)/1000),fp:fpOn(),kind:kindNow(),calm,fade:fpOn()?Math.min(1,.15+fpT/.35):1});pace3(t-d3);d3=t;g.clearRect(0,0,W,Ht);over3()}
 function draw(){g.setTransform(dpr,0,0,dpr,0,0);if(R3&&!S.look)return draw3();pat=pat||g.createPattern(tile,'repeat');
  if(fpOn()){fpT+=1/60;fpDraw();return}fpT=0;fpTrail=[];
@@ -894,7 +895,7 @@ const MEALS=[{n:'Snack',c:60,q:1,o:[40,52,8]},{n:'Lunch',c:150,q:3,o:[30,58,12]}
 let order=null,tick=0;
 const later=(f,ms)=>{const t=++tick;setTimeout(()=>t===tick&&cafeOpen&&f(),ms)};
 function openCafe(){audio();paused=true;cafeOpen=true;order=null;for(const i of['menu','team','box','hud','pse','tools'])$(i).hidden=true;$('touch').classList.remove('on');note('');$('s1').textContent=$('s2').textContent='';$('cafe').hidden=false;loadC3();offer()}
-function offer(){order=null;$('cafe').classList.toggle('real',!!C3&&!!R3&&!S.look);if(real3())C3.offer();const w=$('wtr').className;w.baseVal='snap';$('wtr').getBoundingClientRect();w.baseVal='in';$('serve').innerHTML=`<div class="top"><h1>What would you like?</h1><div>You have <span class="num">${S.coins}</span> coins</div></div><p>Every dish is a player. Win coins by playing matches with your own team; nothing here costs real money.</p>
+function offer(){order=null;$('cafe').classList.toggle('real',!!C3&&!c3Slow&&!!R3&&!S.look);if(real3())C3.offer();const w=$('wtr').className;w.baseVal='snap';$('wtr').getBoundingClientRect();w.baseVal='in';$('serve').innerHTML=`<div class="top"><h1>What would you like?</h1><div>You have <span class="num">${S.coins}</span> coins</div></div><p>Every dish is a player. Win coins by playing matches with your own team; nothing here costs real money.</p>
  <div id="meals">${MEALS.map((m,i)=>`<button data-i="${i}" ${S.coins<m.c?'disabled':''}><span class="num">${m.n}</span><span>${m.c} coins</span><small>${m.q===1?'1 dish':m.q+' dishes'}${m.sure?', the first always an icon. Others':'. Each'}: ${[[2,'icon'],[1,'food star'],[0,'beginner']].filter(([k])=>m.o[k]).map(([k,n])=>m.o[k]+'% '+n).join(', ')}</small></button>`).join('')}</div>
  <div class="row"><button id="cTeam">Build your team</button><button id="cMenu">Main menu</button></div>`;
  $('meals').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(MEALS[b.dataset.i])};$('cTeam').onclick=()=>{closeCafe();menu();openTeam()};$('cMenu').onclick=()=>{closeCafe();menu()}}
