@@ -121,7 +121,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
  <div class="st" id="stats"></div>
  <section><h2>Quarter length</h2><div class="row" id="len"></div></section>
  <section><h2>Look</h2><div class="row" id="look"></div></section>
- <section id="picq"><h2>Picture quality</h2><div class="row" id="uhd"></div></section>
  <section><h2>Time of day</h2><div class="row" id="sky"></div></section>
  <section><h2>Opponents</h2><div class="row" id="dif"></div></section>
  <div class="row"><button class="go" id="play">Play a match</button><button class="go" id="cup">Start the cup</button></div>
@@ -336,10 +335,10 @@ const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,f
 const looksOf=(id,k,o)=>{const n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),o);return{body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0}};
 const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
 /* ---------- saved settings ---------- */
-let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0,uhd:1};
+let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0};
 try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
 // a save from before food orders keeps its team name and colour and starts again with the beginners
-S.night=S.night?1:0;S.uhd=[0,1,2].includes(S.uhd)?S.uhd:1;
+S.night=S.night?1:0;
 if(!Array.isArray(S.own)){S.own=[...SQ0];S.club=DREAM;S.dif=0;if(S.dream)S.dream.sq=[...SQ0]}
 S.own=[...new Set([...SQ0,...S.own])].filter(x=>STAR[x]);if(!(S.coins>=0))S.coins=150;S.coins=Math.floor(S.coins);
 {const d=S.dream,q=d&&d.sq;if(!Array.isArray(q)||q.length!==7||new Set(q).size!==7||!q.every((x,i)=>S.own.includes(x)&&STAR[x].gk===!i))S.dream={name:'Dream team',cap:0,sq:[...SQ0]};if(!CLUBS[S.dream.cap])S.dream.cap=0}
@@ -630,17 +629,9 @@ function step(dt){G.time+=dt;G.cheer=Math.max(0,G.cheer-dt);G.penK=Math.max(0,G.
 function splash(x,y,n){if(G.fx.length>260)return;G.fx.push({ring:1,x,y,z:0,vx:0,vy:0,vz:0,l:.8,m:.8});for(let i=0;i<n;i++){const a=R()*6.3,v=R()*2.2;G.fx.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:1.5+R()*3,l:.8,m:.8})}}
 /* ---------- drawing ---------- */
 let R3=null;let W=1,Ht=1,s=30,s0=30,zoom=1,cam=0,cy=0,dpr=1;const KY=.76,KZ=.85;
-// S.uhd: 0 automatic, 1 4K unless it runs slowly (how computers start), 2 4K because the player chose it, so it stays.
-// On a computer 4K fills 3840 dots along the longer side. A phone or tablet draws as many dots in all as a 4K screen has.
-// Both are shrunk to fit the real screen, which smooths the edges
-const hand=()=>matchMedia('(pointer:coarse)').matches||(/iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const sharp=()=>{const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;return!S.uhd?Math.min(hand()?3:2,d):hand()?Math.max(d,Math.sqrt(3840*2160/(w*h))):3840/Math.max(w,h)},best3=()=>R3&&R3.quality(S.uhd&&!hand()?3:2,sharp(),W,Ht);
-// if 4K is too much for a device the page can be closed by the browser, so a note is left while it is being tried
-const TRY='eggbeater4k';let tryT=0;function try4k(){try{localStorage.setItem(TRY,'1')}catch{}clearTimeout(tryT);tryT=setTimeout(()=>{try{localStorage.removeItem(TRY)}catch{}},15000)}
-addEventListener('pagehide',()=>{try{localStorage.removeItem(TRY)}catch{}});
 // the graphics chip gave up: carry on in the simple look
-function lost3(){S.uhd=0;save();R3=C3=null;$('cafe').classList.remove('real');show3();uhdUi();say('','The 3D picture stopped, so this is the simple look. Reload the page to get 3D back.',5)}
-function size(){dpr=Math.min(S.uhd?4:2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*dpr;cv.height=Ht*dpr;s0=Math.min(W/17,Ht/18.6);s=s0*zoom;cy=Ht>W?Ht*.45:Ht*.565;if(R3){if(R3.q.level>1)best3();else R3.resize(W,Ht)}if(C3)C3.resize(W,Ht,c3Rat)}
+function lost3(){R3=C3=null;$('cafe').classList.remove('real');show3();say('','The 3D picture stopped, so this is the simple look. Reload the page to get 3D back.',5)}
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*dpr;cv.height=Ht*dpr;s0=Math.min(W/17,Ht/18.6);s=s0*zoom;cy=Ht>W?Ht*.45:Ht*.565;R3?.resize(W,Ht);if(C3)C3.resize(W,Ht,c3Rat)}
 const X=x=>(x-cam)*s+W/2,Y=(y,z=0)=>cy+(y*KY-z*KZ)*s;
 // tileable light pattern for the water
 const tile=document.createElement('canvas');{const n=192,q=tile.getContext('2d');tile.width=tile.height=n;const pts=[...Array(20)].map(()=>[R()*n,R()*n]),im=q.createImageData(n,n);
@@ -826,7 +817,7 @@ function fpKeeper(p,pt,S){const q=S(p.x-FP.x),[cap,ink]=G.col[p.t],dive=p.arm>0|
  g.fillStyle=ink;g.font=`700 ${q*.12}px Rubik,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('1',0,-q*.465);g.restore();
  for(let i=0;i<5;i++)ell(c[0]+(i-2)*q*.16,wl+q*.03+Math.sin(G.time*4+i)*q*.012,q*.11,q*.03,'#ffffffaa')}
 /* the 3D look: 3d/scene.js draws the match and this adds the names, aim line and bars on top */
-let r3T=0,r3Slow=0,r3Big=0,r3Quit=false,r3Auto=true;const tail3=[];
+let r3T=0,r3Slow=0,r3Big=0,r3Auto=true;const tail3=[];
 function over3(){const b=G.ball,c=G.cur,P3=R3.project,fp=fpOn(),oval=(x,y,r,col,w,a=0,e=6.2832)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();let up=true;for(let i=0;i<=40;i++){const t=a+(e-a)*i/40,q=P3(x+Math.cos(t)*r,y+Math.sin(t)*r,.04);if(!q){up=true;continue}up?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);up=false}g.stroke()},text=(t,x,y,z,col='#fff')=>{g.font=`700 ${z}px Rubik,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#04202acc';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
  g.lineCap='round';g.lineJoin='round';
  // streak behind a shot
@@ -850,20 +841,15 @@ function over3(){const b=G.ball,c=G.cur,P3=R3.project,fp=fpOn(),oval=(x,y,r,col,
  // small map
  if(!G.demo&&!fp&&!(G.penZ>0)&&(Ht>W||W<1100)){const tall=touch&&Ht>W,w=tall?105:Math.min(150,W*.36),h=w*.7,x=tall?16:W/2-w/2,y=tall?Ht-h-stick.offsetHeight-26:Ht-h-(touch?12:52);g.fillStyle='#053b47aa';g.fillRect(x-4,y-4,w+8,h+8);g.fillStyle='#1597a8';g.fillRect(x,y,w,h);const mx=v=>x+(v+HX)/(HX*2)*w,my=v=>y+(cl(v,-HY,HY)+HY)/(HY*2)*h;for(const p of G.ps){circ(mx(p.x),my(p.y),p===c?5.5:4.2,p===c?'#fff':'#053b47');circ(mx(p.x),my(p.y),3.2,G.col[p.t][0])}circ(mx(b.x),my(b.y),3,'#ffe14d')}}
 // drop detail when frames are slow, and go back to the simple look if that is not enough
-function pace3(ms){if(!r3Auto||paused||document.hidden){r3Big=0;return}r3Big=ms>600?r3Big+1:0;ms=Math.min(ms,400);if(r3Big>(S.uhd===2?7:2)){r3Big=0;r3Quit=true;r3Slow=1600;r3T=99}r3T+=(ms-r3T)*.05;r3Slow=r3T>36?r3Slow+ms:Math.max(0,r3Slow-ms*2);if(r3Slow<1600)return;r3Slow=0;const q=R3.q;
- if(S.uhd===2&&r3T<140&&!r3Quit){r3T=20;return}
- r3Quit=false;if(S.uhd){S.uhd=0;save();size();best3();uhdUi();say('','4K was running slowly here, so the picture is a little less sharp. You can change it in the menu.',4)}
- else if(q.ratio>1.25)R3.quality(1,1.25);else if(q.level>0)R3.quality(0,1);else if(q.ratio>.7)R3.quality(0,.7);else if(r3T>45){S.look=1;save();lookUi();show3();say('','3D was running slowly here, so this is the simple look. You can change it in the menu.',5)}r3T=20}
+function pace3(ms){if(!r3Auto||paused||document.hidden){r3Big=0;return}r3Big=ms>600?r3Big+1:0;ms=Math.min(ms,400);if(r3Big>2){r3Big=0;r3Slow=1600;r3T=99}r3T+=(ms-r3T)*.05;r3Slow=r3T>36?r3Slow+ms:Math.max(0,r3Slow-ms*2);if(r3Slow<1600)return;r3Slow=0;const q=R3.q;
+ if(q.ratio>1.25)R3.quality(1,1.25);else if(q.level>0)R3.quality(0,1);else if(q.ratio>.7)R3.quality(0,.7);else if(r3T>45){S.look=1;save();lookUi();show3();say('','3D was running slowly here, so this is the simple look. You can change it in the menu.',5)}r3T=20}
 const show3=()=>{$('gl').hidden=!(R3&&!S.look)};
-// phones and tablets start on automatic; a note still there from last time means 4K closed the page
-if(S.uhd===1&&hand())S.uhd=0;try{if(localStorage.getItem(TRY)){localStorage.removeItem(TRY);if(S.uhd===2)S.uhd=0}}catch{}
-async function load3(){if(S.look||R3)return show3();try{const m=await import('./3d/scene.js');const a=await m.create({canvas:$('gl'),HX,HY,GW,GH,boards:CLUBS.slice(0,8).map(c=>c.n)});$('gl').addEventListener('webglcontextlost',lost3);R3=a;if(S.uhd===2)try4k();best3();a.setNight(!!S.night)}catch(e){console.warn('3D look not available',e);R3=null}show3();lookUi()}
+async function load3(){if(S.look||R3)return show3();try{const m=await import('./3d/scene.js');const a=await m.create({canvas:$('gl'),HX,HY,GW,GH,boards:CLUBS.slice(0,8).map(c=>c.n)});$('gl').addEventListener('webglcontextlost',lost3);a.resize(W,Ht);R3=a;a.setNight(!!S.night)}catch(e){console.warn('3D look not available',e);R3=null}show3();lookUi()}
 let d3=0;
 // the realistic restaurant. It loads the first time it is needed, and the drawn one stands in until then
 // c3Slow: too slow even at its coarsest, so the next order goes back to the drawn one
-const cafeRat=()=>hand()?Math.min(sharp(),devicePixelRatio||1):sharp();
 let C3=null,c3Slow=false,c3T=0,c3Rat=0,c3Busy=false;
-async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();C3.night(!!S.night);c3Rat=cafeRat();C3.resize(W,Ht,c3Rat);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
+async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();C3.night(!!S.night);c3Rat=Math.min(2,devicePixelRatio||1);C3.resize(W,Ht,c3Rat);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
 const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return innerHeight<=480&&innerWidth>=innerHeight?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
 function drawC3(){const t=performance.now(),ms=t-d3;d3=t;C3.place(free3());C3.frame({dt:Math.min(.25,ms/1000),calm});g.clearRect(0,0,W,Ht);
  // slow computers get a coarser picture
@@ -901,8 +887,7 @@ function begin(opp){audio();S.opp=opp;save();unbox();paused=false;clearKeys();$(
  note(touch?'':'J pass or steal · K shoot · L lob or switch · I spin · U fake or keeper rush · Shift sprint');document.activeElement?.blur()}
 function menu(){unbox();paused=false;note('');$('s1').textContent=$('s2').textContent='';$('menu').hidden=false;$('hud').hidden=$('pse').hidden=true;$('touch').classList.remove('on');start(S.club,(S.club+3)%8,true);drawMenu()}
 const setSky=n=>{S.night=n;save();R3?.setNight(!!n);C3?.night(!!n);skyUi()},skyUi=()=>{$('sky').innerHTML=['Day','Night'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.night}">${l}</button>`).join('');for(const b of $('sky').children)b.onclick=()=>{setSky(+b.dataset.i);$('sky').children[S.night].focus()}};
-const uhdUi=()=>{$('uhd').innerHTML=['Automatic','4K'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===(S.look?0:+!!S.uhd)}">${l}</button>`).join('');for(const b of $('uhd').children)b.onclick=()=>{S.uhd=+b.dataset.i*2;if(S.uhd&&S.look)S.look=0;save();if(S.uhd)try4k();r3T=r3Slow=c3T=0;size();best3();if(C3)C3.resize(W,Ht,c3Rat=cafeRat());lookUi();load3();$('uhd').children[+!!S.uhd].focus()}};
-const lookUi=()=>{uhdUi();$('look').innerHTML=['Realistic 3D','Simple'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.look}">${l}</button>`).join('');for(const b of $('look').children)b.onclick=()=>{S.look=+b.dataset.i;save();lookUi();load3()}};
+const lookUi=()=>{$('look').innerHTML=['Realistic 3D','Simple'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.look}">${l}</button>`).join('');for(const b of $('look').children)b.onclick=()=>{S.look=+b.dataset.i;save();lookUi();load3()}};
 /* cup: S.cup={r:round, live:[club ids in bracket order], mode} */
 const RN=['Quarter-final','Semi-final','Final'];let cupMatch=false;
 function newCup(){const o=CLUBS.map((_,i)=>i).filter(i=>i!==S.club&&i!==DREAM).sort(()=>R()-.5).slice(0,7);S.cup={r:0,club:S.club,live:[S.club,...o]};save();showCup()}
