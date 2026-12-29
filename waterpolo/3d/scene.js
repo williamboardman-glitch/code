@@ -134,7 +134,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  /* ---------- one frame ---------- */
  const API={
   resize,quality,q,setNight,
-  frame(c){const G=c.G;if(G!==match)dressAll(G);let dt=cl(G.time-time,0,.1);if(G.time<time||G.time-time>1)snap=true;time=G.time;const real=c.dt,b=G.ball;
+  frame(c){const G=c.G;if(G!==match)dressAll(G);let dt=cl(G.time-time,0,.1);if(G.time<time||G.time-time>1)snap=true;if(API.cut){snap=true;API.cut=false}time=G.time;const real=c.dt,b=G.ball;
    if(!b.o&&(lastO||b.age<lastAge))b.shotId=(b.shotId||0)+1;
    // things that splash
    for(const f of G.fx)if(!seen.has(f)){seen.add(f);if(f.ring){if(f.crown===2)continue;const big=f.crown===1;W3.hit(f.x,f.y,big?.6:.34,big?-.16:-.05,big?.42:.16);burst(f.x,f.y,big?120:16,big?2.6:1.3,big?6.2:2.6,big?.35:.2)}else if(f.c){const k=new T.Color(f.c);emit(f.x,f.z,f.y,f.vx,f.vz,f.vy,2.2,.045,.95,[k.r*1.3,k.g*1.3,k.b*1.3],.35)}else for(let i=0;i<2;i++)emit(f.x+(Math.random()-.5)*.12,f.z,f.y+(Math.random()-.5)*.12,f.vx*(.8+Math.random()*.4),f.vz*(.7+Math.random()*.4),f.vy*(.8+Math.random()*.4),1.5,.008+Math.random()**4*.024)}
