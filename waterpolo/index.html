@@ -161,7 +161,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 </main>
 <main id="team" hidden>
  <h1>Build your dream team</h1>
- <p>Tap a place in the pool, then tap who should play there. You start with beginners: win coins in matches and order food to find better players. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. Beginners are invented and hopeless. All ratings are made up for the game.</p>
+ <p>Tap a place in the pool, then tap who should play there. You start with beginners: win coins in matches and order food to find better players. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. Beginners are invented and not very good. All ratings are made up for the game.</p>
  <div class="set"><label for="tname">Team name<input id="tname" maxlength="12" autocomplete="off"></label><div><div>Cap colour</div><div id="caps"></div></div><div id="ovr">Team overall <b class="num" id="tov"></b></div></div>
  <div class="cols"><div id="half"></div><section><h2 id="ptitle"></h2><div class="row" id="kind"></div><div id="pick"></div></section></div>
  <div id="bar"><button id="tback">Done</button><button id="tfood">Order food</button><button class="go" id="tplay">Play a match</button></div>
@@ -235,8 +235,24 @@ const FOOD={
  tempura:D('M8 32C4 18 14 8 27 10c6 1 5 8 0 8-8 0-11 5-10 13Z','#f2b84a')+D('M27 10l8-6 1 6-7 4Z','#f07a4a')+dots('#fff0c0',[[14,17],[20,14],[12,24]],1.8),
  nacho:D('M20 5 36 33H4Z','#f5b93a')+D('M12 19q3-4 8-2t7 1l5 10q-5 5-8 0-3 5-6 0-4 4-9-1Z','#ff8f1f')+dots('#4b9b2f',[[17,22],[24,24],[14,27]],2),
  meatball:E(20,26,17,8,'#f6e2a8')+E(20,18,11,10,'#7d4425')+D('M10 16q5-9 11-8 8 1 9 8-3 5-6 1-2 6-6 1-4 4-8-2Z','#e8371f')};
-// made-up company logos for the icons
 const T=c=>`<rect x="3" y="3" width="34" height="34" rx="8" fill="${c}"/>`,Ln=(d,c='#fff',w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+Object.assign(FOOD,{
+ biscotti:D('M6 25 26 7q7-1 8 5L14 31q-8 1-8-6Z','#d9a35a')+D('M10 25 28 10q3 0 3 3L14 28q-4 0-4-3Z','#f3d9a4')+E(17,22,2.4,1.6,'#8a5230')+E(24,16,2.4,1.6,'#8a5230'),
+ jelly:D('M9 30q1-20 11-20t11 20Z','#e8371f')+D('M4 30h32q-2 5-8 5H12q-6 0-8-5Z','#fff')+Ln('M15 28q0-10 3-14M25 28q0-10-3-14','#ff9a8a',2),
+ egg:D('M20 4c8 0 13 11 13 19 0 8-6 13-13 13S7 31 7 23C7 15 12 4 20 4Z','#f0608f')+D('M8 17l4-3 4 4 4-4 4 4 4-4 4 3 1 6-5 3-4-4-4 4-4-4-4 4-5-3Z','#ffd92e')+dots('#fff',[[15,10],[20,9],[25,10],[14,30],[20,32],[26,30]]),
+ falafel:E(13,26,8,7,'#9a6428')+E(27,26,8,7,'#8a5520')+E(20,15,8,7,'#a8702e')+dots('#5f8f35',[[11,24],[15,28],[25,24],[29,28],[18,13],[22,17]],1.4)+dots('#e3b56a',[[14,23],[28,23],[20,11]],1.2),
+ popcorn:D('M9 17h22l-3 19H12Z','#fff')+D('M13 17h4l1 19h-4ZM23 17h4l-1 19h-4Z','#e8371f')+E(12,15,5,4.5,'#fff0b5')+E(28,15,5,4.5,'#fff0b5')+E(20,14,5.5,5,'#ffe08a')+E(16,9,5,4.5,'#fff0b5')+E(24,9,5,4.5,'#fff7d6'),
+ fondue:D('M6 18h24q0 14-12 14T6 18Z','#d9391e')+Ln('M29 22h8','#6b3a20',3)+E(18,18,12,4.5,'#ffd25a')+Ln('M20 18 30 5','#7f9a9c',2)+D('M16 14l6-2 2 5-6 3Z','#e2a04a')+D('M12 33h12v3H12Z','#2b2f36'),
+ salami:E(16,20,12,14,'#b8362c')+dots('#ffd9cf',[[11,13],[18,11],[22,17],[13,20],[19,24],[11,27],[17,30]],1.7)+E(28,24,8,10,'#c9483a')+dots('#ffd9cf',[[26,19],[31,23],[27,28]],1.5),
+ lolly:D('M18.500 25h3v12h-3Z','#fff')+E(20,15,12,12,'#f0608f')+Ln('M20 15q3-3 4 1t-5 4-6-6 9-7 9 8','#fff',2.4),
+ soup:D('M4 18h32q-1 16-16 16T4 18Z','#fff')+E(20,18,16,6,'#f0902f')+Ln('M12 18q4-4 8-1t8 0','#fff4e2',2)+D('M22 15q4-4 6-1-2 3-6 1Z','#4b9b2f'),
+ carrot:D('M13 13q9-4 13 3L10 36Q4 32 13 13Z','#f07a1f')+Ln('M13 20l5 2M11 26l5 2','#b9530f',1.6)+D('M20 13q-3-8 2-9 3 3 2 8 4-6 8-4 0 5-6 8Z','#5fa83a'),
+ ketchup:D('M13 14h14l3 6v13q0 3-3 3H13q-3 0-3-3V20Z','#d9271c')+D('M17 8h6l2 6H15ZM18 4h4v4h-4Z','#fff')+D('M10 22h20v8H10Z','#fff')+E(20,26,4,3,'#e8472e'),
+ corn:D('M20 4q8 2 8 15t-8 16q-8-3-8-16T20 4Z','#ffd92e')+dots('#d99a1f',[[17,11],[22,10],[16,17],[20,16],[25,17],[17,23],[22,23],[20,29]],1.4)+D('M9 16q5 9 11 20-14-2-11-20ZM31 16q-5 9-11 20 14-2 11-20Z','#5fa83a'),
+ noodles:D('M4 19h32q-1 15-16 15T4 19Z','#e8371f')+E(20,19,16,6,'#f3d58a')+Ln('M9 19q5-5 11 0t11-1M12 22q6-4 15 0','#c98a2a',1.5)+Ln('M23 17 36 3M27 18 39 7','#6b3a20',2),
+ mallow:E(13,29,8,3.5,'#e58aa8')+D('M5 20h16v9H5Z','#f7b7cd')+E(13,20,8,3.5,'#ffdbe6')+E(28,29,8,3.5,'#e6e2d8')+D('M20 20h16v9H20Z','#fff')+E(28,20,8,3.5,'#fff')+D('M13 9h15v7H13Z','#fff')+E(20.500,9,7.500,3,'#fff'),
+ taco:D('M8 18q4-7 8-4 4-6 9-2 6-2 8 6Z','#6db33f')+dots('#e8371f',[[14,14],[21,12],[28,14]],2.4)+D('M4 32Q5 14 20 14t16 18Z','#f5b93a')+dots('#c98a2a',[[12,26],[20,20],[27,26],[19,28]],1.3)});
+// made-up company logos for the icons
 Object.assign(FOOD,{
  start:T('#e8371f')+Ln('M14 13a10 10 0 1 0 12 0M20 8v11','#fff',3.5),
  motors:T('#3b4bb8')+D('M7 25v-5l5-1 4-6h10l4 6 3 2v4Z','#fff')+E(14,26,3.5,3.5,'#ffd92e')+E(27,26,3.5,3.5,'#ffd92e'),
@@ -252,7 +268,25 @@ Object.assign(FOOD,{
  shred:T('#d9391e')+D('M12 6h16v10H12Z','#fff')+D('M7 16h26v6H7Z','#2b2f36')+Ln('M12 24v8M16 24v6M20 24v8M24 24v6M28 24v8','#fff',2),
  villa:T('#6db33f')+D('M7 21 20 9l13 12Z','#e8371f')+D('M11 21h18v11H11Z','#fff')+D('M18 25h5v7h-5Z','#5a2e18'),
  book:T('#075e6e')+D('M20 13q-6-4-13-2v17q7-2 13 2 6-4 13-2V11q-7-2-13 2Z','#fff')+Ln('M20 13v17','#053b47',2)});
+Object.assign(FOOD,{
+ kiosk:T('#17a08a')+D('M10 18h20v14H10Z','#fff')+D('M7 10h26v7q-3 3-6.500 0-3 3-6.500 0-3 3-6.500 0-3 3-6.500 0Z','#e8371f')+D('M14 22h12v5H14Z','#ffd92e'),
+ code:T('#20242c')+Ln('M14 13l-7 7 7 7M26 13l7 7-7 7','#6fe08a',3)+Ln('M22 11l-4 18','#fff',2.6),
+ box:T('#d08a3c')+D('M8 14 20 9l12 5v13l-12 5-12-5Z','#fff')+Ln('M8 14l12 5 12-5M20 19v13','#053b47',2)+D('M14 11.500l12 5v4l-3 1v-4l-12-4.500Z','#e8371f'),
+ barcode:T('#fff')+Ln('M9 10v17M15 10v17M23 10v17M31 10v17','#17171c',3)+Ln('M12 10v17M19 10v17M27 10v17','#17171c',1.4)+Ln('M7 20h26','#e8371f',2),
+ wig:T('#8a4fc4')+D('M9 29Q5 8 20 8t11 21l-5 3q1-9-2-14-6 3-10 2-2 6 0 12Z','#ffd92e')+Ln('M13 15q3-4 8-4','#a87a12',1.6),
+ petrol:T('#e8371f')+D('M10 8h13v24H10Z','#fff')+D('M13 11h7v6h-7Z','#17bccd')+Ln('M23 20h3v7q0 3 2.500 3t2.500-3V15l-4-4','#fff',2.4),
+ pixel:T('#141a4a')+`<g stroke="none">${D('M12 9h4v4h-4ZM24 9h4v4h-4ZM12 13h16v4H12ZM8 17h24v8H8ZM8 25h4v5H8ZM28 25h4v5h-4ZM14 25h4v4h-4ZM22 25h4v4h-4Z','#6fe0e8')+D('M13 18h4v4h-4ZM23 18h4v4h-4Z','#141a4a')}</g>`,
+ motel:T('#0c5fa8')+D('M7 21h26v11H7Z','#fff')+D('M10 24h4v8h-4ZM18 24h4v8h-4ZM26 24h4v8h-4Z','#e8371f')+D('M20 5l2 4 4 .500-3 3 1 4.500-4-2-4 2 1-4.500-3-3 4-.500Z','#ffd92e')});
 // sad snacks for the beginners
+Object.assign(FOOD,{
+ rice:D('M4 20h32q-1 15-16 15T4 20Z','#8fc3dc')+D('M6 20q2-12 14-12t14 12Z','#fff')+dots('#d8d4c8',[[14,14],[20,12],[26,15],[17,17],[23,18],[11,18]],1.2),
+ cola:D('M10 6h20l-3 29H13Z','#e6f6f4')+D('M11 12h18l-2 22H13Z','#5a2a14')+Ln('M22 12 27 2','#e8371f',2.4),
+ gravy:D('M5 15h22q4 0 8-4 0 9-7 12-2 8-11 8T5 15Z','#fff')+E(17,15,12,4,'#6b3f1c')+dots('#94622f',[[12,15],[18,14],[22,16]],1.8)+Ln('M6 17q-5 0-3 5t5 3','#053b47',1.4),
+ sausage:D('M5 22Q4 16 11 15q10 3 19-4 7-1 6 6Q24 29 10 28q-5-1-5-6Z','#33211a')+Ln('M13 18l2 6M20 17l3 6M27 14l3 5','#7a4a2c',2)+Ln('M12 10q-2-3 0-5M22 8q2-3 0-5','#7f9a9c',1.8),
+ peas:D('M8 12h24v22H8Z','#a9b7bd')+E(20,12,12,4.500,'#dfe6e8')+D('M8 18h24v10H8Z','#7f9a4a')+dots('#c2d67a',[[14,23],[20,22],[26,23]],2.6)+dots('#8f9f3c',[[14,11],[19,12],[25,11]],2),
+ plate:E(20,21,17,15,'#f7f4ea')+E(20,21,11,9,'#e6e0cf')+dots('#c98a4b',[[17,20],[24,24]],1.2),
+ oldegg:E(20,21,16,13,'#f3f1e4')+E(20,21,8,7,'#7c8a5a')+E(20,21,5.500,4.500,'#c9b04a')+Ln('M8 9q-2-3 0-5M32 9q2-3 0-5','#7f9a4a',1.8),
+});
 Object.assign(FOOD,{
  toast:D('M8 14q-3-9 12-9t12 9l-1 20H9Z','#3a2a22')+D('M12 15q-1-6 8-6t8 6l-1 15H13Z','#5c4334')+Ln('M15 4q-2-2 0-4M24 4q2-2 0-4','#7f9a9c',2),
  chips:Ln('M13 20 11 7M18 20V5M23 20l1-14M28 20l3-11','#e8d58a',4)+D('M7 17h26l-4 18H11Z','#8fc3dc'),
@@ -269,10 +303,14 @@ Object.assign(FOOD,{
 // food-pun versions of real players. w: the player the pun is on; r as for clubs. Ratings are invented. Anyone with a keeper rating above 1, or a 1 in the last column, is a keeper.
 // strength out of 5, added to each player's ratings below. It decides how fast you must tap to win a spin
 const STRENGTH={pav:3,tem:4,nac:3,mit:4,man:4,per:3,aze:2,hal:5,you:4,fil:3,prl:2,pij:5,var:3,jok:4,vam:4,mah:3,gra:2,gen:2,fig:5,ste:3,mus:2,ort:2,
- est:2,gya:4,kas:4,ben:4,bir:3,sap:5,udo:4,mil:5,buk:5,rud:4,sch:5,vil:3,sze:4,att:4,b01:2,b02:1,b03:1,b04:3,b05:1,b06:1,b07:2,b08:1,b09:1,b10:1,b11:1,b12:2};
+ est:2,gya:4,kas:4,ben:4,bir:3,sap:5,udo:4,mil:5,buk:5,rud:4,sch:5,vil:3,sze:4,att:4,b01:2,b02:1,b03:1,b04:3,b05:1,b06:1,b07:2,b08:1,b09:1,b10:1,b11:1,b12:2,
+ bij:4,joh:4,eas:3,dif:3,arg:3,fou:4,zal:3,lon:5,vel:3,kra:3,kes:3,til:2,kil:3,mal:3,tah:5,
+ kis:4,iko:4,bos:4,bar:3,wig:3,pet:3,pix:4,mos:4,b13:2,b14:2,b15:4,b16:3,b17:2,b18:2,b19:2};
 // five more ratings each, out of 5: passing, stamina, ball control, eggbeater (leg power) and, for keepers, reflexes. Invented like the rest
 const EXTRA={pav:'33345',tem:'42345',nac:'43334',mit:'43243',man:'43441',per:'54531',aze:'44521',hal:'34351',you:'44331',fil:'53441',prl:'44521',pij:'22451',var:'54531',jok:'33341',vam:'43431',mah:'35331',gra:'43421',gen:'34421',fig:'33351',ste:'45441',mus:'44431',ort:'35421',
- est:'45531',gya:'35441',kas:'54541',ben:'53541',bir:'35431',sap:'53541',udo:'54441',mil:'43551',buk:'44451',rud:'53441',sch:'33451',vil:'45531',sze:'33345',att:'42354',b01:'12121',b02:'21111',b03:'12211',b04:'11131',b05:'13111',b06:'22221',b07:'11121',b08:'12111',b09:'11211',b10:'11111',b11:'11111',b12:'21121'};
+ est:'45531',gya:'35441',kas:'54541',ben:'53541',bir:'35431',sap:'53541',udo:'54441',mil:'43551',buk:'44451',rud:'53441',sch:'33451',vil:'45531',sze:'33345',att:'42354',b01:'12121',b02:'21111',b03:'12211',b04:'11131',b05:'13111',b06:'22221',b07:'11121',b08:'12111',b09:'11211',b10:'11111',b11:'11111',b12:'21121',
+ bij:'33344',joh:'43355',eas:'33344',dif:'45541',arg:'43531',fou:'44441',zal:'45441',lon:'33351',vel:'45441',kra:'44541',kes:'44441',til:'34431',kil:'44431',mal:'44441',tah:'33351',
+ kis:'54541',iko:'54541',bos:'44541',bar:'45441',wig:'44441',pet:'45451',pix:'44541',mos:'44355',b13:'22221',b14:'23321',b15:'22231',b16:'32231',b17:'33231',b18:'32321',b19:'22222'};
 const RATE=['Speed','Shooting','Defence','Keeper','Strength','Passing','Stamina','Ball control','Eggbeater','Reflexes'];
 // what a swimmer shows, in order: field players first, then keepers
 const SHOWN=[[0,1,5,7,2,8,4,6],[3,9,2,8,5]];
@@ -304,7 +342,22 @@ const STARS=[
  ['fig','Pietro Ravioli','ravioli','Pietro Figlioli, Italy',[3,5,4,1]],
  ['ste','Maggie Muffins','muffin','Maggie Steffens, USA',[5,4,4,1]],
  ['mus','Maddie Mussels','mussel','Maddie Musselman, USA',[4,5,3,1]],
- ['ort','Bea Tortilla','tortilla','Bea Ortiz, Spain',[5,4,3,1]]].map(p=>[...p,0]).concat([
+ ['ort','Bea Tortilla','tortilla','Bea Ortiz, Spain',[5,4,3,1]],
+ ['bij','Marko Biscotti','biscotti','Marko Bijač, Croatia',[2,2,3,4]],
+ ['joh','Ashleigh Jellyson','jelly','Ashleigh Johnson, USA',[3,2,4,5]],
+ ['eas','Laura Easteregg','egg','Laura Ester, Spain',[2,2,4,4]],
+ ['dif','Francesco Di Falafel','falafel','Francesco Di Fulvio, Italy',[5,4,3,1]],
+ ['arg','Stelios Argyropopcorn','popcorn','Stylianos Argyropoulos, Greece',[4,5,2,1]],
+ ['fou','Ioannis Fonduelis','fondue','Ioannis Fountoulis, Greece',[4,4,3,1]],
+ ['zal','Gergo Zalami','salami','Gergő Zalánki, Hungary',[5,4,2,1]],
+ ['lon','Luka Lollicar','lolly','Luka Lončar, Croatia',[2,4,4,1]],
+ ['vel','Alessandro Veloute','soup','Alessandro Velotto, Italy',[4,3,5,1]],
+ ['kra','Simone van de Carrots','carrot','Simone van de Kraats, Netherlands',[4,5,3,1]],
+ ['kes','Rita Ketchupelyi','ketchup','Rita Keszthelyi, Hungary',[4,5,3,1]],
+ ['til','Tilly Corns','corn','Tilly Kearns, Australia',[5,3,3,1]],
+ ['kil','Kiley Noodleshul','noodles','Kiley Neushul, USA',[4,4,3,1]],
+ ['mal','Blai Mallowrach','mallow','Blai Mallarach, Spain',[4,4,4,1]],
+ ['tah','Roger Tacohull','taco','Roger Tahull, Spain',[3,4,4,1]]].map(p=>[...p,0]).concat([
  // icons: great players of the past as invented companies
  ['est','Manuel Estart','start','Manel Estiarte, Spain',[5,5,3,1]],
  ['gya','Dezso Gyarmotors','motors','Dezső Gyarmati, Hungary',[5,5,4,1]],
@@ -319,6 +372,14 @@ const STARS=[
  ['sch','Terry Shredder','shred','Terry Schroeder, USA',[3,5,5,1]],
  ['vil','Brenda Villas','villa','Brenda Villa, USA',[5,5,3,1]],
  ['sze','Zoltan Szecurity','guard','Zoltán Szécsi, Hungary',[3,3,4,5]],
+ ['kis','Gergely Kiosk','kiosk','Gergely Kiss, Hungary',[4,5,4,1]],
+ ['iko','Danilo Icodinovic','code','Danilo Ikodinović, Serbia',[4,4,4,1]],
+ ['bos','Miho Boxkovic','box','Miho Bošković, Croatia',[5,5,3,1]],
+ ['bar','Samir Barcode','barcode','Samir Barać, Croatia',[4,4,5,1]],
+ ['wig','Wolf Wigshop','wig','Wolf Wigo, USA',[4,5,3,1]],
+ ['pet','Heather Petrol','petrol','Heather Petri, USA',[5,4,4,1]],
+ ['pix','Eraldo Pixelo','pixel','Eraldo Pizzo, Italy',[4,5,4,1]],
+ ['mos','Merrill Motels','motel','Merrill Moses, USA',[2,3,4,5]],
  ['att','Francesco Attelco','mast','Francesco Attolico, Italy',[2,3,5,5]]].map(p=>[...p,1]),[
  // beginners: weak on purpose, and invented so that nobody real is called bad
  ['b01','Barry Burntoast','toast','',[2,1,2,1]],
@@ -332,10 +393,17 @@ const STARS=[
  ['b09','Nora Brownbanana','banana','',[1,3,1,1]],
  ['b10','Keith Crumbs','crumbs','',[1,1,1,1]],
  ['b11','Percy Butterhands','butter','',[2,1,1,1],1],
- ['b12','Holly Holecheese','holes','',[1,1,2,2],1]].map(([a,b,c,d,e,k])=>[a,b,c,d,e,2,k])).map(([id,n,f,w,r,icon,k])=>{const gk=!!k||r[3]>1;r=[...r,STRENGTH[id],...EXTRA[id].split('').map(Number)];return{id,n,f,w,r,icon,gk,ov:overall(r,gk)}}).sort((a,b)=>b.ov-a.ov);
+ ['b12','Holly Holecheese','holes','',[1,1,2,2],1],
+ ['b13','Penny Plainrice','rice','',[2,2,2,1]],
+ ['b14','Freddy Flatcola','cola','',[3,2,2,1]],
+ ['b15','Larry Lumpygravy','gravy','',[1,3,3,1]],
+ ['b16','Bruno Burntsausage','sausage','',[2,3,3,1]],
+ ['b17','Tina Tinnedpeas','peas','',[3,2,3,1]],
+ ['b18','Pat Paperplate','plate','',[3,3,2,1]],
+ ['b19','Oscar Oldegg','oldegg','',[2,1,2,3],1]].map(([a,b,c,d,e,k])=>[a,b,c,d,e,2,k])).map(([id,n,f,w,r,icon,k])=>{const gk=!!k||r[3]>1;r=[...r,STRENGTH[id],...EXTRA[id].split('').map(Number)];return{id,n,f,w,r,icon,gk,ov:overall(r,gk)}}).sort((a,b)=>b.ov-a.ov);
 // play styles: [name, what it does]. Beginners and club swimmers have none
 const STYLES={receiver:['Receiver','Catches passes from further away and is safe for longer after a catch'],trickster:['Trickster','Spin bar fills faster and fakes fool keepers more often'],sniper:['Sniper','More accurate shots, with a smaller aim ring'],cannon:['Cannon','Shots fly faster'],playmaker:['Playmaker','Faster, straighter passes'],engine:['Engine','Sprints for twice as long'],thief:['Thief','Wins more steals and gives away fewer fouls'],wall:['Wall','Blocks more shots'],spinner:['Spinner','Needs fewer taps to win a spin, and can spin again sooner'],octopus:['Octopus','Keeper with a longer reach'],launcher:['Launcher','Keeper who throws fast passes to start attacks']};
-for(const[k,ids]of Object.entries({spinner:'pij sap gen',receiver:'hal mus udo mil',trickster:'aze prl est',sniper:'man vam gra ben',cannon:'fil jok fig bir',playmaker:'per var kas',engine:'you mah ort gya',thief:'ste rud vil',wall:'buk sch',octopus:'pav tem sze',launcher:'nac mit att'}))for(const p of STARS)if(ids.split(' ').includes(p.id))p.sty=k;
+for(const[k,ids]of Object.entries({spinner:'pij sap gen lon iko',receiver:'hal mus udo mil tah bar',trickster:'aze prl est zal pix',sniper:'man vam gra ben kes kra wig',cannon:'fil jok fig bir arg kis',playmaker:'per var kas fou bos',engine:'you mah ort gya dif til',thief:'ste rud vil kil pet',wall:'buk sch vel mal',octopus:'pav tem sze joh mos',launcher:'nac mit att bij eas'}))for(const p of STARS)if(ids.split(' ').includes(p.id))p.sty=k;
 const STAR=Object.fromEntries(STARS.map(p=>[p.id,p]));
 // place name and its spot in the builder's pool, in the engine's swimmer order
 const PLACE=[['Keeper',50,87],['Left wing',18,15],['Left driver',19,42],['Point',50,61],['Right driver',81,42],['Right wing',82,15],['Centre',50,15]];
@@ -348,9 +416,9 @@ const SPOT=[0,[2.7,-6],[6.3,-4.6],[7.9,0],[6.3,4.6],[2.7,6],[2.5,0]],MARK=[0,1,2
 // skin tones, light to dark, and how much of the darker skin's detail goes with each
 const TONE=['#f1cdb4','#e8bd9f','#dba882','#c98e66','#a86d49','#7d4b31','#58331f'],DEEP=[0,0,.05,.2,.55,.9,1];
 // named players get a tone like the real person's; everyone else gets a mix
-const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,fil:1,prl:1,pij:1,mit:1,jok:1,pav:1,tem:2,att:2,est:2,sap:1,udo:1,mil:1,buk:1,rud:1,nac:0,var:1,vam:0,mah:0,gra:2,gya:1,kas:0,ben:1,bir:1,sze:0,sch:1},WOMEN='ste mus ort vil b03 b06 b09 b12'.split(' ');
+const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,fil:1,prl:1,pij:1,mit:1,jok:1,pav:1,tem:2,att:2,est:2,sap:1,udo:1,mil:1,buk:1,rud:1,nac:0,var:1,vam:0,mah:0,gra:2,gya:1,kas:0,ben:1,bir:1,sze:0,sch:1,bij:1,joh:5,eas:1,dif:2,arg:2,fou:2,zal:0,lon:1,vel:2,kra:0,kes:0,til:0,kil:1,mal:1,tah:1,kis:0,iko:1,bos:1,bar:1,wig:1,pet:0,pix:2,mos:1},WOMEN='ste mus ort vil joh eas kra kes til kil pet b03 b06 b09 b12 b13 b17'.split(' ');
 const looksOf=(id,k,o)=>{const n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),o);return{body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0}};
-const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
+const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1,3,6,0,2,4,1,5][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
 /* ---------- saved settings ---------- */
 let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0,map:0,lg:null,divs:{},won:{},ch:{}};
 try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
