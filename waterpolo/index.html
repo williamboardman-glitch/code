@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Eggbeater water polo</title>
-<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or start with a weak team and order food from a waiter to unlock better players with food and company pun names and their own play styles, then swim, pass, steal and shoot in a seven-a-side match, an eight-team knockout cup, or a league season across four divisions with promotion and relegation, and complete challenges for coins, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move, and first-person penalties. Realistic 3D pool, swimmers and crowd, or a simple flat look. Keyboard or touch.">
+<meta name="claude:search" content="A playable water polo sports video game. Pick one of eight invented clubs, or start with a weak team and order food from a waiter to unlock better players with food and company pun names and their own play styles, then swim, pass, steal and shoot in a seven-a-side match, an eight-team knockout cup, or a league season across four divisions with promotion and relegation, and complete challenges for coins, with shot clock, exclusions, penalties, shootouts, an aim line for shots, backhand shots and a fast-tap spin move, and first-person penalties. Realistic 3D pool, swimmers and crowd, or a simple flat look. Make an account to save your team and log back in on another device. Keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -48,6 +48,8 @@ button.go:hover{background:#cb2a14}
 .tile.big{grid-column:1/-1;min-height:148px;background:linear-gradient(100deg,#f04a2b,#d42c14);color:#fff}.tile.big:hover{background:linear-gradient(100deg,#f55a3b,#dc3318)}.tile.big svg{inset:0 0 0 auto;height:100%;width:76%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 45%);mask-image:linear-gradient(90deg,#0000,#000 45%)}.tile.big b{font-size:clamp(25px,7vw,34px)}.tile.big small{font-size:16px}
 .tile.sun{background:linear-gradient(#ffe45c,#ffcf1c)}.tile.sun:hover{background:#ffe873}.tile.sea{background:linear-gradient(#4fdce4,#1fb7ca)}.tile.sea:hover{background:#66e4ea}.tile.pale{background:linear-gradient(#fff,#cfeef0)}.tile.pale:hover{background:#fff}.tile.leaf{background:linear-gradient(#ff9d6b,#f4713f)}.tile.leaf:hover{background:#ffab80}
 .tile.mine{grid-column:1/-1;min-height:96px;padding-left:122px;justify-content:center;background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #ffffff40}.tile.mine svg{left:20px;top:15px;right:auto;height:66px;width:80px}.tile.mine[aria-pressed=true]{background:var(--ink);box-shadow:inset 0 0 0 3px var(--sun)}
+#acct{grid-area:2/2/4/3;justify-self:end;align-self:end;min-height:40px;padding:7px 16px;border-radius:99px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acct.off{background:#cbd6d9}
+#anew{display:grid;gap:8px}#anew label{font-weight:700}#anew input{flex:1 1 150px;min-width:0;font:inherit;font-size:18px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid #0f7f95;background:#fff;color:var(--ink)}#abox h2{min-width:0;overflow-wrap:anywhere}
 #celeb h1{font-size:clamp(19px,6vw,38px);text-shadow:0 2px 0 #e8371f,0 4px 0 #e8371f}#ccoin{background:var(--sun);color:var(--ink);font-weight:700;border-radius:99px;padding:7px 14px}
 #cwho{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#cwho button{padding:5px 1px;display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.1;background:#ffffff1f;color:#fff;overflow:hidden}#cwho svg{width:min(40px,100%);background:var(--foam);border-radius:50%;padding:4px}#cwho span{max-width:100%;overflow:hidden;text-overflow:ellipsis}#cwho button[aria-pressed=true]{background:var(--ink);box-shadow:inset 0 0 0 3px var(--sun)}
 #cbar{position:sticky;top:calc(-1*clamp(16px,3vw,28px));z-index:1;background:#042c3a;border-radius:16px;padding:12px 14px;display:grid;gap:10px}#cinfo b{color:var(--sun)}#cbar .go{flex:1 1 60%}#cbar button:disabled{background:#ffffff26;color:#fff;cursor:default}
@@ -128,7 +130,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 #stick i{position:absolute;inset:29%;border-radius:50%;background:var(--foam);border:3px solid var(--ink)}
 #pad{position:absolute;right:12px;bottom:12px;width:clamp(172px,calc(100vw - 186px),290px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;pointer-events:auto}
 #pad button{grid-column:span 3;height:clamp(68px,10.5vh,110px);font-size:20px;border-radius:16px;padding:4px;background:#f3fdfcdd;touch-action:none}#pad .go{background:var(--red)}#pad #tspin,#pad #tfake{height:clamp(54px,8vh,84px)}#pad #tspin{grid-column:span 4;background:var(--sun)}#pad #tfake{grid-column:span 2}
-@media(max-width:640px){#hud{top:62px}#hud>div{padding:5px 8px}#hud .nm{font-size:14px}#hud .num{font-size:22px}.sheet{top:20vh;border-right:0;border-top:9px solid;border-image:var(--ropeX) 9}.tile{min-height:126px}.tile.big svg{height:92%;top:-16px;width:62%}#tabs button{font-size:14px}.plain dl{grid-template-columns:minmax(0,1fr);gap:0}.plain dd{margin-bottom:10px}@media(max-width:370px){#coins{grid-area:2/2}.mark{grid-column:1/-1}.tile b{font-size:15px}}#note{bottom:auto;top:122px}}
+@media(max-width:640px){#hud{top:62px}#hud>div{padding:5px 8px}#hud .nm{font-size:14px}#hud .num{font-size:22px}.sheet{top:20vh;border-right:0;border-top:9px solid;border-image:var(--ropeX) 9}.tile{min-height:126px}.tile.big svg{height:92%;top:-16px;width:62%}#tabs button{font-size:14px}.plain dl{grid-template-columns:minmax(0,1fr);gap:0}.plain dd{margin-bottom:10px}@media(max-width:370px){#coins{grid-area:2/1;justify-self:start}#acct{grid-area:2/2}#menu header p{display:none}.mark{grid-column:1/-1}.tile b{font-size:15px}}#note{bottom:auto;top:122px}}
 @media(max-height:480px){#stick{--d:160px;left:4px;bottom:4px}#hud .num{font-size:20px}#note{bottom:auto;top:66px}#pad{width:min(340px,46vw);bottom:8px;opacity:.82;grid-template-columns:repeat(3,1fr)}#pad button,#pad #tspin,#pad #tfake{grid-column:auto;height:58px;font-size:18px}#pad #tfake{grid-area:2/1}}
 @media(max-width:640px){#celeb{top:42vh}#cwho span{display:none}#cwho button{padding:5px}}@media(max-height:480px) and (orientation:landscape){#celeb{width:56%}#celeb h1{font-size:26px}}
 </style></head><body>
@@ -149,7 +151,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
  <button data-k="pass" id="tp">Pass</button><button data-k="shoot" id="ts" class="go">Shoot</button></div></div>
 
 <main class="sheet" id="menu">
- <header><div class="mark"><h1>Eggbeater</h1><svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8q12.500-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#ffd92e" stroke-width="4"/></svg></div><p>Seven-a-side water polo</p><span id="coins"></span></header>
+ <header><div class="mark"><h1>Eggbeater</h1><svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8q12.500-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#ffd92e" stroke-width="4"/></svg></div><p>Seven-a-side water polo</p><span id="coins"></span><button id="acct"></button></header>
  <nav id="tabs"><button data-t="tPlay" aria-pressed="true">Play</button><button data-t="tTeam">Team</button><button data-t="tSet">Settings</button><button data-t="tHelp">How to play</button></nav>
  <div class="tab" id="tPlay">
   <button id="who"></button>
@@ -473,8 +475,9 @@ const TONED={aze:3,per:2,fig:2,gen:2,vil:3,ort:2,ste:0,mus:1,hal:0,you:1,man:1,f
 const looksOf=(id,k,o)=>{const n=(id||'').split('').reduce((x,c)=>x+c.charCodeAt(0),o);return{body:WOMEN.includes(id)?3+n%2:n%3,deep:DEEP[k],blue:k<2&&n%3===0}};
 const toneOf=(id,i,t,a,b)=>TONED[id]??(id?[0,4,6,2,1,5,3,0,4,2,5,1,3,6,0,2,4,1,5][+id.slice(1)-1]:[1,4,0,5,2,6,3][(i*3+t*2+a+b)%7]);
 /* ---------- saved settings ---------- */
-let S={club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0,map:0,lg:null,divs:{},won:{},ch:{},sold:{},bids:{},cel:{},joys:[]};
-try{const o=JSON.parse(localStorage.getItem('eggbeater')||'{}');for(const k in S)if(k in o)S[k]=o[k];}catch{}
+const DEF=()=>({club:0,len:1,dif:1,sound:true,cup:null,dream:{name:'Dream team',cap:0,sq:[...SQ0]},own:null,coins:150,look:0,night:0,map:0,lg:null,divs:{},won:{},ch:{},sold:{},bids:{},cel:{},joys:[]}),S={};
+// puts a save into S and repairs anything in it that does not add up. S stays the same object all along
+function loadS(o){const D=DEF();for(const k in D)S[k]=o&&typeof o==='object'&&k in o?o[k]:D[k];
 // a save from before food orders keeps its team name and colour and starts again with the beginners
 S.night=S.night?1:0;for(const k of['divs','won','ch','sold','bids','cel'])if(!S[k]||typeof S[k]!=='object')S[k]={};
 if(!(S.lg&&Array.isArray(S.lg.teams)&&S.lg.teams.length===8&&Array.isArray(S.lg.tab)&&S.lg.tab.length===8&&DIVS[S.lg.div]))S.lg=null;
@@ -483,10 +486,13 @@ if(!Array.isArray(S.own)){S.own=[...SQ0];S.club=DREAM;S.dif=0;if(S.dream)S.dream
 for(const k in S.sold){const v=S.sold[k];if(!STAR[k]||S.own.includes(k)&&!SQ0.includes(k)||!Array.isArray(v)||!(v[0]>=0&&v[0]<30)||v[0]===DREAM||!(v[1]>=0&&v[1]<7)||STAR[k].gk!==!v[1])delete S.sold[k]}
 S.own=[...new Set([...SQ0,...S.own])].filter(x=>STAR[x]&&!S.sold[x]);if(!(S.coins>=0))S.coins=150;S.coins=Math.floor(S.coins);
 {const d=S.dream,q=d&&d.sq;if(!Array.isArray(q)||q.length!==7||new Set(q).size!==7||!q.every((x,i)=>S.own.includes(x)&&STAR[x].gk===!i)){S.dream={name:'Dream team',cap:0,sq:[...SQ0]};for(const x of SQ0){delete S.sold[x];if(!S.own.includes(x))S.own.push(x)}}if(!CLUBS[S.dream.cap])S.dream.cap=0}
+S.joys=Array.isArray(S.joys)?[...new Set(S.joys)].filter(i=>CELS[i]?.[2]>0):[];for(const k in S.cel)if(!STAR[k]||!CELS[S.cel[k]]||CELS[S.cel[k]][2]&&!S.joys.includes(S.cel[k]))delete S.cel[k]}
+const local=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
+loadS(local('eggbeater'));
 function setDream(){const d=S.dream,q=d.sq.map(x=>STAR[x]),c=CLUBS[d.cap],n=String(d.name).replace(/[<>&"]/g,'').trim().slice(0,12)||'Dream team',av=i=>Math.round(q.slice(1).reduce((a,p)=>a+p.r[i],0)/6*10)/10;
  CLUBS[DREAM]={n,s:n,c:c.c,k:c.k,r:[av(0),av(1),av(2),q[0].r[3],av(4),av(5),av(6),av(7),av(8),q[0].r[9]],sq:q}}
 setDream();for(const[n,s,c,k,q]of MORE)CLUBS.push({n,s,c,k,r:q.split('').map(Number)});if(!CLUBS[S.club])S.club=0;
-const save=()=>{try{localStorage.setItem('eggbeater',JSON.stringify(S))}catch{}};
+const save=()=>{local('eggbeater',S);dirtied()};
 /* ---------- sound ---------- */
 let AC,noise,cafeOpen=false;
 function audio(){if(AC||!S.sound)return;try{AC=new (window.AudioContext||webkitAudioContext)();noise=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch{AC=null}}
@@ -1070,7 +1076,7 @@ function pause(){if(G.demo||G.phase==='over')return;if(paused){paused=false;unbo
 function begin(opp){audio();S.opp=opp;save();unbox();paused=false;clearKeys();$('menu').hidden=true;$('hud').hidden=$('pse').hidden=false;start(S.club,opp,false);if(lgMatch)G.dif=DIVS[S.lg.div][2];
  $('touch').classList.toggle('on',touch);put('na',CLUBS[S.club].s);put('nb',CLUBS[opp].s);{const x=(CLUBS[opp].bt||[]).filter(Boolean);if(x.length)say('Quarter 1',x[0].n+(x.length>1?' and '+(x.length-1)+' more you sold play':' plays')+' for them now',2.6)}$('ca').style.background=G.col[0][0];$('cb').style.background=G.col[1][0];
  note(touch?'':'J pass or steal · K shoot · L lob or switch · I spin · U fake or keeper rush · Shift sprint');document.activeElement?.blur()}
-function menu(){dropRep();unbox();paused=false;note('');$('s1').textContent=$('s2').textContent='';$('menu').hidden=false;$('hud').hidden=$('pse').hidden=true;$('touch').classList.remove('on');start(S.club,(S.club+3)%8,true);drawMenu()}
+function menu(){dropRep();unbox();paused=false;note('');$('s1').textContent=$('s2').textContent='';$('menu').hidden=false;$('hud').hidden=$('pse').hidden=true;$('touch').classList.remove('on');start(S.club,(S.club+3)%8,true);drawMenu();if(clash)askClash();else if(usr?.dirty)sync()}
 const setSky=n=>{S.night=n;save();R3?.setNight(!!n);C3?.night(!!n);skyUi()},skyUi=()=>{$('sky').innerHTML=['Day','Night'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.night}">${l}</button>`).join('');for(const b of $('sky').children)b.onclick=()=>{setSky(+b.dataset.i);$('sky').children[S.night].focus()}};
 const mapUi=()=>{$('map').innerHTML=['Off','On'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===+!!S.map}">${l}</button>`).join('');for(const b of $('map').children)b.onclick=()=>{S.map=+b.dataset.i;save();mapUi();$('map').children[S.map].focus()}};
 const lookUi=()=>{$('look').innerHTML=['Realistic 3D','Simple'].map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.look}">${l}</button>`).join('');for(const b of $('look').children)b.onclick=()=>{S.look=+b.dataset.i;save();lookUi();load3()}};
@@ -1106,7 +1112,7 @@ function showChal(){box(`<div class="top"><h2>Challenges</h2><button id="bMenu">
 const capSvg=c=>`<svg viewBox="0 0 46 38" aria-hidden="true"><path d="M5 27C3 10 13 3 23 3s20 7 18 24c-10 6-26 6-36 0Z" fill="${c.c}" stroke="#053b47" stroke-width="1.5"/><path d="M12 12c3-4 7-5 10-5" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><circle cx="37" cy="25" r="6" fill="${c.k}" stroke="#053b47"/><path d="M11 31q12 8 24 0" fill="none" stroke="#053b47" stroke-width="1.5"/></svg>`;
 const CUPS=k=>{const[a,b]=k==='cup'||k==3?['#ffd92e','#e2a90c']:k==2?['#e6eff0','#a9bdc2']:k==1?['#e59a5c','#b56a30']:['#17bccd','#0b7f93'];return`<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M14 4h32c0 24-5 34-16 36C19 38 14 28 14 4Z" fill="${a}"/><path d="M34 4h12c0 24-5 34-16 36 7-8 7-22 4-36Z" fill="${b}"/><path d="M14 9C3 8 3 24 17 26M46 9c11-1 11 15-3 17" fill="none" stroke="${a}" stroke-width="4"/><path d="M27 38h6v12h-6Z" fill="${b}"/><path d="M16 50h28v12H16Z" fill="#053b47"/></svg>`};
 const openTab=id=>{for(const b of $('tabs').children){const on=b.dataset.t===id;b.setAttribute('aria-pressed',on);$(b.dataset.t).hidden=!on}$('menu').scrollTop=0};$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.t)};$('who').onclick=()=>{openTab('tTeam');$('tabs').children[1].focus()};
-function drawMenu(){$('styles').innerHTML=Object.values(STYLES).map(([n,d])=>`<dt>${n}</dt><dd>${d}</dd>`).join('');const lab=(id,a,b)=>{const e=$(id);e.querySelector('b').textContent=a;e.querySelector('small').textContent=b},me=CLUBS[S.club];$('coins').textContent=S.coins+' coins';lab('orderD','Order food','Win new players');lab('editD','Build team','Pick your seven');lab('celD','Celebrations','Choose how your players show off');lab('mktD','Marketplace','Buy and sell players');lab('play','Play a match','A single game');$('who').innerHTML=`${capSvg(me)}<span><small>Playing as</small><b></b></span><i class="num">${teamOv(me)}</i>`;$('who').querySelector('b').textContent=me.n;$('sname').textContent=me.n;$('useD').innerHTML=`${capSvg(CLUBS[DREAM])}<b></b><small>${S.club===DREAM?'Your team is playing':'Tap to play as your team'}</small>`;$('useD').querySelector('b').textContent=CLUBS[DREAM].n;$('useD').setAttribute('aria-pressed',S.club===DREAM);
+function drawMenu(){accUi();$('styles').innerHTML=Object.values(STYLES).map(([n,d])=>`<dt>${n}</dt><dd>${d}</dd>`).join('');const lab=(id,a,b)=>{const e=$(id);e.querySelector('b').textContent=a;e.querySelector('small').textContent=b},me=CLUBS[S.club];$('coins').textContent=S.coins+' coins';lab('orderD','Order food','Win new players');lab('editD','Build team','Pick your seven');lab('celD','Celebrations','Choose how your players show off');lab('mktD','Marketplace','Buy and sell players');lab('play','Play a match','A single game');$('who').innerHTML=`${capSvg(me)}<span><small>Playing as</small><b></b></span><i class="num">${teamOv(me)}</i>`;$('who').querySelector('b').textContent=me.n;$('sname').textContent=me.n;$('useD').innerHTML=`${capSvg(CLUBS[DREAM])}<b></b><small>${S.club===DREAM?'Your team is playing':'Tap to play as your team'}</small>`;$('useD').querySelector('b').textContent=CLUBS[DREAM].n;$('useD').setAttribute('aria-pressed',S.club===DREAM);
  $('clubs').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.club}" title="${c.n}">${capSvg(c)}${c.s}</button>`).join('');
  $('stats').innerHTML=`<div>Overall</div><div class="num" id="mov">${teamOv(CLUBS[S.club])}</div>`+[0,1,5,7,2,8,4,6,3,9].map(i=>[RATE[i],i]).map(([n,i])=>`<div>${n}</div><span role="img" aria-label="${CLUBS[S.club].r[i]} out of 5"><b style="width:${CLUBS[S.club].r[i]*20}%"></b></span>`).join('');
  $('len').innerHTML=LEN.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.len}">${l/60} min</button>`).join('');
@@ -1130,7 +1136,6 @@ function openTeam(){S.club=DREAM;$('menu').hidden=true;$('tools').hidden=true;$(
 function closeTeam(){$('team').hidden=true;$('tools').hidden=false}
 /* ---------- celebrations ----------
    S.joys lists the ones bought and S.cel says who does which. show is the player on the preview stage */
-S.joys=Array.isArray(S.joys)?[...new Set(S.joys)].filter(i=>CELS[i]?.[2]>0):[];for(const k in S.cel)if(!STAR[k]||!CELS[S.cel[k]]||CELS[S.cel[k]][2]&&!S.joys.includes(S.cel[k]))delete S.cel[k];
 let show=null,celAt=1,celBack=null;
 const hasJoy=i=>!CELS[i][2]||S.joys.includes(i),starAt=i=>STAR[S.dream.sq[i]],celOf=p=>p&&p.t===0&&G.id[0]===DREAM?S.cel[S.dream.sq[p.i]]||0:0;
 function stage(i,cel){celAt=i;const p=G.ps[i];if(show&&show.p!==p&&R3)R3.cut=true;p.x=0;p.y=2;p.vx=p.vy=0;p.f=Math.PI/2;show={p,cel,key:(show?.key||0)+1,sx:0,sy:0};drawCel()}
@@ -1144,6 +1149,61 @@ $('clist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+
 $('cgo').onclick=()=>{const c=show.cel,q=CELS[c][2];if(!hasJoy(c)){if(S.coins<q)return;S.coins-=q;S.joys.push(c);audio();sfx.cheer()}S.cel[starAt(celAt).id]=c;save();stage(celAt,c)};
 $('cdone').onclick=()=>{show=null;if(R3){R3.over=null;R3.cut=true}$('celeb').hidden=true;$('tools').hidden=false;const b=celBack;menu();if(b)b()};
 $('celD').onclick=()=>openCel(1);$('tcel').onclick=()=>openCel(slot,openTeam);
+/* ---------- accounts ----------
+   Whoever is signed in to Claude can keep several accounts, each one document in their own private part of
+   the page's database. There is no password: the Claude sign-in is the lock.
+   usr is the account this device is logged in to: rev is the last online save it has seen, sent is one it
+   tried to write, dirty says there is play that is not online yet. Without an account the game stays local */
+const DEVICE=['look','sound','map','night'],MAXACC=6,clean=n=>String(n??'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
+let usr=local('eggacc'),store=null,busy=false,syncT=0,clash=null,cloudOk=true;if(!usr||!usr.id||!usr.uid)usr=null;
+const keepAcc=()=>local('eggacc',usr),wait10=p=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'slow'}),10000))]);
+let found=null;const cloud=()=>found??=(async()=>{if(!window.claude?.use)return null;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]),id=d&&u&&await u.id();return id?store={d,id}:null})().catch(()=>null);
+const accDoc=id=>store.d.doc('data/users/'+store.id+'/'+id),packed=()=>JSON.stringify(Object.fromEntries(Object.entries(S).filter(([k])=>!DEVICE.includes(k)))),newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const body=(name,rev)=>({name,rev,at:Date.now(),coins:S.coins,team:String(S.dream.name).slice(0,12),save:packed()});
+const inMenu=()=>G.demo&&!show&&!$('menu').hidden&&!cafeOpen;
+function takeSave(o){const keep=Object.fromEntries(DEVICE.map(k=>[k,S[k]]));loadS({...o,...keep});if(!CLUBS[S.club])S.club=0;setDream();setSold();local('eggbeater',S)}
+const unpack=d=>{try{return JSON.parse(d.save)}catch{return null}};
+function dirtied(){if(!usr)return;usr.dirty=true;keepAcc();clearTimeout(syncT);syncT=setTimeout(sync,1500)}
+function accUi(){$('acct').textContent=usr?usr.name:'Log in';$('acct').classList.toggle('off',!!usr&&!cloudOk);if(usr&&$('astate'))$('astate').textContent=accState()}
+const accState=()=>clash?'Played on another device too':!usr.dirty&&cloudOk?'Saved online':cloudOk?'Saving...':'Saved on this device. It will save online when it can connect.';
+// one at a time: look at the online save first, then take it, or write ours, or ask when both have moved on
+async function sync(){if(!usr||busy||clash)return;busy=true;clearTimeout(syncT);const a=usr;let again=0;
+ try{if(!await wait10(cloud())||store.id!==a.uid)throw 0;const q=await wait10(accDoc(a.id).get());if(usr!==a)return;if(q.metadata?.fromCache)throw 0;
+  if(!q.exists){cloudOk=true;usr=null;keepAcc();if(inMenu()&&$('box').hidden)box('<h2>Logged out</h2><p>This account was deleted on another device. Your game is still on this one.</p><div class="row"><button class="go" id="bMenu">Close</button></div>'),$('bMenu').onclick=menu;return}
+  const d=q.data(),moved=d.rev!==a.rev&&d.rev!==a.sent;
+  if(!moved)a.rev=d.rev;
+  if(moved&&a.dirty){clash=d;if(inMenu()&&$('box').hidden)askClash()}
+  else if(moved){if(inMenu()&&$('box').hidden){const o=unpack(d);if(o){takeSave(o);a.rev=d.rev;a.name=clean(d.name)||a.name;keepAcc();menu()}}}
+  else if(a.dirty){a.dirty=false;a.sent=newId();keepAcc();try{await wait10(accDoc(a.id).set(body(a.name,a.sent)))}catch(e){a.dirty=true;if(usr===a)keepAcc();throw e}a.rev=a.sent;if(usr===a)keepAcc();again=a.dirty}
+  cloudOk=true}
+ catch{cloudOk=false;clearTimeout(syncT);if(usr===a&&a.dirty)syncT=setTimeout(sync,30000)}
+ finally{busy=false;accUi()}if(again)syncT=setTimeout(sync,1500)}
+function askClash(){const d=clash,o=unpack(d);box(`<h2>Which game?</h2><p>This account was also played on another device. Pick the one to keep. The other one is lost.</p><div class="row"><button class="go" id="bCloud">Other device: ${+d.coins||0} coins</button><button id="bHere">This device: ${S.coins} coins</button></div>`);$('bCloud').disabled=!o;
+ $('bCloud').onclick=()=>{takeSave(o);usr.rev=d.rev;usr.dirty=false;clash=null;keepAcc();menu()};$('bHere').onclick=()=>{usr.rev=d.rev;usr.dirty=true;clash=null;keepAcc();menu();sync()}}
+const aHead=t=>`<div class="top" id="abox"><h2>${t}</h2><button id="bMenu">Close</button></div>`,aBox=h=>{box(h);$('bMenu').onclick=menu},aSay=t=>{if($('amsg'))$('amsg').textContent=t};
+const aFail=e=>aSay(e?.code==='quota_exceeded'?'There is no room left for more accounts. Delete one first.':e?.code==='invalid_argument'?'You can look at this game but not save in it. Ask whoever shared it to let you make changes.':"Can't reach your accounts right now. Check the internet and try again.");
+async function openAcct(){if(clash)return askClash();if(usr)return myAcct();
+ aBox(aHead('Your accounts')+'<p id="amsg" aria-live="polite">Looking for your accounts...</p>');const mine=$('abox');let L;
+ try{if(!await wait10(cloud())){if($('abox')===mine)aSay('Accounts work when you open the game from its Claude link and are signed in to Claude. Your game is still saved on this device.');return}
+  L=await wait10(store.d.collection('data/users/'+store.id).get());if(L.metadata?.fromCache&&L.empty)throw 0}catch(e){if($('abox')===mine)aFail(e);return}
+ if($('abox')!==mine)return;const A=L.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.save).sort((a,b)=>b.at-a.at),full=A.length>=MAXACC;
+ aBox(aHead(A.length?'Log in':'Make an account')+(A.length?`<div class="bids">${A.map((a,i)=>`<button data-i="${i}">${capSvg(CLUBS[DREAM])}<span><b></b><br><small></small></span><b>Log in</b></button>`).join('')}</div>`:'<p>Your coins, players and leagues get saved online, so you can log back in on any device.</p>')
+  +(full?'':`<form id="anew"><label for="aname">${A.length?'Or make a new account':'Pick a name'}</label><div class="row"><input id="aname" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="go">Make account</button></div></form>`)
+  +`<p id="amsg" aria-live="polite">${full?`You have ${MAXACC} accounts, which is the most you can have.`:'The game you have now moves into a new account. No password needed: only your Claude sign-in can open your accounts.'}</p>`);
+ $('card').querySelectorAll('.bids button').forEach((b,i)=>{b.querySelector('span b').textContent=clean(A[i].name)||'Player';b.querySelector('small').textContent=`${clean(A[i].team)}, ${+A[i].coins||0} coins`;b.onclick=()=>logIn(A[i])});
+ if(!full)$('anew').onsubmit=async e=>{e.preventDefault();const n=clean($('aname').value),b=$('anew').querySelector('button');if(!n)return aSay('Type a name first.');if(A.some(a=>clean(a.name).toLowerCase()===n.toLowerCase()))return aSay('You already have an account with that name.');
+  b.disabled=true;aSay('Making your account...');const id=newId(),rev=newId();try{await wait10(accDoc(id).set(body(n,rev)))}catch(x){b.disabled=false;return aFail(x)}
+  usr={id,uid:store.id,name:n,rev,dirty:false};cloudOk=true;keepAcc();dirtied();accUi();if($('anew'))myAcct('Account made. You are logged in.')}}
+function logIn(a){const o=unpack(a);if(!o)return aSay("That account's save can't be opened.");
+ local('eggguest',S);usr={id:a.id,uid:store.id,name:clean(a.name)||'Player',rev:a.rev,dirty:false};clash=null;cloudOk=true;keepAcc();takeSave(o);menu()}
+function myAcct(t){aBox(aHead('')+`<p><b id="astate"></b></p><p id="amsg" aria-live="polite">To play on another device, open the game there and tap Log in.</p><div class="row"><button class="go" id="aout">Log out</button><button id="adel">Delete account</button></div>`);$('abox').querySelector('h2').textContent=usr.name;accUi();if(t)aSay(t);
+ $('aout').onclick=async()=>{const a=usr;$('aout').disabled=true;if(a.dirty){aSay('Saving your game online first...');for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await sync()}
+  if(clash)return askClash();if(usr!==a)return;if(a.dirty){if($('aout')){$('aout').disabled=false;aSay("Your latest play isn't saved online yet, so you're still logged in. Check the internet and try again.")}return}leave()};
+ $('adel').onclick=()=>{aBox(aHead('Delete it?')+`<p id="amsg" aria-live="polite">This deletes the account and everything in it, on every device. You can't undo it.</p><div class="row"><button class="go" id="ano">Keep it</button><button id="ayes">Delete account</button></div>`);$('ano').onclick=()=>myAcct();
+  $('ayes').onclick=async()=>{const a=usr;$('ayes').disabled=true;try{if(!await wait10(cloud())||store.id!==a.uid)throw 0;clearTimeout(syncT);for(let i=0;i<40&&busy;i++)await new Promise(r=>setTimeout(r,250));await wait10(accDoc(a.id).delete());if(usr===a)leave()}catch(e){if($('ayes'))$('ayes').disabled=false;aFail(e)}}}}
+// back to the game this device had before logging in, or a fresh one
+function leave(){clearTimeout(syncT);const g=local('eggguest');usr=null;clash=null;cloudOk=true;keepAcc();local('eggguest',null);takeSave(g||{club:DREAM,own:[...SQ0],dif:0});menu()}
+$('acct').onclick=()=>{audio();openAcct()};addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(usr)sync()});
 $('editD').onclick=openTeam;$('useD').onclick=()=>{S.club=DREAM;save();drawMenu();start(DREAM,3,true)};
 $('half').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;drawTeam();$('half').children[slot].focus({preventScroll:true});if(innerWidth<=640)$('ptitle').scrollIntoView({behavior:'smooth'})};
 // choosing someone who already plays swaps the two places
@@ -1226,7 +1286,7 @@ $('pse').onclick=pause;
 const sndUi=()=>{$('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',S.sound)};
 $('snd').onclick=()=>{S.sound=!S.sound;save();sndUi();audio();$('snd').blur()};
 /* ---------- loop ---------- */
-addEventListener('resize',size);size();sndUi();menu();
+addEventListener('resize',size);size();sndUi();menu();if(usr)sync();else cloud();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last=0,acc=0,noteT=0;
 function frame(t){const d=Math.min(.1,(t-last)/1000);last=t;
