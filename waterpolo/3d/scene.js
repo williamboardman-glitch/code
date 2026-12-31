@@ -134,7 +134,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(p.ex>0){o.hy=-.55}
   else if(m.move){mixTo(o,at(m.move,m.t),1);rate=m.move==='steal'?16:30;if(m.move==='back')turn=Math.PI*kit.ease((m.t-.12)/.42)}
   else if(G.phase==='goal'&&G.pt<2.6&&p.i!==undefined){const win=p.t!==G.next;mixTo(o,win?POSES.JOY:POSES.SAD,1);if(win){const n='joy'+(p===b.last?0:(p.i*3+p.t+1)%5);mixTo(o,at(n,(time*(.9+p.i*.03)+p.i*.37)%LEN[n]),1);rate=13}else rate=6}
-  else if(G.spin&&G.spin.p===p){mixTo(o,POSES.SHIELD,1);o.hy+=G.spin.m*.12+Math.sin(time*13)*.03;o.r=Math.sin(time*9)*.16;o.tw+=Math.sin(time*7)*.2;rate=12}
+  else if(G.spin&&G.spin.p===p){mixTo(o,POSES.SHIELD,1);if(G.spin.rev){o.p-=.42;o.hy+=.10}o.hy+=G.spin.m*.12+Math.sin(time*13)*.03;o.r=Math.sin(time*9)*.16;o.tw+=Math.sin(time*7)*.2;rate=12}
   else if(G.spin&&G.spin.q===p){mixTo(o,POSES.GRAPPLE,1);o.r=-Math.sin(time*9)*.14;rate=12}
   else if(p.stun>0){mixTo(o,POSES.HURT,1);if(p.dizzy>0){o.r=Math.sin(time*6)*.35;o.np=-.2+Math.cos(time*6)*.3;o.ny=Math.sin(time*6)*.5}rate=11}
   else if(!p.i&&!own){const gx=p.t?HX:-HX,inc=b.shot&&!b.o&&b.last?.t!==p.t,near=b.x*Math.sign(gx)>2;
