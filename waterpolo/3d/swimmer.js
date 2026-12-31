@@ -16,19 +16,25 @@ function mean(t){const c=document.createElement('canvas');c.width=c.height=32;co
    hy hip height, p lean forward, r lean to the right, lr roll about the length of the body (+ right shoulder down), tw twist of the trunk (+ left), b bend of the back,
    np/ny nod and turn of the head, R/L hand places from the shoulder [left, up, forward], Re/Le where the elbow points,
    Rp/Lp where the palm faces, Rf/Lf how closed the hand is, and on top of that Ri/Li for the pointing finger alone,
-   Rt/Lt for the thumb and Rs/Ls how far the fingers spread, k leg style: 0 eggbeater, 1 flutter kick */
-const BASE={hy:-.55,p:.16,r:0,lr:0,tw:0,b:.05,np:-.05,ny:0,R:[-.27,-.26,.33],L:[.27,-.26,.33],Re:[-.8,-.3,-.4],Le:[.8,-.3,-.4],Rp:[0,-1,.2],Lp:[0,-1,.2],Rf:.15,Lf:.15,Ri:0,Li:0,Rt:0,Lt:0,Rs:0,Ls:0,k:0,kk:1};
+   Rt/Lt for the thumb and Rs/Ls how far the fingers spread, k leg style: 0 eggbeater, 1 flutter kick,
+   lx legs driven down straight, as at the top of a jump, ls left leg in front of the right, hw how far the hips have turned (part of tw)
+
+   A real throw runs from the legs up. The kick lifts the body, the hips turn towards the goal, the trunk follows, the elbow leads at
+   shoulder height with the forearm laid back, and only then does the forearm whip over and the wrist snap. At release the elbow
+   is still a little bent and the trunk leans away from the throwing arm; afterwards the palm turns outwards and the arm crosses
+   the body. The free hand presses on the water all the while, and pulls in to help the turn */
+const BASE={hy:-.55,p:.16,r:0,lr:0,tw:0,b:.05,np:-.05,ny:0,R:[-.27,-.26,.33],L:[.27,-.26,.33],Re:[-.8,-.3,-.4],Le:[.8,-.3,-.4],Rp:[0,-1,.2],Lp:[0,-1,.2],Rf:.15,Lf:.15,Ri:0,Li:0,Rt:0,Lt:0,Rs:0,Ls:0,k:0,kk:1,lx:0,ls:0,hw:0};
 const pose=o=>({...BASE,...o});
-const COCK=pose({hy:-.26,p:-.10,r:-.12,tw:-.62,b:-.05,ny:.55,R:[-.24,.30,-.20],Re:[-.9,-.25,-.35],Rp:[.1,.35,.9],Rf:.2,L:[.22,-.02,.50],Le:[.6,-.6,0],kk:1.5});
-const OVER=pose({hy:-.16,p:.10,tw:.12,ny:0,R:[-.06,.50,.28],Re:[-.8,.1,-.2],Rp:[0,.1,1],Rf:.1,L:[.34,-.10,.22],Le:[.7,-.5,-.3],kk:1.6});
-const THROUGH=pose({hy:-.24,p:.42,r:-.10,tw:.70,b:.18,ny:-.45,R:[.16,-.12,.52],Re:[-.8,.3,-.1],Rp:[.1,-.9,-.1],Rf:.25,L:[.32,-.22,-.12],Le:[.6,-.2,-.6]});
-const LOBUP=pose({hy:-.12,p:-.18,r:-.08,tw:.05,b:-.12,np:-.35,R:[-.05,.56,.16],Re:[-.9,.0,.2],Rp:[0,.45,.9],Rf:.1,L:[.42,-.02,.26],Le:[.6,-.6,-.2],kk:1.7});
-const LOBHANG=pose({...LOBUP,hy:-.16,p:-.12,np:-.42,R:[-.02,.55,.22],Rp:[0,-.85,.5],Rf:.35});
-const SIDE=pose({hy:-.34,p:.08,r:.42,tw:-.75,ny:.6,R:[-.52,.02,-.16],Re:[-.5,-.2,-.9],Rp:[.2,0,1],Rf:.2,L:[.34,.14,.36],Le:[.7,-.4,0],kk:1.4});
-const SKIPOUT=pose({hy:-.30,p:.52,r:.50,tw:.55,b:.14,ny:-.4,R:[.02,-.10,.60],Re:[-.8,0,-.3],Rp:[.3,-.7,.6],Rf:.15,L:[.46,.16,.02],Le:[.5,-.2,-.7]});
-const BACKHOLD=pose({hy:-.34,p:.10,tw:.45,ny:-.85,R:[.10,.10,.50],Re:[-.8,-.3,.2],Rp:[.2,.35,-.9],Rf:.3,L:[.40,-.12,.12],Le:[.6,-.4,-.5],kk:1.5});
-const BACK1=pose({hy:-.10,p:-.10,r:-.10,tw:-.35,ny:-.7,R:[-.58,.16,.10],Re:[-.2,-.6,.7],Rp:[-.3,0,-1],Rf:.1,L:[.46,.02,.24],Le:[.4,-.7,0],k:0,kk:1.8});
-const BACK2=pose({hy:-.02,p:-.24,r:-.16,tw:-1.05,b:-.12,ny:-.8,R:[-.44,.28,-.34],Re:[-.5,-.5,.5],Rp:[-.5,.1,-.9],Rf:0,L:[.50,.10,.16],Le:[.4,-.7,0],kk:1.8});
+const COCK=pose({hy:-.24,p:-.14,r:-.04,tw:-.80,hw:-.42,b:-.06,ny:.70,R:[-.20,.30,-.26],Re:[-.75,-.45,-.45],Rp:[.1,.35,.95],Rf:.20,Rs:.5,L:[.30,-.32,.34],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.6,ls:.4});
+const OVER=pose({hy:-.12,p:.08,r:-.16,tw:.12,hw:.14,ny:.05,R:[-.12,.47,.24],Re:[-.9,0,.3],Rp:[0,.1,1],Rf:.12,Rs:.3,L:[.36,-.38,.04],Le:[.7,.1,-.6],Lp:[0,-1,0],kk:1.5,lx:.9,ls:.3});
+const THROUGH=pose({hy:-.24,p:.42,r:-.10,tw:.78,hw:.40,b:.18,ny:-.60,R:[.20,-.06,.52],Re:[-.8,.4,0],Rp:[-.4,-.9,.1],Rf:.22,L:[.34,-.34,-.16],Le:[.6,-.1,-.7],kk:1.4,lx:.35,ls:.1});
+const LOBUP=pose({hy:-.08,p:-.08,r:-.12,tw:.02,hw:.05,b:-.08,np:-.32,R:[-.08,.51,.18],Re:[-.9,-.1,.25],Rp:[0,.62,.78],Rf:.12,Rs:.3,L:[.38,-.36,.14],Le:[.7,.1,-.6],kk:1.5,lx:.9,ls:.25});
+const LOBHANG=pose({...LOBUP,hy:-.16,p:-.02,np:-.42,R:[-.05,.49,.28],Rp:[-.1,-.75,.65],Rf:.28,Rs:0,lx:.4});
+const SIDE=pose({hy:-.28,p:-.06,r:.10,tw:-.84,hw:-.44,b:-.04,ny:.74,R:[-.28,.14,-.28],Re:[-.7,-.5,-.5],Rp:[.1,.2,1],Rf:.20,Rs:.5,L:[.30,-.32,.34],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.6,ls:.4});
+const SKIPOUT=pose({hy:-.28,p:.56,r:-.02,tw:.72,hw:.40,b:.22,ny:-.55,np:-.12,R:[.14,-.16,.52],Re:[-.8,.35,0],Rp:[-.3,-.95,0],Rf:.22,L:[.36,-.34,-.14],Le:[.6,-.1,-.7],kk:1.4,lx:.3});
+const BACKHOLD=pose({hy:-.32,p:.12,tw:.42,hw:.20,ny:-.80,R:[.08,-.02,.40],Re:[-.8,-.45,.25],Rp:[.25,.35,-.9],Rf:.28,Rs:.4,L:[.38,-.34,.16],Le:[.6,.1,-.6],Lp:[0,-1,0],kk:1.5});
+const BACK1=pose({hy:-.10,p:-.06,r:-.08,tw:-.40,hw:-.34,ny:-.90,R:[-.42,.20,.24],Re:[-.5,-.5,.7],Rp:[-.3,0,-1],Rf:.15,L:[.40,-.36,.14],Le:[.5,.1,-.6],Lp:[0,-1,0],kk:1.5,lx:.7});
+const BACK2=pose({hy:-.06,p:-.18,r:.04,tw:-1.10,hw:-.60,b:-.10,ny:-1.0,R:[-.32,.28,-.38],Re:[-.7,-.6,.2],Rp:[-.35,.15,-.95],Rf:0,Rs:.6,L:[.40,-.30,.26],Le:[.5,.1,-.7],Lp:[0,-1,0],kk:1.4,lx:.8});
 const BACK3=pose({hy:-.10,p:.06,tw:-.50,ny:0,R:[-.56,.24,.06],Re:[-.4,-.7,0],Rp:[0,-.4,.8],Rf:.1,L:[.52,.10,.04],Le:[.4,-.7,-.2],kk:1.6});
 const HOLD=pose({hy:-.58,p:.20,tw:.1,R:[-.02,-.16,.52],Re:[-.8,-.1,-.3],Rp:[0,-1,0],Rf:.25,L:[.36,-.20,.20]});
 const SHIELD=pose({hy:-.40,p:.30,tw:.35,ny:1.0,R:[-.10,-.14,.58],Re:[-.8,0,-.3],Rp:[0,-1,0],Rf:.3,L:[.44,.02,-.20],Le:[.5,-.3,.6],Lp:[0,-.3,-1],kk:2});
@@ -45,33 +51,35 @@ const SAD=pose({hy:-.60,p:.22,np:.42,b:.12,R:[-.30,-.34,.22],L:[.30,-.34,.22]});
 const HURT=pose({hy:-.62,p:-.30,r:.2,np:-.45,R:[-.46,.10,.16],L:[.44,.16,.10],Re:[-.5,-.7,0],Le:[.5,-.7,0],Rf:.4,Lf:.4,kk:2});
 const EYES=pose({hy:-.22,p:-.02,tw:-.25,R:[-.17,.17,.36],Re:[-.8,-.6,0],Rp:[.25,.3,.9],Rf:.32,L:[.30,-.30,.30]});
 // a screw shot is flicked up from under the ball; a volley meets it high
-const SCREW1=pose({...HOLD,hy:-.44,p:.22,tw:-.22,R:[-.16,-.14,.40],Rp:[.5,.6,.5],Rf:.35});
-const SCREW2=pose({...HOLD,hy:-.34,p:.34,tw:.42,r:.12,R:[.02,.10,.62],Re:[-.8,-.4,0],Rp:[.8,.1,.5],Rf:.1,L:[.42,-.10,.0],Le:[.6,-.3,-.5],kk:1.7});
-const REACH=pose({...OVER,hy:-.12,p:-.08,tw:-.40,ny:.3,R:[-.16,.54,-.02],Rp:[0,.2,1],Rf:0,kk:1.8});
+const SCREW1=pose({hy:-.34,p:.16,tw:-.46,hw:-.24,ny:.40,R:[-.20,-.04,.24],Re:[-.6,-.8,-.2],Rp:[.45,.35,.85],Rf:.28,Rs:.4,L:[.34,-.30,.30],Le:[.7,.1,-.5],Lp:[0,-1,0],kk:1.6});
+const SCREW2=pose({hy:-.24,p:.32,r:-.06,tw:.46,hw:.28,b:.08,ny:-.36,R:[.04,.08,.55],Re:[-.8,-.4,0],Rp:[-.75,-.45,.5],Rf:.10,L:[.38,-.34,-.04],Le:[.6,0,-.6],Lp:[0,-1,0],kk:1.5,lx:.6});
+const REACH=pose({hy:-.10,p:-.06,r:-.08,tw:-.36,hw:-.12,ny:.36,np:-.12,R:[-.20,.46,.10],Re:[-.9,-.2,.1],Rp:[0,.2,1],Rf:.05,Rs:.8,L:[.34,-.34,.24],Le:[.7,.1,-.5],Lp:[0,-1,0],kk:1.6,lx:.6});
 // moves as [time, pose] keys; the swimmer passes through each one
-const MOVES={throw:[[0,COCK],[.07,OVER],[.17,THROUGH],[.34,THROUGH],[.60,BASE]],pass:[[0,COCK],[.09,OVER],[.22,pose({...THROUGH,hy:-.40,p:.28,tw:.4})],[.46,BASE]],
- lob:[[0,COCK],[.13,LOBUP],[.24,LOBHANG],[.72,LOBHANG],[1.05,BASE]],skip:[[0,SIDE],[.10,pose({...SIDE,tw:-.05,R:[-.42,.0,.34]})],[.19,SKIPOUT],[.40,SKIPOUT],[.70,BASE]],
- back:[[0,BACKHOLD],[.10,BACK1],[.22,BACK2],[.38,BACK2],[.58,BACK3],[.88,BASE]],fake:[[0,COCK],[.11,pose({...OVER,R:[-.12,.44,.16],p:.16,hy:-.14})],[.24,COCK],[.36,pose({...OVER,R:[-.14,.42,.14],p:.12,hy:-.16})],[.50,COCK]],
+const ELBOW=pose({...OVER,hy:-.16,p:-.06,r:-.12,tw:-.26,hw:.06,ny:.2,R:[-.24,.27,.02],Re:[-.8,0,.6],Rp:[0,.7,.7],lx:.8});
+const MOVES={throw:[[0,COCK],[.035,ELBOW],[.08,OVER],[.17,THROUGH],[.34,THROUGH],[.64,BASE]],pass:[[0,COCK],[.09,OVER],[.22,pose({...THROUGH,hy:-.40,p:.28,tw:.4,hw:.2,lx:0})],[.46,BASE]],
+ lob:[[0,COCK],[.13,LOBUP],[.24,LOBHANG],[.60,LOBHANG],[1.0,BASE]],skip:[[0,SIDE],[.04,pose({...ELBOW,R:[-.28,.17,.02],p:.08})],[.10,pose({...OVER,p:.34,R:[-.18,.28,.42],Rp:[0,-.4,.9]})],[.19,SKIPOUT],[.38,SKIPOUT],[.70,BASE]],
+ back:[[0,BACKHOLD],[.09,BACK1],[.20,BACK2],[.38,BACK2],[.58,BACK3],[.88,BASE]],fake:[[0,COCK],[.11,pose({...COCK,hy:-.14,p:.02,tw:-.20,hw:-.05,ny:.2,R:[-.20,.40,.06],lx:.7})],[.24,COCK],[.36,pose({...COCK,hy:-.16,p:0,tw:-.26,hw:-.08,ny:.2,R:[-.20,.39,.04],lx:.6})],[.50,COCK]],
  roll:[[0,SHIELD],[.13,TURN1],[.27,TURN2],[.42,TURN1],[.66,TURN2],[.80,BASE]],screw:[[0,SCREW1],[.05,SCREW1],[.14,SCREW2],[.32,SCREW2],[.55,BASE]],volley:[[0,REACH],[.05,OVER],[.16,THROUGH],[.38,THROUGH],[.66,BASE]],steal:[[0,MARK],[.10,STEAL],[.26,STEAL],[.45,BASE]]};
 /* replay only: fuller versions of each shot, timed from the moment the ball is let go (0), so the wind-up comes
    before it and the hand is on the ball the whole way */
-const LIFT=pose({hy:-.30,p:-.05,tw:-.50,ny:.45,R:[-.22,.10,.30],Re:[-.9,-.4,-.2],Rp:[.1,.9,.3],Rf:.35,L:[.30,-.05,.48],Le:[.6,-.6,0],kk:1.7});
-const COIL=pose({hy:-.08,p:-.20,r:-.14,tw:-.95,b:-.12,ny:.85,R:[-.34,.34,-.30],Re:[-.8,-.3,-.5],Rp:[.1,.25,.95],Rf:.25,L:[.16,.16,.54],Le:[.6,-.6,0],kk:1.9});
-const LEAD=pose({hy:-.04,p:-.02,tw:-.35,ny:.3,R:[-.30,.44,-.10],Re:[-.7,.2,.5],Rp:[0,.3,1],Rf:.25,L:[.36,0,.34],Le:[.6,-.5,-.2],kk:1.9});
-const LETGO=pose({hy:-.04,p:.14,tw:.28,b:.08,ny:-.2,R:[-.08,.52,.30],Re:[-.9,.1,.1],Rp:[0,-.15,1],Rf:.12,L:[.42,-.16,.10],Le:[.6,-.4,-.5],kk:1.8});
-const WRIST=pose({hy:-.08,p:.30,tw:.62,b:.18,ny:-.5,R:[.06,.22,.56],Re:[-.8,.3,0],Rp:[0,-.95,.3],Rf:.3,L:[.42,-.12,-.08],Le:[.5,-.3,-.7],kk:1.7});
-const FINISH=pose({hy:-.16,p:.50,tw:.95,b:.26,ny:-.8,R:[.30,-.18,.46],Re:[-.7,.3,.1],Rp:[.2,-.9,-.3],Rf:.35,L:[.40,-.08,-.24],Le:[.5,-.2,-.8],kk:1.6});
-const BCOIL=pose({...BACKHOLD,hy:-.12,p:.22,tw:.75,ny:-1,R:[.16,.06,.50],Rf:.35,kk:1.9}),BLIFT=pose({...BACK1,hy:-.04,tw:-.10,R:[-.50,.30,.22],Rp:[.3,.1,-.95],Rf:.2}),BGO=pose({...BACK2,hy:0,tw:-1.15,R:[-.34,.34,-.42],Rp:[-.2,.1,-1],Rf:.08}),BEND=pose({...BACK2,hy:-.04,p:-.30,tw:-1.35,R:[-.14,.20,-.56],Rp:[0,-.7,-.7],Rf:.25});
-const SGRIP=pose({hy:-.36,p:.26,tw:-.45,ny:.3,R:[-.26,-.04,.34],Re:[-.9,.3,-.4],Rp:[.25,.2,.95],Rf:.35,L:[.36,-.16,.34],kk:1.7}),SLOAD=pose({...SGRIP,hy:-.30,p:.16,tw:-.80,ny:.6,R:[-.36,.02,.08]}),SGO=pose({hy:-.18,p:.30,tw:.35,b:.1,ny:-.25,R:[-.02,.16,.60],Re:[-.8,-.3,0],Rp:[.25,.1,1],Rf:.1,L:[.42,-.12,.02],Le:[.6,-.3,-.5],kk:2}),STWIST=pose({...SGO,hy:-.20,p:.40,tw:.70,ny:-.5,R:[.16,.10,.58],Rp:[.95,-.2,.2],Rf:.25});
-const KCOIL=pose({...SIDE,hy:-.16,p:0,r:.50,tw:-1,ny:.9,R:[-.50,.16,-.30],Rp:[.1,0,1],kk:1.9}),KGO=pose({hy:-.18,p:.34,r:.50,tw:.15,ny:-.1,R:[-.46,.12,.36],Re:[-.6,-.1,-.6],Rp:[.1,-.25,1],Rf:.1,L:[.46,.14,.10],Le:[.5,-.4,-.4],kk:1.9}),KEND=pose({...SKIPOUT,hy:-.20,tw:.95,ny:-.8});
-const LDIP=pose({...COCK,hy:-.36,p:-.05,tw:-.30,ny:.25,R:[-.22,.16,.10],Rp:[0,.9,.4],Rf:.3}),LGO=pose({...LOBUP,hy:-.02,R:[-.06,.58,.22],Rp:[0,.5,.85]}),LFLOP=pose({...LOBHANG,hy:-.04});
-const VLOOK=pose({hy:-.34,p:-.06,tw:-.30,ny:.5,np:-.2,R:[-.36,.10,.10],Re:[-.7,-.4,-.4],Rp:[.2,.2,.9],L:[.22,.16,.50],Le:[.6,-.6,0],kk:1.8}),VCOIL=pose({...COIL,hy:0,R:[-.30,.42,-.22]}),VGO=pose({...LETGO,hy:.05,R:[-.10,.56,.22]});
-const HERO={'':[[-.8,HOLD],[-.55,LIFT],[-.28,COIL],[-.16,COIL],[-.06,LEAD],[0,LETGO],[.09,WRIST],[.24,FINISH],[.55,FINISH],[1,BASE]],
- back:[[-.8,BACKHOLD],[-.35,BCOIL],[-.18,BCOIL],[-.08,BLIFT],[0,BGO],[.12,BEND],[.42,BEND],[.75,BACK3],[1.1,BASE]],
- screw:[[-.8,HOLD],[-.45,SGRIP],[-.2,SLOAD],[-.1,SLOAD],[0,SGO],[.1,STWIST],[.45,STWIST],[.9,BASE]],
- skip:[[-.8,HOLD],[-.52,LIFT],[-.25,KCOIL],[-.12,KCOIL],[0,KGO],[.12,KEND],[.45,KEND],[.95,BASE]],
- lob:[[-.8,HOLD],[-.45,LIFT],[-.2,LDIP],[0,LGO],[.14,LFLOP],[.7,LFLOP],[1.1,BASE]],
- volley:[[-.8,BASE],[-.5,VLOOK],[-.22,VCOIL],[-.1,VCOIL],[0,VGO],[.09,WRIST],[.24,FINISH],[.6,FINISH],[1,BASE]]};
+const LIFT=pose({hy:-.36,p:.06,tw:-.40,hw:-.24,ny:.40,R:[-.20,.02,.26],Re:[-.8,-.6,-.1],Rp:[.1,.95,.2],Rf:.28,Rs:.5,L:[.30,-.30,.40],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.9,ls:.3});
+const COIL=pose({hy:-.16,p:-.24,r:-.02,tw:-.98,hw:-.52,b:-.10,ny:.92,np:.02,R:[-.18,.30,-.29],Re:[-.70,-.50,-.50],Rp:[.1,.40,.92],Rf:.20,Rs:.55,L:[.26,-.34,.38],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.9,lx:.25,ls:.7});
+const LEAD=pose({hy:-.05,p:-.10,r:-.14,tw:-.30,hw:.10,b:-.10,ny:.24,R:[-.25,.25,-.06],Re:[-.80,-.05,.60],Rp:[0,.80,.60],Rf:.18,Rs:.5,L:[.36,-.40,.18],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.6,lx:.95,ls:.55});
+const LETGO=pose({hy:-.03,p:.12,r:-.22,tw:.26,hw:.30,b:.06,ny:-.18,R:[-.07,.46,.32],Re:[-.9,-.05,.35],Rp:[0,-.10,1],Rf:.10,Rs:.4,L:[.36,-.42,-.02],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.5,lx:1,ls:.35});
+const WRIST=pose({hy:-.08,p:.30,r:-.18,tw:.62,hw:.42,b:.16,ny:-.48,R:[.05,.22,.54],Re:[-.85,.25,.1],Rp:[-.35,-.93,.15],Rf:.18,L:[.34,-.38,-.14],Le:[.6,0,-.7],Lp:[0,-1,0],Lf:.05,kk:1.4,lx:.8,ls:.15});
+const FINISH=pose({hy:-.22,p:.50,r:-.06,tw:.98,hw:.54,b:.26,ny:-.80,R:[.30,-.26,.38],Re:[-.7,.45,.2],Rp:[-.55,-.80,-.25],Rf:.22,L:[.34,-.30,-.26],Le:[.6,-.1,-.8],Lp:[0,-1,0],Lf:.08,kk:1.4,lx:.25});
+const BCOIL=pose({...BACKHOLD,hy:-.18,p:.20,r:-.04,tw:.82,hw:.44,ny:-1.0,R:[.16,.02,.36],Re:[-.6,-.6,.5],Rf:.28,kk:1.8,lx:.2}),BLIFT=pose({...BACK1,hy:-.05,p:0,tw:-.12,hw:-.30,ny:-1.0,R:[-.26,.20,.36],Re:[-.6,-.4,.7],Rp:[.1,.15,-1],Rf:.18,lx:.8}),BGO=pose({...BACK2,hy:-.03,tw:-1.05,hw:-.62,R:[-.35,.30,-.34],lx:1}),BEND=pose({...BACK2,hy:-.10,p:-.24,tw:-1.30,hw:-.78,R:[-.18,.22,-.50],Rp:[-.1,-.55,-.8],Rf:.12,Rs:0,lx:.5});
+const SGRIP=pose({...SCREW1,hy:-.32,R:[-.18,-.04,.28],kk:1.8}),SLOAD=pose({...SCREW1,hy:-.24,p:.06,tw:-.78,hw:-.42,ny:.66,R:[-.24,.02,.06],Re:[-.6,-.7,-.5],Rp:[.55,.20,.85],kk:1.9,lx:.2,ls:.5}),SGO=pose({...SCREW2,hy:-.14,p:.24,r:-.10,tw:.28,hw:.26,ny:-.22,R:[-.02,.12,.54],Rp:[.10,0,1],Rs:.3,lx:.9,ls:.3}),STWIST=pose({...SCREW2,hy:-.18,p:.36,tw:.64,hw:.40,ny:-.46,R:[.10,.08,.55],Rp:[-.92,-.35,.20],Rf:.16,lx:.5});
+const KCOIL=pose({...COIL,hy:-.20,p:-.16,r:.12,R:[-.26,.16,-.29],Re:[-.65,-.55,-.50],Rp:[.1,.25,1]}),KGO=pose({hy:-.10,p:.36,r:-.02,tw:.34,hw:.34,b:.14,ny:-.24,np:-.08,R:[-.16,.27,.44],Re:[-.95,-.1,.2],Rp:[0,-.50,.87],Rf:.10,Rs:.4,L:[.36,-.40,-.02],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.5,lx:.9,ls:.3}),KEND=pose({...SKIPOUT,hy:-.24,p:.60,tw:1.0,hw:.54,ny:-.80,R:[.28,-.28,.38]});
+const LDIP=pose({...COCK,hy:-.24,p:-.16,tw:-.62,hw:-.32,ny:.52,R:[-.22,.24,-.12],Re:[-.80,-.40,.10],Rp:[0,.90,.45],kk:1.8,lx:.4}),LGO=pose({...LOBUP,hy:-.03,R:[-.08,.50,.22],Rp:[0,.45,.90],lx:1}),LFLOP=pose({...LOBHANG,hy:-.08});
+const VLOOK=pose({hy:-.26,p:-.04,r:-.04,tw:-.36,hw:-.16,ny:.55,np:-.22,R:[-.26,.36,.20],Re:[-.8,-.5,0],Rp:[.1,.15,1],Rf:.08,Rs:.9,L:[.32,-.32,.34],Le:[.7,.2,-.5],Lp:[0,-1,.1],Lf:.05,kk:1.9,lx:.2,ls:.3}),VCOIL=pose({...COIL,hy:-.09,tw:-.86,R:[-.19,.32,-.24],lx:.5}),VGO=pose({...LETGO,hy:.02,R:[-.09,.50,.26]});
+const SETTLE=pose({hy:-.42,p:.26,tw:.30,hw:.16,ny:-.2,R:[-.06,-.28,.40],Re:[-.8,-.1,-.3],kk:1.5});
+const HERO={'':[[-.8,HOLD],[-.52,LIFT],[-.24,COIL],[-.15,COIL],[-.055,LEAD],[0,LETGO],[.075,WRIST],[.24,FINISH],[.46,FINISH],[.80,SETTLE],[1.1,BASE]],
+ back:[[-.8,BACKHOLD],[-.35,BCOIL],[-.18,BCOIL],[-.07,BLIFT],[0,BGO],[.12,BEND],[.38,BEND],[.75,BACK3],[1.1,BASE]],
+ screw:[[-.8,HOLD],[-.45,SGRIP],[-.2,SLOAD],[-.11,SLOAD],[0,SGO],[.08,STWIST],[.38,STWIST],[.75,SETTLE],[1,BASE]],
+ skip:[[-.8,HOLD],[-.52,LIFT],[-.24,KCOIL],[-.15,KCOIL],[-.055,pose({...LEAD,R:[-.28,.17,0],r:-.02,p:.06})],[0,KGO],[.075,pose({...WRIST,p:.46,R:[.04,.06,.56]})],[.22,KEND],[.44,KEND],[.80,SETTLE],[1.1,BASE]],
+ lob:[[-.8,HOLD],[-.50,LIFT],[-.24,LDIP],[-.16,LDIP],[0,LGO],[.14,LFLOP],[.50,LFLOP],[.85,SETTLE],[1.1,BASE]],
+ volley:[[-.8,BASE],[-.42,VLOOK],[-.30,VLOOK],[-.14,VCOIL],[-.055,LEAD],[0,VGO],[.075,WRIST],[.24,FINISH],[.46,FINISH],[.80,SETTLE],[1.1,BASE]]};
 // celebrations: each one loops for as long as the team is happy
 const ROAR=pose({hy:-.26,p:-.20,b:-.12,np:-.30,R:[-.34,.44,.10],L:[.34,.44,.10],Re:[-.9,-.3,.1],Le:[.9,-.3,.1],Rp:[.6,.1,.7],Lp:[-.6,.1,.7],Rf:1,Lf:1,kk:1.9}),ROAR2=pose({...ROAR,hy:-.36,p:-.04,np:-.12,R:[-.30,.16,.34],L:[.30,.16,.34],Re:[-.7,-.7,0],Le:[.7,-.7,0]});
 const PUMP=pose({hy:-.30,p:-.08,tw:-.25,np:-.16,R:[-.16,.52,.10],Re:[-.9,0,.2],Rp:[.3,0,1],Rf:1,L:[.36,-.06,.26],Le:[.7,-.5,0],Lf:1,kk:1.8}),PUMP2=pose({...PUMP,hy:-.44,p:.12,tw:.15,np:.02,R:[-.20,.04,.40],Re:[-.7,-.7,-.2]});
@@ -95,13 +103,16 @@ Object.assign(MOVES,{joy5:[[0,CROUCH],[.34,CROUCH],[.50,TUCK],[.92,TUCK],[1.16,W
  joy11:[[0,BABY],[.6,BABY2],[1.2,BABY]],joy12:[[0,NAP],[1.1,NAP2],[2.2,NAP]],joy13:[[0,KISS],[.45,KISS],[.70,KISS2],[1.5,KISS2],[1.9,KISS]]});
 export function joyRoot(n,t){const s=(a,b)=>ease((t-a)/(b-a)),arc=(a,b)=>t>a&&t<b?Math.sin((t-a)/(b-a)*Math.PI):0;if(n===5){const u=cl((t-.36)/.80,0,1);return[1.10*arc(.36,1.16)-.12*arc(1.16,1.5),-6.28319*(u*.55+ease(u)*.45),0]}if(n===6)return[.10*arc(.1,1.4),0,12.56637*s(.12,1.38)];if(n===10)return[-.62*s(0,.42)*(1-s(.50,.62))+.80*arc(.50,1.30)-.12*arc(1.3,1.6),0,6.28319*s(.55,1.25)];return[0,0,0]}
 export const LEN=Object.fromEntries(Object.entries(MOVES).map(([k,v])=>[k,v[v.length-1][0]]));
-const NUM=['hy','p','r','lr','tw','b','np','ny','Rf','Lf','Ri','Li','Rt','Lt','Rs','Ls','k','kk'],VEC=['R','L','Re','Le','Rp','Lp'];
+const NUM=['hy','p','r','lr','tw','b','np','ny','Rf','Lf','Ri','Li','Rt','Lt','Rs','Ls','k','kk','lx','ls','hw'],VEC=['R','L','Re','Le','Rp','Lp'];
 const copy=o=>{const q={};for(const k of NUM)q[k]=o[k];for(const k of VEC)q[k]=o[k].slice();return q};
 function mixTo(a,b,u){for(const k of NUM)a[k]+=(b[k]-a[k])*u;for(const k of VEC)for(let i=0;i<3;i++)a[k][i]+=(b[k][i]-a[k][i])*u;return a}
 const tmp=copy(BASE);
 function at(name,t){const m=MOVES[name];let i=0;while(i<m.length-2&&t>m[i+1][0])i++;mixTo(tmp,m[i][1],1);return mixTo(tmp,m[i+1][1],ease((t-m[i][0])/(m[i+1][0]-m[i][0])))}
-// through the throw itself the arm keeps moving; only the slow parts ease in and out
-function hero(name,t){const m=HERO[name]||HERO[''];let i=0;while(i<m.length-2&&t>m[i+1][0])i++;mixTo(tmp,m[i][1],1);const u=cl((t-m[i][0])/(m[i+1][0]-m[i][0]),0,1);return mixTo(tmp,m[i+1][1],t>-.12&&t<.12?u:ease(u))}
+// a shot flows through its keys on a smooth curve (cubic Hermite) instead of stopping at each one. Where a value turns round
+// or rests, its speed there is nought, so nothing swings past the pose it was heading for
+const slope=(a,b,c,h,k)=>{const u=(b-a)/h,v=(c-b)/k;return u*v<=0?0:3*(h+k)/((2*k+h)/u+(k+2*h)/v)};
+function hero(name,t){const m=HERO[name]||HERO[''],n=m.length;let i=0;while(i<n-2&&t>m[i+1][0])i++;const t1=m[i][0],h=m[i+1][0]-t1,u=cl((t-t1)/h,0,1),u2=u*u,u3=u2*u,P=m[Math.max(0,i-1)],Q=m[Math.min(n-1,i+2)],h0=t1-P[0],h2=Q[0]-m[i+1][0],a=m[i][1],b=m[i+1][1],f=(p,x,y,q)=>{const s0=h0>0?slope(p,x,y,h0,h):0,s1=h2>0?slope(x,y,q,h,h2):0;return x*(2*u3-3*u2+1)+s0*h*(u3-2*u2+u)+y*(3*u2-2*u3)+s1*h*(u3-u2)};
+ for(const k of NUM)tmp[k]=f(P[1][k],a[k],b[k],Q[1][k]);for(const k of VEC)for(let j=0;j<3;j++)tmp[k][j]=f(P[1][k][j],a[k][j],b[k][j],Q[1][k][j]);return tmp}
 /* ---------- front crawl ----------
    one arm's hand path through a stroke, measured from the shoulder: [when, left, up, forward], for the right arm */
 const STROKE=[[0,.03,.03,.56],[.11,.02,-.07,.62],[.24,-.03,-.24,.48],[.36,.05,-.44,.20],[.48,.07,-.47,-.10],[.58,-.05,-.27,-.40],[.65,-.12,-.03,-.50],[.74,-.24,.10,-.30],[.84,-.25,.17,.04],[.93,-.12,.15,.40]];
@@ -128,8 +139,8 @@ export class Rig{
   o1.copy(u).multiplyScalar(c).addScaledVector(C,s);o2.copy(u).multiplyScalar(d).addScaledVector(o1,-a).normalize()}
  place(i){const p=this.D.par[i];if(p<0)this.x[i].set(0,0,0);else this.x[i].copy(this.off[i]).applyQuaternion(this.q[p]).add(this.x[p])}
  solve(c,ph,reachR,reachL){const I=this.I,q=this.q,set=(n,par,rx,ry,rz)=>{const i=I[n];this.place(i);E.set(rx,ry,rz,'YXZ');q[i].setFromEuler(E);q[i].premultiply(par);return i};
-  E.set(c.p,0,-c.r,'YXZ');q[0].setFromEuler(E);q3.setFromAxisAngle(Y,c.lr);q[0].multiply(q3);this.x[0].set(0,c.hy,0);const s=[0,.34,.34,.32];let par=q[0];
-  ['spine04','spine02','spine01'].forEach((n,k)=>{const i=I[n];this.place(i);q3.setFromAxisAngle(Y,c.tw*s[k+1]);q2.setFromAxisAngle(X,c.b*s[k+1]);q[i].copy(par).multiply(q3).multiply(q2);par=q[i]});
+  E.set(c.p,0,-c.r,'YXZ');q[0].setFromEuler(E);q3.setFromAxisAngle(Y,c.lr+c.hw);q[0].multiply(q3);this.x[0].set(0,c.hy,0);const s=[0,.34,.34,.32];let par=q[0];
+  ['spine04','spine02','spine01'].forEach((n,k)=>{const i=I[n];this.place(i);q3.setFromAxisAngle(Y,(c.tw-c.hw)*s[k+1]);q2.setFromAxisAngle(X,c.b*s[k+1]);q[i].copy(par).multiply(q3).multiply(q2);par=q[i]});
   // the head keeps looking ahead whatever the trunk does
   const nk=I.neck01,hd=I.head;E.set(c.np,c.ny*.9,0,'YXZ');q3.setFromEuler(E);this.place(nk);q[nk].copy(par).slerp(q3,.45);this.place(hd);q[hd].copy(par).slerp(q3,.93);
   for(const S of['L','R']){const sg=S==='L'?1:-1,k=I['clavicle.'+S],u=I['upperarm01.'+S],l=I['lowerarm01.'+S],l2=I['lowerarm02.'+S],w=I['wrist.'+S];
@@ -149,8 +160,8 @@ export class Rig{
    const e=S==='L'?1:-1,t=I['upperleg01.'+S],n=I['lowerleg01.'+S],g=I['foot.'+S],o=e>0?0:Math.PI,th=ph.leg+o,z=c.k,w1=1-z,kk=Math.min(1.5,c.kk),s1=Math.sin(th),c1=Math.cos(th),kf=ph.kick+o,ks=Math.sin(kf),kc=Math.cos(kf);
    // on dry land the feet go where they are told: [side, height, forward, pitch] from the point under the hips
    if(ph.feet){const f=ph.feet[S];this.place(t);D1.set(f[0],f[1],f[2]).sub(this.x[t]);P1.set(e*.12,0,1);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set(f[3],e*.14,0,'YXZ');q[g].setFromEuler(E);continue}
-   D1.set(e*((.31-.16*kk*s1)*w1+.075*z),(-.53-.075*kk*c1)*w1+(-.955+.06*Math.max(0,-kc))*z,(.15+.15*kk*c1)*w1+(-.03+.17*ks*Math.min(1.2,c.kk))*z).applyQuaternion(q[0]);
-   P1.set(e*(.72+.12*s1)*w1+e*.08*z,.22*w1,1).applyQuaternion(q[0]);this.place(t);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set((.05-.35*c1)*w1+(1.08-.32*kc)*z,e*(.45-.35*s1)*w1-e*.12*z,0,'YXZ');q[g].setFromEuler(E).premultiply(q[n])}
+   D1.set(e*((.31-.16*kk*s1)*w1+.075*z),(-.53-.075*kk*c1)*w1+(-.955+.06*Math.max(0,-kc))*z,(.15+.15*kk*c1)*w1+(-.03+.17*ks*Math.min(1.2,c.kk))*z);if(c.lx||c.ls){const l=c.lx*w1;D1.x+=(e*.13-D1.x)*l;D1.y+=(-.92-D1.y)*l;D1.z+=(-.08-D1.z)*l+e*c.ls*.24*w1}D1.applyQuaternion(q[0]);
+   P1.set(e*(.72+.12*s1)*w1*(1-.75*c.lx)+e*.08*z,.22*w1,1).applyQuaternion(q[0]);this.place(t);this.reach(D1,P1,this.len.lu,this.len.ll,U1,U2);this.aim(t,q[0],A1.copy(this.h[n]).sub(this.h[t]),U1);this.place(n);this.aim(n,q[t],A1.copy(this.h[g]).sub(this.h[n]),U2);this.place(g);E.set((.05-.35*c1)*w1+(1.08-.32*kc)*z,e*(.45-.35*s1)*w1-e*.12*z,0,'YXZ');q[g].setFromEuler(E).premultiply(q[n])}
   for(let i=0;i<this.n;i++){M.compose(this.x[i],q[i],ONE);M2.makeTranslation(-this.h[i].x,-this.h[i].y,-this.h[i].z);M.multiply(M2);M.toArray(this.m,i*16);if(i===hd)this.head.copy(M)}}
  // four fingers with three joints each, then the thumb, which swings across the front of a fist
  fingers(c,S,w){const H=this.hand[S],f=c[S+'f'],o=this.n+(S==='L'?0:15),qw=this.q[w],F=this.fq,x=this.fx;

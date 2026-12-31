@@ -41,7 +41,7 @@ void main(){vec4 c=texture2D(prev,vUv);float s=texture2D(prev,vUv+vec2(px.x,0.))
  for(int i=0;i<28;i++){if(i>=cnt)break;vec2 d=w-hit[i].xy;float g=exp(-dot(d,d)/(hit[i].z*hit[i].z));h+=g*amt[i].x;f+=g*amt[i].y;}
  gl_FragColor=vec4(clamp(h,-.35,.35),c.r,min(f,1.5),1.);}`;
 const FRAG=`precision highp float;varying vec2 vUv;
-uniform sampler2D tCol,tDep,tSim,tWav,tBub;uniform mat4 ivp,vp;uniform vec3 eye;uniform float time,vig,ssr,fade,glow;uniform vec3 dof,clr;uniform sampler2D tHalf,tBlur;
+uniform sampler2D tCol,tDep,tSim,tWav,tBub;uniform mat4 ivp,vp;uniform vec3 eye;uniform float time,vig,ssr,fade,glow,near,lens;uniform vec3 dof,clr;uniform sampler2D tHalf,tBlur;uniform vec2 px0;
 ${SKY}
 ${CLOUD}
 vec3 wpos(vec2 u,float d){vec4 p=ivp*vec4(u*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
@@ -52,6 +52,7 @@ float caus(vec2 p){float a=texture2D(tWav,p*.17+vec2(time*.021,time*.012)).a,b=t
 // at night lamps in the pool walls light the water from inside
 float lamps(vec3 P){vec3 a=vec3(mod(P.x+3.,6.)-3.,P.y+1.0,10.2-abs(P.z)),b=vec3(14.9-abs(P.x),P.y+1.0,mod(P.z+2.5,5.)-2.5);return 1./(1.+dot(a,a)*.55)+1./(1.+dot(b,b)*.55);}
 vec3 under(vec3 col,vec3 P,float len){float dep=max(0.,-P.y);vec2 q=P.xz+sun.xz/sun.y*dep*.75;
+ float body=near*smoothstep(-1.75,-1.45,P.y);len*=1.+.9*body;col*=1.-.30*body*smoothstep(.02,.4,dep);
  col*=mix(1.,mix(.46,.62,dusk)+mix(.92,.42,dusk)*caus(q),smoothstep(0.,.35,dep)*exp(-dep*.12));
  vec3 tr=exp(-vec3(.62,.13,.07)*len);vec3 fog=vec3(.004,.205,.315)*(1.-exp(-len*.42))*mix(1.,.30,dusk);if(dusk>.5){float g=lamps(P);col*=.62+g*1.9;fog+=vec3(.05,.44,.56)*g*(1.-exp(-len*.9))*.75;}return col*tr+fog;}
 void main(){
@@ -76,7 +77,9 @@ void main(){
     wc+=vec3(.01,.10,.11)*max(0.,h*3.+w.x*.3)*mix(1.,.4,dusk);
     // foam: bubbles that thin out as it fades
     vec3 b=texture2D(tBub,W.xz*.55+n.xz*.12).rgb,b2=texture2D(tBub,W.zx*.23+vec2(time*.01,0.)).rgb;float cell=b.r*.45+b.g*.35+b2.r*.30,fo=s.b;
-    float fm=smoothstep(.02,.55,fo-(cell*.62)*(1.-smoothstep(.75,1.4,fo)*.6));float lit=.62+.38*max(dot(n,sun),0.)+.25*(1.-cell);
+    float fm=smoothstep(.02,.55,fo-(cell*.62)*(1.-smoothstep(.75,1.4,fo)*.6));
+    // close up the foam is a lace of bubbles, never a solid sheet
+    if(near>.5){vec3 b3=texture2D(tBub,W.xz*1.7+n.xz*.2+vec2(0.,time*.02)).rgb;float c3=cell*.55+b3.r*.30+b3.g*.25;fm=smoothstep(.0,.50,min(fo,.62+.10*b2.r)-c3*.78)*.88;cell=mix(cell,c3,.6);}float lit=.62+.38*max(dot(n,sun),0.)+.25*(1.-cell);
     wc=mix(wc,vec3(.86,.94,.96)*lit*mix(1.0,.55,dusk),fm*.94);
     // a soft white line where the water meets a body
     float edge=1.-smoothstep(0.,.045,max(0.,h-P.y)+max(0.,length(P-W)-.12));wc+=vec3(.5,.56,.58)*edge*(.10+.45*b.g)*.5*mix(1.,.5,dusk)*step(d,.9999);
@@ -84,8 +87,13 @@ void main(){
    }}}
 
  // replays: what is far behind the player goes soft, as through a long lens
- if(dof.z>0.&&!wet){float k=dof.z*smoothstep(dof.x,dof.y,d>.99999?200.:far0);if(k>.01)col=mix(col,mix(texture2D(tHalf,vUv).rgb,texture2D(tBlur,vUv).rgb,smoothstep(.3,1.,k))*(d>.99999?1.:mix(1.,.6,dusk)),k*(d>.99999?smoothstep(.04,.22,distance(texture2D(tBlur,vUv).rgb,clr)):1.));}
+ if(dof.z>0.&&!wet){float k=dof.z*smoothstep(dof.x,dof.y,d>.99999?200.:far0);if(k>.02&&lens<.5)col=mix(col,texture2D(tBlur,vUv).rgb*(d>.99999?1.:mix(1.,.6,dusk)),smoothstep(.02,.4,k));else if(k>.02){
+  // gathers light over a disc, leaving out anything nearer that is in focus, so nothing sharp shows through or bleeds round the player
+  vec2 R=vec2(px0.y/px0.x,1.)*.0165*k;float a0=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283;vec3 g=vec3(0.);float m=0.;
+  for(int i=0;i<20;i++){float f=float(i)+.5,a=a0+f*2.39996;vec2 q=vUv+vec2(cos(a),sin(a))*sqrt(f/20.)*R;vec3 c=min(texture2D(tHalf,q).rgb,vec3(3.));float z=length(wpos(q,texture2D(tDep,q).x)-eye),w=smoothstep(dof.x-1.,dof.x+2.,z)*(1.+dot(c,vec3(.35)));g+=c*w;m+=w;}
+  if(m>.5)col=mix(col,g/m*(d>.99999?1.:mix(1.,.6,dusk)),smoothstep(.02,.22,k));}}
  if(glow>0.){vec3 g=texture2D(tBlur,vUv).rgb;col+=max(g-vec3(.95),0.)*glow;}
+ if(near>.5){float l=dot(col,vec3(.25,.65,.10));col=max(vec3(0.),mix(vec3(l),col,1.10));col*=mix(.90,1.06,smoothstep(.02,.45,l));}
  float v=length((vUv-.5)*vec2(1.,.9));col*=1.-smoothstep(.35,.95,v)*(.22+vig*.75);
  gl_FragColor=vec4(col*fade,1.);
  #include <tonemapping_fragment>
@@ -101,7 +109,7 @@ export function makeWater(r,sun){
  let a=new T.WebGLRenderTarget(512,352,o),b=new T.WebGLRenderTarget(512,352,o);
  const hit=[...Array(28)].map(()=>new T.Vector4()),amt=[...Array(28)].map(()=>new T.Vector2());
  const sim=new T.ShaderMaterial({vertexShader:V,fragmentShader:SIM,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{prev:{value:null},px:{value:new T.Vector2(1/512,1/352)},dt:{value:0},hit:{value:hit},amt:{value:amt},cnt:{value:0}}});
- const mat=new T.ShaderMaterial({vertexShader:V,fragmentShader:FRAG,depthTest:false,depthWrite:false,uniforms:{tCol:{value:null},tDep:{value:null},tSim:{value:null},tWav:{value:surface()},tBub:{value:bubbles()},ivp:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},time:{value:0},vig:{value:0},ssr:{value:1},fade:{value:1},dusk:{value:0},sun:{value:sun},glow:{value:0},dof:{value:new V3()},clr:{value:new T.Color()},tHalf:{value:null},tBlur:{value:null}}});
+ const mat=new T.ShaderMaterial({vertexShader:V,fragmentShader:FRAG,depthTest:false,depthWrite:false,uniforms:{tCol:{value:null},tDep:{value:null},tSim:{value:null},tWav:{value:surface()},tBub:{value:bubbles()},ivp:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},time:{value:0},vig:{value:0},ssr:{value:1},near:{value:0},lens:{value:1},px0:{value:new T.Vector2(1,1)},fade:{value:1},dusk:{value:0},sun:{value:sun},glow:{value:0},dof:{value:new V3()},clr:{value:new T.Color()},tHalf:{value:null},tBlur:{value:null}}});
  const small=(w,h)=>new T.WebGLRenderTarget(w,h,o),post=f=>new T.ShaderMaterial({vertexShader:V,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:null},px:{value:new T.Vector2()}}}),down=post(DOWN),blur=post(BLUR);let h1=null,b1,b2;
  const u=mat.uniforms;let q=[];
  return{u,waves:u.tWav.value,
@@ -110,4 +118,4 @@ export function makeWater(r,sun){
   // three small passes: a quarter-size copy, then an eighth-size blur across and down
   soften(rt){const w=Math.max(8,rt.width>>2),h=Math.max(8,rt.height>>2);if(!h1||h1.width!==w||h1.height!==h){h1?.dispose();b1?.dispose();b2?.dispose();h1=small(w,h);b1=small(w>>1,h>>1);b2=small(w>>1,h>>1)}
    const go=(m,t,to,x,y)=>{m.uniforms.t.value=t;m.uniforms.px.value.set(x,y);quad.material=m;r.setRenderTarget(to);r.render(scene,cam)};go(down,rt.texture,h1,1/rt.width,1/rt.height);go(down,h1.texture,b2,1/w,1/h);go(blur,b2.texture,b1,2/w,0);go(blur,b1.texture,b2,0,2/h);u.tHalf.value=h1.texture;u.tBlur.value=b2.texture},
-  draw(rt,c){u.tCol.value=rt.texture;u.tDep.value=rt.depthTexture;u.tSim.value=a.texture;u.vp.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);u.ivp.value.copy(u.vp.value).invert();u.eye.value.copy(c.position);quad.material=mat;r.setRenderTarget(null);r.render(scene,cam)}}}
+  draw(rt,c){u.px0.value.set(rt.width,rt.height);u.tCol.value=rt.texture;u.tDep.value=rt.depthTexture;u.tSim.value=a.texture;u.vp.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);u.ivp.value.copy(u.vp.value).invert();u.eye.value.copy(c.position);quad.material=mat;r.setRenderTarget(null);r.render(scene,cam)}}}
