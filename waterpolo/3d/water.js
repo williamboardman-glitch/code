@@ -1,6 +1,7 @@
 // The pool water: a small ripple and foam simulation, and one full-screen pass that
 // bends, tints and lights everything seen through the surface.
 import * as T from './three.min.js';
+const V3=T.Vector3;
 export const PX=15,PZ=10.25; // half size of the water in metres
 const N=256;
 // a tileable height field, its slopes, and the caustics that light bent through it would draw
@@ -19,11 +20,18 @@ function bubbles(){const n=256,pts=[];let s=5;const R=()=>(s=(s*16807)%214748364
  const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 export const SKY=`
 uniform vec3 sun;uniform float dusk;
-vec3 skyCol(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.86,1.02,1.16),vec3(.16,.36,.80),pow(clamp(y*1.25,0.,1.),.55));
- float s=max(dot(d,sun),0.);c+=vec3(1.,.82,.55)*(.35*pow(s,8.)+.9*pow(s,90.));if(dusk<.5)return c;
+float FL=1.;
+vec3 skyCol(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.60,.86,1.12),vec3(.045,.22,.78),pow(clamp(y*1.3,0.,1.),.60));
+ float s=max(dot(d,sun),0.);c+=vec3(1.,.82,.55)*(.30*pow(s,8.)+.9*pow(s,90.));if(dusk<.5)return c;
  // night: a dark sky with stars, and floodlights on four towers that shine on the water
- c=mix(vec3(.050,.060,.105),vec3(.007,.013,.040),pow(clamp(y*1.6,0.,1.),.5));vec3 g=floor(d*85.);float k=fract(sin(dot(g,vec3(12.99,78.23,37.72)))*43758.5);vec3 q=fract(d*85.)-.5;c+=vec3(.8,.88,1.)*step(.988,k)*smoothstep(.34,.0,length(q))*smoothstep(.08,.3,y);
- vec3 f=vec3(abs(d.x),d.y,abs(d.z)),l=normalize(vec3(29.,10.,8.)),l2=normalize(vec3(12.,12.,24.));float a=max(max(dot(f,l),0.),max(dot(f,l2),0.));c+=vec3(.92,.97,1.)*(6.*pow(a,1400.)+.35*pow(a,90.)+.05*pow(a,10.));return c;}`;
+ c=mix(vec3(.052,.080,.150),vec3(.006,.013,.045),pow(clamp(y*1.6,0.,1.),.5));vec3 g=floor(d*85.);float k=fract(sin(dot(g,vec3(12.99,78.23,37.72)))*43758.5);vec3 q=fract(d*85.)-.5;c+=vec3(.8,.88,1.)*step(.988,k)*smoothstep(.34,.0,length(q))*smoothstep(.08,.3,y);
+ vec3 f=vec3(abs(d.x),d.y,abs(d.z)),l=normalize(vec3(29.,10.,8.)),l2=normalize(vec3(12.,12.,24.));float a=max(max(dot(f,l),0.),max(dot(f,l2),0.));c+=FL*vec3(.92,.97,1.)*(6.*pow(a,1400.)+.35*pow(a,90.)+.05*pow(a,10.));return c;}`;
+// soft white clouds, only worked out where the sky itself is seen
+const CLOUD=`
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+vec3 clouds(vec3 c,vec3 d){if(d.y<.015)return c;vec2 p=d.xz/(d.y+.16)*1.25+vec2(time*.006,3.7);float a=0.,m=.5,b=0.;vec2 q=p;for(int i=0;i<5;i++){a+=m*ns(q);q=q*2.07+7.3;m*=.5;}
+ b=ns((p+sun.xz*.35)*2.1)*.5+ns((p+sun.xz*.35)*4.3)*.25;float k=smoothstep(.47,.74,a)*smoothstep(.015,.14,d.y);vec3 w=mix(vec3(1.18,1.14,1.08),vec3(.62,.72,.86),smoothstep(.15,.62,b)*.8);w=mix(w,vec3(.030,.040,.075),dusk);return mix(c,w,k*mix(.92,.7,dusk));}`;
 const V='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const SIM=`precision highp float;varying vec2 vUv;uniform sampler2D prev;uniform vec2 px;uniform float dt;uniform vec4 hit[28];uniform vec2 amt[28];uniform int cnt;
 void main(){vec4 c=texture2D(prev,vUv);float s=texture2D(prev,vUv+vec2(px.x,0.)).r+texture2D(prev,vUv-vec2(px.x,0.)).r+texture2D(prev,vUv+vec2(0.,px.y)).r+texture2D(prev,vUv-vec2(0.,px.y)).r;
@@ -33,19 +41,22 @@ void main(){vec4 c=texture2D(prev,vUv);float s=texture2D(prev,vUv+vec2(px.x,0.))
  for(int i=0;i<28;i++){if(i>=cnt)break;vec2 d=w-hit[i].xy;float g=exp(-dot(d,d)/(hit[i].z*hit[i].z));h+=g*amt[i].x;f+=g*amt[i].y;}
  gl_FragColor=vec4(clamp(h,-.35,.35),c.r,min(f,1.5),1.);}`;
 const FRAG=`precision highp float;varying vec2 vUv;
-uniform sampler2D tCol,tDep,tSim,tWav,tBub;uniform mat4 ivp,vp;uniform vec3 eye;uniform float time,vig,ssr,fade;uniform vec2 res;
+uniform sampler2D tCol,tDep,tSim,tWav,tBub;uniform mat4 ivp,vp;uniform vec3 eye;uniform float time,vig,ssr,fade,glow;uniform vec3 dof,clr;uniform sampler2D tHalf,tBlur;
 ${SKY}
+${CLOUD}
 vec3 wpos(vec2 u,float d){vec4 p=ivp*vec4(u*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
 vec2 su(vec2 p){return p/vec2(30.,20.5)+.5;}
 vec4 wav(vec2 p){vec4 a=texture2D(tWav,p*.105+vec2(time*.013,time*.009)),b=texture2D(tWav,p.yx*.19+vec2(-time*.02,time*.012)),c=texture2D(tWav,p*.47+vec2(time*.03,-time*.041));
  return vec4(a.xy*.52+b.yx*.4+c.xy*.17,a.z*.62+b.z*.38,1.);}
 float caus(vec2 p){float a=texture2D(tWav,p*.17+vec2(time*.021,time*.012)).a,b=texture2D(tWav,p.yx*.21-vec2(time*.017,-time*.02)).a;return min(a,b)*1.55;}
+// at night lamps in the pool walls light the water from inside
+float lamps(vec3 P){vec3 a=vec3(mod(P.x+3.,6.)-3.,P.y+1.0,10.2-abs(P.z)),b=vec3(14.9-abs(P.x),P.y+1.0,mod(P.z+2.5,5.)-2.5);return 1./(1.+dot(a,a)*.55)+1./(1.+dot(b,b)*.55);}
 vec3 under(vec3 col,vec3 P,float len){float dep=max(0.,-P.y);vec2 q=P.xz+sun.xz/sun.y*dep*.75;
- col*=mix(1.,.55+.75*caus(q),smoothstep(0.,.35,dep)*exp(-dep*.12));
- vec3 tr=exp(-vec3(.62,.13,.07)*len);return col*tr+vec3(.006,.20,.30)*(1.-exp(-len*.42))*mix(1.,.36,dusk);}
+ col*=mix(1.,mix(.46,.62,dusk)+mix(.92,.42,dusk)*caus(q),smoothstep(0.,.35,dep)*exp(-dep*.12));
+ vec3 tr=exp(-vec3(.62,.13,.07)*len);vec3 fog=vec3(.004,.205,.315)*(1.-exp(-len*.42))*mix(1.,.30,dusk);if(dusk>.5){float g=lamps(P);col*=.62+g*1.9;fog+=vec3(.05,.44,.56)*g*(1.-exp(-len*.9))*.75;}return col*tr+fog;}
 void main(){
  float d=texture2D(tDep,vUv).x;vec3 P=wpos(vUv,d),F=wpos(vUv,1.),rd=normalize(F-eye);vec3 col=texture2D(tCol,vUv).rgb;
- if(d>.99999)col=skyCol(rd);else{vec2 o=max(abs(P.xz)-vec2(13.5,9.6),0.);col*=mix(1.,.30+.70*exp(-length(o)*.30),dusk);}
+ float far0=length(P-eye);bool wet=false;if(d>.99999){FL=0.;col=clouds(skyCol(rd),rd);FL=1.;}else{vec2 o=max(abs(P.xz)-vec2(13.5,9.6),0.);col*=mix(1.,.30+.70*exp(-length(o)*.30),dusk);}
  if(rd.y<-.001){
   float t=-eye.y/rd.y;vec3 W=eye+rd*t;vec2 e=vec2(15.,10.25);
   if(abs(W.x)<e.x&&abs(W.z)<e.y){
@@ -56,8 +67,8 @@ void main(){
     float len=length(P-W);vec2 off=n.xz*vec2(1.,-.7)*min(len,1.2)*.42/max(t,.8);
     vec2 uv2=clamp(vUv+off,.001,.999);float d2=texture2D(tDep,uv2).x;vec3 P2=wpos(uv2,d2);if(P2.y>h+.01){uv2=vUv;P2=P;}
     vec3 bed=texture2D(tCol,uv2).rgb;bed=under(bed,P2,length(P2-W));
-    vec3 r=reflect(rd,n);r.y=abs(r.y);float fr=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);
-    vec3 env=skyCol(normalize(r+vec3(0.,.06,0.)));float st=smoothstep(.30,.12,r.y);env=mix(env,(vec3(.16,.20,.24)+.10*sin(vec3(3.,5.,7.)*r.x*9.))*mix(1.,.25,dusk),st*.75);
+    vec3 r=reflect(rd,n);r.y=abs(r.y);float fr=min(.02+.98*pow(1.-max(dot(-rd,n),0.),5.),.60);
+    vec3 env=skyCol(normalize(r+vec3(0.,.06,0.)));float st=smoothstep(.30,.12,r.y);float cr=texture2D(tBub,vec2(atan(r.x,r.z)*1.7,r.y*2.2)).g;env=mix(env,mix(vec3(.10,.17,.24),vec3(.40,.44,.48),cr)*mix(1.,.30,dusk),st*.80);
     if(ssr>.5&&t<26.){vec3 q=W;float stp=.22;for(int i=0;i<11;i++){q+=r*stp;stp*=1.32;vec4 c=vp*vec4(q,1.);vec2 c2=c.xy/c.w*.5+.5;if(c2.x<0.||c2.x>1.||c2.y>1.||c2.y<0.)break;float sd=texture2D(tDep,c2).x;vec3 sp=wpos(c2,sd);float a=distance(sp,eye),b=distance(q,eye);if(a<b&&b-a<stp*1.6+.15&&sp.y>.02&&abs(sp.x)<14.8&&abs(sp.z)<9.4){env=texture2D(tCol,c2).rgb;break;}}}
     vec3 hv=normalize(sun-rd);float sp=pow(max(dot(n,hv),0.),900.)*26.+pow(max(dot(n,hv),0.),120.)*.5;
     vec3 wc=mix(bed,env,fr)+vec3(1.,.92,.78)*sp*mix(1.,.5,dusk);
@@ -68,23 +79,35 @@ void main(){
     float fm=smoothstep(.02,.55,fo-(cell*.62)*(1.-smoothstep(.75,1.4,fo)*.6));float lit=.62+.38*max(dot(n,sun),0.)+.25*(1.-cell);
     wc=mix(wc,vec3(.86,.94,.96)*lit*mix(1.0,.55,dusk),fm*.94);
     // a soft white line where the water meets a body
-    float edge=1.-smoothstep(0.,.10,length(P-W));wc+=vec3(.5,.56,.58)*edge*.35*mix(1.,.5,dusk)*step(d,.9999);
-    col=wc;
+    float edge=1.-smoothstep(0.,.045,max(0.,h-P.y)+max(0.,length(P-W)-.12));wc+=vec3(.5,.56,.58)*edge*(.10+.45*b.g)*.5*mix(1.,.5,dusk)*step(d,.9999);
+    col=wc;wet=true;
    }}}
+
+ // replays: what is far behind the player goes soft, as through a long lens
+ if(dof.z>0.&&!wet){float k=dof.z*smoothstep(dof.x,dof.y,d>.99999?200.:far0);if(k>.01)col=mix(col,mix(texture2D(tHalf,vUv).rgb,texture2D(tBlur,vUv).rgb,smoothstep(.3,1.,k))*(d>.99999?1.:mix(1.,.6,dusk)),k*(d>.99999?smoothstep(.04,.22,distance(texture2D(tBlur,vUv).rgb,clr)):1.));}
+ if(glow>0.){vec3 g=texture2D(tBlur,vUv).rgb;col+=max(g-vec3(.95),0.)*glow;}
  float v=length((vUv-.5)*vec2(1.,.9));col*=1.-smoothstep(.35,.95,v)*(.22+vig*.75);
  gl_FragColor=vec4(col*fade,1.);
  #include <tonemapping_fragment>
+ {vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.97,1.,1.035),vec3(1.025,1.005,.965),smoothstep(.1,.8,l));gl_FragColor.rgb=clamp(c,0.,1.);}
  #include <colorspace_fragment>
 }`;
+// small soft copies of the picture, for glow and for the soft background in replays
+const DOWN='precision highp float;varying vec2 vUv;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,vUv+o*px).rgb,vec3(9.));}gl_FragColor=vec4(c*.25,1.);}';
+const BLUR='precision highp float;varying vec2 vUv;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+px*1.385).rgb+texture2D(t,vUv-px*1.385).rgb)*.316;c+=(texture2D(t,vUv+px*3.231).rgb+texture2D(t,vUv-px*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}';
 export function makeWater(r,sun){
  const cam=new T.OrthographicCamera(-1,1,1,-1,0,1),scene=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;scene.add(quad);
  const o={type:T.HalfFloatType,format:T.RGBAFormat,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false};
  let a=new T.WebGLRenderTarget(512,352,o),b=new T.WebGLRenderTarget(512,352,o);
  const hit=[...Array(28)].map(()=>new T.Vector4()),amt=[...Array(28)].map(()=>new T.Vector2());
  const sim=new T.ShaderMaterial({vertexShader:V,fragmentShader:SIM,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{prev:{value:null},px:{value:new T.Vector2(1/512,1/352)},dt:{value:0},hit:{value:hit},amt:{value:amt},cnt:{value:0}}});
- const mat=new T.ShaderMaterial({vertexShader:V,fragmentShader:FRAG,depthTest:false,depthWrite:false,uniforms:{tCol:{value:null},tDep:{value:null},tSim:{value:null},tWav:{value:surface()},tBub:{value:bubbles()},ivp:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},time:{value:0},vig:{value:0},ssr:{value:1},fade:{value:1},dusk:{value:0},sun:{value:sun},res:{value:new T.Vector2()}}});
+ const mat=new T.ShaderMaterial({vertexShader:V,fragmentShader:FRAG,depthTest:false,depthWrite:false,uniforms:{tCol:{value:null},tDep:{value:null},tSim:{value:null},tWav:{value:surface()},tBub:{value:bubbles()},ivp:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},time:{value:0},vig:{value:0},ssr:{value:1},fade:{value:1},dusk:{value:0},sun:{value:sun},glow:{value:0},dof:{value:new V3()},clr:{value:new T.Color()},tHalf:{value:null},tBlur:{value:null}}});
+ const small=(w,h)=>new T.WebGLRenderTarget(w,h,o),post=f=>new T.ShaderMaterial({vertexShader:V,fragmentShader:f,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:null},px:{value:new T.Vector2()}}}),down=post(DOWN),blur=post(BLUR);let h1=null,b1,b2;
  const u=mat.uniforms;let q=[];
  return{u,waves:u.tWav.value,
   hit(x,z,rad,h,foam){if(q.length<28&&isFinite(x+z+rad+h+foam))q.push([x,z,rad,h,foam])},
   step(dt,n){for(let k=0;k<n;k++){q.forEach((h,i)=>{hit[i].set(h[0],h[1],h[2],0);amt[i].set(h[3],h[4])});const v=sim.uniforms;v.cnt.value=k?0:q.length;v.prev.value=a.texture;v.dt.value=dt/n;quad.material=sim;r.setRenderTarget(b);r.render(scene,cam);[a,b]=[b,a]}q=[]},
+  // three small passes: a quarter-size copy, then an eighth-size blur across and down
+  soften(rt){const w=Math.max(8,rt.width>>2),h=Math.max(8,rt.height>>2);if(!h1||h1.width!==w||h1.height!==h){h1?.dispose();b1?.dispose();b2?.dispose();h1=small(w,h);b1=small(w>>1,h>>1);b2=small(w>>1,h>>1)}
+   const go=(m,t,to,x,y)=>{m.uniforms.t.value=t;m.uniforms.px.value.set(x,y);quad.material=m;r.setRenderTarget(to);r.render(scene,cam)};go(down,rt.texture,h1,1/rt.width,1/rt.height);go(down,h1.texture,b2,1/w,1/h);go(blur,b2.texture,b1,2/w,0);go(blur,b1.texture,b2,0,2/h);u.tHalf.value=h1.texture;u.tBlur.value=b2.texture},
   draw(rt,c){u.tCol.value=rt.texture;u.tDep.value=rt.depthTexture;u.tSim.value=a.texture;u.vp.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);u.ivp.value.copy(u.vp.value).invert();u.eye.value.copy(c.position);quad.material=mat;r.setRenderTarget(null);r.render(scene,cam)}}}
