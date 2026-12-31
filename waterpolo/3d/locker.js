@@ -5,7 +5,7 @@ import {geo,image} from './swimmer.js';
 const V3=T.Vector3,cl=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>(t=cl(t,0,1),t*t*(3-2*t)),lp=(a,b,t)=>a+(b-a)*t,K=.92,HIP=1.12*K;
 export async function create({r,kit}){
  const {Swimmer,POSES,copy,mixTo}=kit;let seed=9;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const GREY=new T.Color('#46616b'),S=new T.Scene();S.background=new T.Color('#20303a');
+ const SZ=new T.Vector2(),GREY=new T.Color('#46616b'),S=new T.Scene();S.background=new T.Color('#20303a');
  const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,...o}),add=(g,m,p,sh=1,par=S)=>{const o=new T.Mesh(g,m);o.position.set(...p);o.castShadow=o.receiveShadow=!!sh;par.add(o);return o};
  const cv=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
  /* ---------- room ---------- */
@@ -57,6 +57,6 @@ export async function create({r,kit}){
    man.g.rotation.y=yaw;man.apply(Q,14,dt||1);man.body.material.userData.u.smile.value=(man.v>2?.75:1.35)+.3*j-.6*sq;man.mood(Math.max(dt,1e-4),.45*j,.15*sq);man.g.updateMatrixWorld();
    // far enough back for the whole body in any shape of window, or close enough to see the face
    const a=cam.aspect,ta=Math.tan(15*Math.PI/180),far=Math.max(1.06/ta,.62/(ta*a)),cl2=Math.max(.27/ta,.22/(ta*a)),d=lp(far,cl2,near),y=lp(1.0,1.66*(man.v>2?.955:1),near);eye.set(.10*d,y+lp(.22,.02,near),d);look.set(0,y,0);cam.fov=30;cam.position.copy(eye);cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();man.sun(A.set(-.4,.7,.6).normalize().transformDirection(cam.matrixWorldInverse));
-   if(API.dry)return;fin.uniforms.fade.value=ease(fade);r.setRenderTarget(rt);r.render(S,cam);fin.uniforms.t.value=rt.texture;r.setRenderTarget(null);r.setViewport(view.x,H2-view.y-view.h,view.w,view.h);r.render(qs,qc);r.setViewport(0,0,innerWidth,H2)},
+   if(API.dry)return;fin.uniforms.fade.value=ease(fade);r.setRenderTarget(rt);r.render(S,cam);fin.uniforms.t.value=rt.texture;r.setRenderTarget(null);r.setViewport(view.x,H2-view.y-view.h,view.w,view.h);r.render(qs,qc);r.getSize(SZ);r.setViewport(0,0,SZ.x,SZ.y)},
   dry:false,man};
  return API}

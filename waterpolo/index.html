@@ -808,7 +808,7 @@ const mv=e=>{if(e.pointerId!==sid)return;const r=stick.getBoundingClientRect();l
 // the stick jumps to wherever the thumb lands on the pool, and goes back to its corner on release
 function stickOff(){sid=null;pad.x=pad.y=0;stick.style.cssText='';$('nub').style.transform=''}
 cv.addEventListener('pointerdown',e=>{if(sid!==null||G.demo||paused||!$('touch').classList.contains('on'))return;e.preventDefault();sid=e.pointerId;cv.setPointerCapture(sid);
- const d=stick.offsetWidth,m=44,x=cl(e.clientX,m,innerWidth-m),y=cl(e.clientY,m,innerHeight-m);
+ const d=stick.offsetWidth,m=44,x=cl(e.clientX,m,W-m),y=cl(e.clientY,m,Ht-m);
  stick.style.cssText=`position:fixed;bottom:auto;opacity:.5;left:${x-d/2}px;top:${y-d/2}px`;mv(e)});
 cv.addEventListener('pointermove',mv);
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===sid)stickOff()});
@@ -853,7 +853,10 @@ function splash(x,y,n){if(G.fx.length>260)return;G.fx.push({ring:1,x,y,z:0,vx:0,
 let R3=null;let W=1,Ht=1,s=30,s0=30,zoom=1,cam=0,cy=0,dpr=1;const KY=.76,KZ=.85;
 // the graphics chip gave up: carry on in the simple look
 function lost3(){R3=C3=L3=null;$('cafe').classList.remove('real');show3();say('','The 3D picture stopped, so this is the simple look. Reload the page to get 3D back.',5)}
-function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*dpr;cv.height=Ht*dpr;s0=Math.min(W/17,Ht/18.6);s=s0*zoom;cy=Ht>W?Ht*.45:Ht*.565;R3?.resize(W,Ht);if(C3)C3.resize(W,Ht,c3Rat)}
+// the size comes from the picture itself: an iPad can still give the old window size when it says the size has changed
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth||innerWidth;Ht=cv.clientHeight||innerHeight;cv.width=W*dpr;cv.height=Ht*dpr;s0=Math.min(W/17,Ht/18.6);s=s0*zoom;cy=Ht>W?Ht*.45:Ht*.565;R3?.resize(W,Ht);if(C3)C3.resize(W,Ht,c3Rat);lockPlace()}
+// so it is also checked while playing, in case no message comes at all
+let sizeN=0;function sizeCheck(){if(++sizeN%12)return;const w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(w!==W||h!==Ht||Math.min(2,devicePixelRatio||1)!==dpr))size()}
 const X=x=>(x-cam)*s+W/2,Y=(y,z=0)=>cy+(y*KY-z*KZ)*s;
 // tileable light pattern for the water
 const tile=document.createElement('canvas');{const n=192,q=tile.getContext('2d');tile.width=tile.height=n;const pts=[...Array(20)].map(()=>[R()*n,R()*n]),im=q.createImageData(n,n);
@@ -1080,7 +1083,7 @@ let d3=0;
 // c3Slow: too slow even at its coarsest, so the next order goes back to the drawn one
 let C3=null,c3Slow=false,c3T=0,c3Rat=0,c3Busy=false;
 async function loadC3(){if(C3||c3Busy||!R3||S.look)return;c3Busy=true;try{C3=await R3.cafe();C3.night(!!S.night);c3Rat=Math.min(2,devicePixelRatio||1);C3.resize(W,Ht,c3Rat);if(cafeOpen&&!order)offer()}catch(e){console.warn('3D restaurant not available',e)}}
-const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return innerHeight<=480&&innerWidth>=innerHeight?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
+const real3=()=>$('cafe').classList.contains('real'),free3=()=>{const a=$('serve').getBoundingClientRect();return Ht<=480&&W>=Ht?{x:0,y:0,w:Math.max(40,a.left),h:Ht}:{x:0,y:0,w:W,h:Math.max(40,a.top)}};
 function drawC3(){const t=performance.now(),ms=t-d3;d3=t;C3.place(free3());C3.frame({dt:Math.min(.25,ms/1000),calm});g.clearRect(0,0,W,Ht);
  // slow computers get a coarser picture
  if(r3Auto&&!document.hidden){c3T+=(Math.min(ms,400)-c3T)*.05;if(c3T>36&&c3Rat>.6){c3Rat=Math.max(.6,c3Rat*.75);C3.resize(W,Ht,c3Rat);c3T=16}else if(c3T>70)c3Slow=true}}
@@ -1387,10 +1390,10 @@ $('pse').onclick=pause;
 const sndUi=()=>{$('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',S.sound)};
 $('snd').onclick=()=>{S.sound=!S.sound;save();sndUi();audio();$('snd').blur()};
 /* ---------- loop ---------- */
-addEventListener('resize',size);size();sndUi();menu();if(usr)sync();else cloud();
+addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(()=>{if(cv.clientWidth!==W||cv.clientHeight!==Ht)size()}).observe(cv);size();sndUi();menu();if(usr)sync();else cloud();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last=0,acc=0,noteT=0;
-function frame(t){const d=Math.min(.1,(t-last)/1000);last=t;
+function frame(t){sizeCheck();const d=Math.min(.1,(t-last)/1000);last=t;
  if(rep){if(!paused)stepRep(d)}
  else if(show&&R3&&!S.look)G.time+=d;
  else if(!paused&&!(calm&&G.demo&&G.time>3)){G.slow=Math.max(0,(G.slow||0)-d);acc+=d*(G.slow>0?.38:1);while(acc>=1/60){step(1/60);acc-=1/60}if(sayT>0&&(sayT-=d)<=0)$('s1').textContent=$('s2').textContent='';
