@@ -84,7 +84,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+tm)*43758
  function place(v){const ch=!rt||Math.abs(v.w*ratio-rt.width)>1||Math.abs(v.h*ratio-rt.height)>1;view2=v;if(!ch)return;const w=Math.max(8,Math.floor(v.w*ratio)),h=Math.max(8,Math.floor(v.h*ratio)),o={type:T.HalfFloatType,depthBuffer:false};rt?.depthTexture.dispose();rt?.dispose();b1?.dispose();b2?.dispose();rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});b1=new T.WebGLRenderTarget(w>>1,h>>1,o);b2=new T.WebGLRenderTarget(w>>1,h>>1,o);cam.aspect=w/h}
  const pass=(m,to)=>{quad.material=m;r.setRenderTarget(to);r.render(qs,qc)};
  /* ---------- the service ---------- */
- let t=0,st='idle',T0=0,calm=false,cues=null,cyc=0,scyc=0,starOn=false,fade=1,snap=true,icon=0,hot=false,lastX=0,lastSX=0,placed=false;
+ let t=0,st='idle',T0=0,calm=false,cues=null,cyc=0,scyc=0,starOn=false,fade=1,snap=true,icon=0,goat=false,hot=false,lastX=0,lastSX=0,placed=false;
  const eye=new V3(0,1.35,1.55),look=new V3(0,1.1,-.5),wantE=new V3(),wantL=new V3(),A=new V3(),B=new V3(),rr={p:new V3(),w:0},rl={p:new V3(),w:0},P=copy(POSES.BASE),Q=copy(POSES.BASE);
  const STAND={hy:0,p:.02,r:0,lr:0,tw:0,b:.03,np:.02,ny:0,R:[-.10,-.50,.05],L:[.10,-.50,.05],Re:[-.7,0,-.8],Le:[.7,0,-.8],Rp:[.9,0,-.2],Lp:[-.9,0,-.2],Rf:.35,Lf:.35,k:0,kk:.3},set=(o,p)=>{for(const k in p)if(Array.isArray(p[k]))for(let i=0;i<3;i++)o[k][i]=p[k][i];else o[k]=p[k];return o};
  const CLASP={R:[.16,-.30,.30],L:[-.05,-.31,.32],Rp:[.5,-.6,-.5],Lp:[-.3,.2,-.9],Re:[-.9,-.5,-.8],Le:[.9,-.5,-.8]},go=(s,c)=>{st=s;T0=t;cues=c||null},once=(k,at,e)=>{if(cues&&!cues['_'+k]&&e>=at){cues['_'+k]=1;cues[k]?.()}};
@@ -114,7 +114,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+tm)*43758
   if(trayV&&!lidOn&&hot&&st!=='away'){const n=st==='lift'&&e<TV.lift.up+.3?46:13;if(Math.random()<dt*n)puff(DISH.x+(Math.random()-.5)*.13,DISH.y+.06,DISH.z+(Math.random()-.5)*.11,(Math.random()-.5)*.03,.13+Math.random()*.09,(Math.random()-.5)*.02,1.7+Math.random(),.045,0,[1,.97,.92],.085)}
   puffs(dt);flames.forEach((f,i)=>{const k=1+.12*Math.sin(t*11+i*2)+.08*Math.sin(t*23+i);f.scale.set(1,2.3*k,1);if(!i)cand.intensity=.55*k})}
  const UP=new V3(0,1,0),GR=new V3(0,-.02,.1);
- function sparkle(){const n=icon===1?110:icon===0?46:0,c=icon===1?[1,.80,.34]:[.66,.95,1];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=.25+Math.random()*.55;puff(DISH.x+Math.cos(a)*.1,DISH.y+.08,DISH.z+Math.sin(a)*.1,Math.cos(a)*v,.9+Math.random()*1.3,Math.sin(a)*v*.7,1.3+Math.random()*.9,.004+Math.random()*.005,2.6,c,1)}}
+ function sparkle(){const n=goat?240:icon===1?110:icon===0?46:0,c=icon===1?[1,.80,.34]:[.66,.95,1];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=.25+Math.random()*.55;puff(DISH.x+Math.cos(a)*.1,DISH.y+.08,DISH.z+Math.sin(a)*.1,Math.cos(a)*v,.9+Math.random()*1.3,Math.sin(a)*v*.7,1.3+Math.random()*.9,.004+Math.random()*.005,2.6,goat?[[1,.45,.7],[1,.82,.3],[.4,1,.8],[.75,.5,1]][i%4]:c,1)}}
  let S0=0;const SX=.40,SZ=-.74;function enter(){starOn=true;S0=t;star.g.visible=true;star.g.position.set(calm?SX:2.1,HIP,SZ);mixTo(star.rig.cur,STAND,1);scyc=0}
  function drivestar(dt){const e=calm?99:t-S0,k=cl(e/1.35,0,1),x=lp(2.1,SX,1-(1-k)**1.6),m=star,mv=Math.abs(x-m.g.position.x);scyc+=mv/K/(4*STEP);const amp=1-ease((e-1.0)/.4),yaw=-Math.PI/2*(1-ease((e-.95)/.45))-.10;m.g.position.set(x,HIP,SZ);m.g.rotation.y=yaw;walk(m,scyc,amp,1.05);set(Q,STAND);const sw=Math.sin(scyc*2*Math.PI)*.24*amp;Q.R[2]+=sw;Q.L[2]-=sw;Q.hy=-.022*amp*(1+Math.cos(scyc*4*Math.PI))-.03;Q.R[0]=-.16;Q.L[0]=.16;Q.b=.03+.012*Math.sin(t*1.7);
   // a legend throws both arms up, everyone else waves, and then they rest their hands on their hips
@@ -132,7 +132,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+tm)*43758
   // what the restaurant does next. Cues are called as the moment comes: placed, ready, off, show
   offer(){go('offer');starOn=false;star.g.visible=false;snap=true;eye.set(.2,1.45,1.8)},
   out(){go('out')},
-  bring(p,c){icon=p.icon;hot=HOT.has(p.food);setFood(p.food,p.logo);star.dress({v:p.body,tone:p.tone,deep:p.deep,col:p.cap,ink:p.ink,num:p.num,blue:p.blue,legs:'#1c222c',face:p.face,hair:p.hair});star.body.material.userData.u.civ.value=1;{const c=star.body.material.userData.u.tone.value;c.r*=1.32;c.g*=1.14;c.b*=1.04};starOn=false;star.g.visible=false;for(const q of pv)q.l=0;go('bring',c);snap=true;wt.g.position.x=-2.3},
+  bring(p,c){icon=p.icon;goat=!!p.goat;hot=HOT.has(p.food);setFood(p.food,p.logo);star.dress({v:p.body,tone:p.tone,deep:p.deep,col:p.cap,ink:p.ink,num:p.num,blue:p.blue,legs:'#1c222c',face:p.face,hair:p.hair});star.body.material.userData.u.civ.value=1;{const c=star.body.material.userData.u.tone.value;c.r*=1.32;c.g*=1.14;c.b*=1.04};starOn=false;star.g.visible=false;for(const q of pv)q.l=0;go('bring',c);snap=true;wt.g.position.x=-2.3},
   lift(c){go('lift',{...c,off(){sparkle();c.off?.()}})},
   away(){go('away')},
   night(n){view.material.color.setRGB(...(n?[.20,.24,.42]:[1.15,1.15,1.15]))},
