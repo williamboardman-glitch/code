@@ -8,7 +8,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  const D=await(await fetch(new URL('./swimmers.json',import.meta.url))).json();
  const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.info.autoReset=false;
  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,cl=(v,a,b)=>v<a?a:v>b?b:v;
- const S=new T.Scene(),sunDir=new V3(-.42,.80,.43).normalize(),W3=makeWater(r,sunDir),kit=await loadKit(D,W3.waves,sunDir),{Swimmer,at,hero,crawl,LEN,POSES,mixTo,copy}=kit;
+ const S=new T.Scene(),sunDir=new V3(-.42,.80,.43).normalize(),W3=makeWater(r,sunDir),kit=await loadKit(D,W3.waves,sunDir),{Swimmer,at,hero,joyRoot,crawl,LEN,POSES,mixTo,copy}=kit;
  const envs=[];
  // light: a bright sky that everything reflects, and the sun
  {const sky=new T.Scene();sky.add(new T.Mesh(new T.SphereGeometry(10,32,20),new T.ShaderMaterial({side:T.BackSide,toneMapped:false,uniforms:{sun:{value:sunDir},dusk:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;${SKY}void main(){vec3 n=normalize(d);gl_FragColor=vec4(n.y>0.?skyCol(n):mix(vec3(.45,.55,.58),vec3(.10,.42,.50),smoothstep(0.,-.35,n.y)),1.);}`})));const p=new T.PMREMGenerator(r),u=sky.children[0].material.uniforms;envs.push(p.fromScene(sky,.02).texture);u.dusk.value=1;envs.push(p.fromScene(sky,.02).texture);S.environment=envs[0];S.environmentIntensity=.62}
@@ -123,7 +123,13 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   let dy=0,turn=0;
   // through your own eyes the arm stays the size the first-person view was framed for
   m.g.scale.setScalar(c.fp&&p===G.shooter?FPS:SC);
-  if(p.ex>0){o.hy=-.55}
+  // the scorer has a celebration of their own, which starts when the shot is finished
+  const own1=c.show?c.show.p===p:p===b.last&&G.phase==='goal'&&p.t!==G.next&&G.pt<2.6&&!(c.rep&&!c.rep.solo&&time-c.rep.shot<.75),cel=c.show?c.show.cel:c.cel?.(p)||0,nj='joy'+cel;let jt=0,root=null;
+  if(own1){const k=c.show?c.show.key:0;if(!m.joyOn||m.joyK!==k){m.joyOn=1;m.joyK=k;m.j0=time;m.jp=0}jt=(time-m.j0)%LEN[nj];root=joyRoot(cel,jt);const was=m.jp;m.jp=jt;
+   for(const e of({4:[.2],5:[.38,1.12],6:[.2],10:[.5,1.28]}[cel]||[]))if(was<e&&jt>=e){if(cel===4){for(const S of['R','L']){A.copy(m.rig.palm[S]).applyMatrix4(m.g.matrixWorld);burst(A.x,A.z,40,1.6,3,.15)}}else burst(p.x,p.y,e>1?120:60,2.2,e>1?4.4:3,.4);W3.hit(p.x,p.y,.55,-.12,.4)}}else m.joyOn=0;
+  m.g.rotation.order='YXZ';m.g.rotation.x=root?root[1]:0;
+  if(own1){mixTo(o,at(nj,jt),1);rate=cel===7?40:18;m.move=''}
+  else if(p.ex>0){o.hy=-.55}
   else if(m.move){mixTo(o,at(m.move,m.t),1);rate=m.move==='steal'?16:30;if(m.move==='back')turn=Math.PI*kit.ease((m.t-.12)/.42)}
   else if(G.phase==='goal'&&G.pt<2.6&&p.i!==undefined){const win=p.t!==G.next;mixTo(o,win?POSES.JOY:POSES.SAD,1);if(win){const n='joy'+(p===b.last?0:(p.i*3+p.t+1)%5);mixTo(o,at(n,(time*(.9+p.i*.03)+p.i*.37)%LEN[n]),1);rate=13}else rate=6}
   else if(G.spin&&G.spin.p===p){mixTo(o,POSES.SHIELD,1);o.hy+=G.spin.m*.12+Math.sin(time*13)*.03;o.r=Math.sin(time*9)*.16;o.tw+=Math.sin(time*7)*.2;rate=12}
@@ -143,7 +149,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   else if(b.o&&b.o.t!==p.t&&Math.hypot(b.o.x-p.x,b.o.y-p.y)<2.4){mixTo(o,POSES.MARK,1);ride();watch();o.R[1]+=.1+Math.sin(time*3+p.i)*.06;o.L[0]=.30+.12*si;o.Lp[0]=-.5*co}
   // strong legs lift a swimmer higher to shoot, block and save
   if((p.arm>0||charging||m.move==='throw'||m.move==='lob')&&!p.ex)o.hy+=((p.r?.[8]||3)-3)*.045;
-  const rp=c.rep&&c.rep.p===p?c.rep:null,ht=rp?time-rp.shot:9,act=rp&&ht>-.8&&ht<(G.phase==='goal'?.75:1.1);
+  const rp=c.rep&&c.rep.p===p?c.rep:null,ht=rp?time-rp.shot:9,act=rp&&!rp.solo&&ht>-.8&&ht<(G.phase==='goal'?.75:1.1);
   if(act){mixTo(o,hero(rp.kind,ht),1);o.hy+=((p.r?.[8]||3)-3)*.03;rate=55;m.rt=55;if((pr.ht??-9)<-.2&&ht>=-.2)burst(p.x,p.y,40,1.5,2.6,.35);if(ht>-.35&&ht<.3&&dt>0)for(let i=0;i<dt*260+Math.random()-.5;i++){A.copy(m.rig.palm.R).applyMatrix4(m.g.matrixWorld);emit(A.x+(Math.random()-.5)*.2,A.y-Math.random()*.2,A.z+(Math.random()-.5)*.2,(Math.random()-.5)*.8,-.2,(Math.random()-.5)*.8,1.2,.008+Math.random()**4*.018)}}
   // the throwing hand comes down hard on the water
   if(act&&(pr.ht??9)<.27&&ht>=.27&&rp.kind!=='lob'&&rp.kind!=='back'){A.copy(m.rig.palm.R).applyMatrix4(m.g.matrixWorld);burst(A.x,A.z,44,1.7,2.7,.15);W3.hit(A.x,A.z,.32,-.07,.3)}
@@ -153,11 +159,11 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
   // where the body is and which way it faces
   const goal=act&&ht>-.6?rp.aim+(rp.kind==='back'?Math.PI*(1+kit.ease(cl((ht-.28)/.42,0,1))):0):p.f+turn,lim=act?14:m.move==='roll'||p.roll>0?40:m.move==='back'?26:10;m.yaw=snap?goal:m.yaw+cl(wrap(goal-m.yaw),-lim*dt,lim*dt);
   m.lg=(m.lg||0)+((m.lunge||0)-(m.lg||0))*(1-Math.exp(-12*dt));if(p.i)m.lg=0;const side=m.lg;
-  m.bk=(m.bk||0)+((p.i||p.rush>0?fast*(m.move?0:1):0)*(act?0:.46)-(m.bk||0))*(1-Math.exp(-8*dt));m.g.position.set(p.x-Math.cos(m.yaw)*m.bk,0,p.y+side*(p.t?-1:1)-Math.sin(m.yaw)*m.bk);if(c.fp&&p===G.shooter){fpCam();m.g.position.set(FPV.e.x-.02,.50,FPV.e.z)}m.g.rotation.y=Math.PI/2-m.yaw;m.g.updateMatrixWorld();
+  m.bk=(m.bk||0)+((p.i||p.rush>0?fast*(m.move?0:1):0)*(act?0:.46)-(m.bk||0))*(1-Math.exp(-8*dt));m.g.position.set(p.x-Math.cos(m.yaw)*m.bk,root?root[0]:0,p.y+side*(p.t?-1:1)-Math.sin(m.yaw)*m.bk);if(c.fp&&p===G.shooter){fpCam();m.g.position.set(FPV.e.x-.02,.50,FPV.e.z)}m.g.rotation.y=Math.PI/2-m.yaw+(root?root[2]:0);m.g.updateMatrixWorld();
   for(const re of[reachR,reachL])if(re.w&&re.world)m.g.worldToLocal(re.p);
   // faces: shout after a goal, bare the teeth in a throw or a wrestle, breathe while swimming
   const joy=G.phase==='goal'&&p.t!==G.next&&G.pt<2.6&&p.i!==undefined,eff=act?ht>-.35&&ht<.5:!!m.move&&!m.move.startsWith('joy')||G.spin&&(G.spin.p===p||G.spin.q===p);
-  m.mood(Math.max(dt,1e-4),API.face?API.face[0]:joy?.75+.25*Math.sin(time*6+p.i*2):eff?.45:p.stun>0?.55:fast>.6?.22+.16*Math.sin(st):.05,API.face?API.face[1]:eff?.38:joy?.22:0);
+  if(own1&&!API.face){const q={7:[.1,0],8:[.2,.2],9:[.08,.15],11:[.25,.35],12:[.12,1],13:[jt<.5?.05:.5,jt<.5?.6:.1]}[cel]||[.8+.2*Math.sin(time*6),.2];m.mood(Math.max(dt,1e-4),...q)}else m.mood(Math.max(dt,1e-4),API.face?API.face[0]:joy?.75+.25*Math.sin(time*6+p.i*2):eff?.45:p.stun>0?.55:fast>.6?.22+.16*Math.sin(st):.05,API.face?API.face[1]:eff?.38:joy?.22:0);
   m.apply(o,snap?1e3:rate,Math.max(dt,1e-4),reachR,reachL);m.g.updateMatrixWorld();reachR.world=reachL.world=0;
   // wakes, foam and drips
   const fx=Math.cos(m.yaw),fz=Math.sin(m.yaw),sw=p.ex>0?0:Math.min(sp,5);
@@ -186,11 +192,11 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  /* ---------- one frame ---------- */
  const API={
   resize,quality,q,setNight,
-  frame(c){const G=c.G;if(G!==match)dressAll(G);let dt=cl(G.time-time,0,.1);if(G.time<time||G.time-time>1){snap=true;for(const m of men){m.move='';m.prev={}}}if(API.cut){snap=true;API.cut=false}time=G.time;const real=c.dt,b=G.ball;
+  frame(c){const G=c.G;if(G!==match)dressAll(G);let dt=cl(G.time-time,0,.1);if(G.time<time||G.time-time>1){snap=true;for(const m of men){m.move='';m.prev={};m.joyOn=0}}if(API.cut){snap=true;API.cut=false}time=G.time;const real=c.dt,b=G.ball;
    if(!b.o&&(lastO||b.age<lastAge)){b.shotId=(b.shotId||0)+1;if(b.shot&&!snap){const v=Math.hypot(b.vx,b.vy)||1;kick=Math.max(kick,Math.min(.07,v*.0036));for(let i=0;i<34;i++){const k=.15+Math.random()*.35;emit(b.x+(Math.random()-.5)*.25,Math.max(.05,b.z)+(Math.random()-.5)*.25,b.y+(Math.random()-.5)*.25,b.vx*k+(Math.random()-.5)*2.2,(Math.random()-.2)*2,b.vy*k+(Math.random()-.5)*2.2,1.1,.008+Math.random()**4*.02)}}}
    // things that splash
    for(const f of G.fx)if(!seen.has(f)){seen.add(f);if(f.ring){if(f.crown===2)continue;const big=f.crown===1;W3.hit(f.x,f.y,big?.6:.34,big?-.16:-.05,big?.42:.16);burst(f.x,f.y,big?120:16,big?2.6:1.3,big?6.2:2.6,big?.35:.2)}else if(f.c){const k=new T.Color(f.c);emit(f.x,f.z,f.y,f.vx,f.vz,f.vy,2.2,.045,.95,[k.r*1.3,k.g*1.3,k.b*1.3],.35)}else for(let i=0;i<2;i++)emit(f.x+(Math.random()-.5)*.12,f.z,f.y+(Math.random()-.5)*.12,f.vx*(.8+Math.random()*.4),f.vz*(.7+Math.random()*.4),f.vy*(.8+Math.random()*.4),1.5,.008+Math.random()**4*.024)}
-   G.ps.forEach((p,i)=>{const m=men[i],me=c.fp&&p===G.shooter;m.headG.visible=!me;m.body.material.userData.u.arm.value=me?1:0;m.g.visible=!(c.fp&&p.t===G.shooter?.t&&!me)&&!(me&&!b.o&&b.age>.55);drive(p,m,c,dt);m.sun(API.sv)});
+   G.ps.forEach((p,i)=>{const m=men[i],me=c.fp&&p===G.shooter;m.headG.visible=!me;m.body.material.userData.u.arm.value=me?1:0;m.g.visible=!(c.fp&&p.t===G.shooter?.t&&!me)&&!(me&&!b.o&&b.age>.55);drive(p,m,c,dt);if(c.show)m.g.visible=p===c.show.p;m.sun(API.sv)});ball.visible=!c.show;
    // the ball sits in the raised hand, then leaves from there
    const raised=b.o&&((G.cur===b.o&&G.chg>=0&&(G.phase==='pen'||G.hold>=.18))||b.o.arm>0||G.phase==='pen'||['fake','roll'].includes(men[G.ps.indexOf(b.o)].move));ball.scale.setScalar(c.fp?1:BALL);ball.position.set(b.x,b.z+(b.o?-.05:b.z<.05?.06:0),b.y);if(b.o&&!raised){const m=men[G.ps.indexOf(b.o)],k=(m.bk||0)*.35+.06;ball.position.x+=Math.cos(m.yaw)*k;ball.position.z+=Math.sin(m.yaw)*k}
    if(b.o){const m=men[G.ps.indexOf(b.o)];A.copy(m.rig.palm.R).addScaledVector(m.rig.pn.R,(BR*ball.scale.x+.02)/m.g.scale.x).applyMatrix4(m.g.matrixWorld);hold.lerp(ball.position,snap?1:0);rel.w=(rel.w||0)+((raised?1:0)-(rel.w||0))*(1-Math.exp(-18*dt));if(rel.who!==b.o){rel.who=b.o;rel.from=ball.position.clone();rel.k=1}ball.position.lerp(A,rel.w);rel.last=(rel.last||new V3()).copy(ball.position);if(!raised){ball.rotation.x+=(b.vy||0)*dt*3;ball.rotation.z-=(b.vx||0)*dt*3}rel.off=1}
@@ -214,10 +220,10 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
    else{const star=men.find((m,i)=>['back','lob','skip','roll','throw','volley','screw'].includes(m.move)&&G.ps[i].t===0&&!G.demo&&(G.slow>0)),p=star&&G.ps[men.indexOf(star)];push+=((p&&!c.calm?1:0)-push)*(1-Math.exp(-(p?7:2.4)*real));
     cam.fov=tall?38:27;const view=(tall?13:cl(12*W/H,14,21.5))*(1-.36*push-(ps&&!c.calm?.25:0)),ta=Math.tan(cam.fov*Math.PI/360),dist=view/2/(ta*W/H),pitch=(tall?.98:.66)-push*.20;
     const lim=Math.max(0,HX+1.6-view/2),tx=ps?Math.sign(G.shooter.t?-1:1)*(HX-3):p?(p.x*.62+b.x*.38):b.x,x=cl(tx,-lim-push*2,lim+push*2),z=(ps?0:p?p.y*.7:cl(b.y,-HY,HY)*(tall?.12:.22));wl.set(x+(G.demo&&W>900?-view*.18:0),0,z+(tall?(G.demo?8.5:1.5):-.7)*(1-push*.7));want.set(wl.x,Math.sin(pitch)*dist,wl.z+Math.cos(pitch)*dist)}
-   eye.lerp(want,k);look.lerp(wl,k);if(API.over){const o=API.over;eye.set(o[0],o[1],o[2]);look.set(o[3],o[4],o[5]);cam.fov=o[6]}cam.position.copy(eye);kick*=Math.exp(-5.5*real);if(kick>.002&&!c.calm){const t=performance.now()*.001,k=kick*Math.min(2.2,eye.distanceTo(look)*.12);cam.position.x+=Math.sin(t*61)*k;cam.position.y+=Math.sin(t*73+1)*k;cam.position.z+=Math.sin(t*67+2)*k*.6}cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();snap=false;API.sv=A.copy(sunDir).transformDirection(cam.matrixWorldInverse).clone();
+   eye.lerp(want,k);look.lerp(wl,k);if(API.over){const o=API.over;eye.set(o[0],o[1],o[2]);look.set(o[3],o[4],o[5]);cam.fov=o[6]}if(c.show)cam.setViewOffset(W,H,c.show.sx,c.show.sy,W,H);else if(cam.view?.enabled)cam.clearViewOffset();cam.position.copy(eye);kick*=Math.exp(-5.5*real);if(kick>.002&&!c.calm){const t=performance.now()*.001,k=kick*Math.min(2.2,eye.distanceTo(look)*.12);cam.position.x+=Math.sin(t*61)*k;cam.position.y+=Math.sin(t*73+1)*k;cam.position.z+=Math.sin(t*67+2)*k*.6}cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();snap=false;API.sv=A.copy(sunDir).transformDirection(cam.matrixWorldInverse).clone();
    const half=fp?6:Math.min(17,tall?13:14),cx=fp?HX-2:cl(look.x,-9,9);sun.target.position.set(cx,0,fp?0:look.z*.5-1);sun.position.copy(sunDir).multiplyScalar(30).add(sun.target.position);const sc=sun.shadow.camera;if(sc.right!==half){sc.left=sc.bottom=-half;sc.right=sc.top=half;sc.near=5;sc.far=60;sc.updateProjectionMatrix()}
-   const u=W3.u;up.intensity=(night?.95:0)+(c.rep?c.rep.solo?1.5:.45:0);u.time.value=time;if(API.view){const o=API.view;cam.position.set(o[0],o[1],o[2]);cam.lookAt(o[3],o[4],o[5]);cam.fov=o[6];cam.updateProjectionMatrix();cam.updateMatrixWorld()}u.vig.value=ps||fp?.45:0;u.fade.value=c.fade??1;
-   if(API.dry)return;r.info.reset();r.setRenderTarget(rt);r.render(S,cam);{const dof=c.rep&&API.over&&q.level>0?1:0,g=q.level>1?(night?.55:.30):0;u.glow.value=g;if(dof){const o=API.over,d=Math.hypot(o[3]-o[0],o[4]-o[1],o[5]-o[2]);u.dof.value.set(d+5,d+15,1)}else u.dof.value.set(0,1,0);if(dof||g)W3.soften(rt)}W3.draw(rt,cam);pm.uniforms.tDep.value=rt.depthTexture;pm.uniforms.res.value.set(rt.width,rt.height);pm.uniforms.ivp.value=u.ivp.value;pm.uniforms.eye.value=cam.position;pm.uniforms.k.value=rt.height/Math.tan(cam.fov*Math.PI/360);r.autoClear=false;r.render(sprayS,cam);r.autoClear=true},
+   const u=W3.u;up.intensity=(night?.95:0)+(c.show?1.2:c.rep?c.rep.solo?1.5:.45:0);u.time.value=time;if(API.view){const o=API.view;cam.position.set(o[0],o[1],o[2]);cam.lookAt(o[3],o[4],o[5]);cam.fov=o[6];cam.updateProjectionMatrix();cam.updateMatrixWorld()}u.vig.value=ps||fp?.45:0;u.fade.value=c.fade??1;
+   if(API.dry)return;r.info.reset();r.setRenderTarget(rt);r.render(S,cam);{const dof=(c.rep||c.show)&&API.over&&q.level>0?1:0,g=q.level>1?(night?.55:.30):0;u.glow.value=g;if(dof){const o=API.over,d=Math.hypot(o[3]-o[0],o[4]-o[1],o[5]-o[2]);u.dof.value.set(d+5,d+15,1)}else u.dof.value.set(0,1,0);if(dof||g)W3.soften(rt)}W3.draw(rt,cam);pm.uniforms.tDep.value=rt.depthTexture;pm.uniforms.res.value.set(rt.width,rt.height);pm.uniforms.ivp.value=u.ivp.value;pm.uniforms.eye.value=cam.position;pm.uniforms.k.value=rt.height/Math.tan(cam.fov*Math.PI/360);r.autoClear=false;r.render(sprayS,cam);r.autoClear=true},
   sv:sunDir.clone(),
   // a place in the pool as [x, y, pixels per metre] on the screen; null when it is behind the camera
   project(x,y,z=0){B.set(x,z,y).applyMatrix4(cam.matrixWorldInverse);const d=-B.z;if(d<.1)return null;B.applyMatrix4(cam.projectionMatrix);return[(B.x+1)/2*W,(1-B.y)/2*H,H/2/Math.tan(cam.fov*Math.PI/360)/d]},

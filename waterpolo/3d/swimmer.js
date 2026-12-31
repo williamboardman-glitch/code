@@ -77,6 +77,21 @@ const FLEX=pose({hy:-.28,p:-.06,np:-.06,ny:.5,R:[-.30,.26,.02],L:[.30,.26,.02],R
 const POINT=pose({hy:-.30,p:-.12,tw:.30,np:-.34,ny:.2,R:[-.10,.50,.34],Re:[-.9,-.2,0],Rp:[0,-.6,.8],Rf:.55,L:[.38,.10,-.06],Le:[.7,-.4,-.4],Lf:.2,kk:1.7}),POINT2=pose({...POINT,hy:-.35,tw:.05,ny:-.35,R:[-.36,.42,.22]});
 const SLAP=pose({hy:-.26,p:.04,np:-.10,R:[-.34,.46,.16],L:[.34,.46,.16],Re:[-.9,.1,0],Le:[.9,.1,0],Rp:[0,-.9,.4],Lp:[0,-.9,.4],Rf:0,Lf:0,kk:1.9}),SLAP2=pose({...SLAP,hy:-.46,p:.36,R:[-.32,-.14,.44],L:[.32,-.14,.44]});
 Object.assign(MOVES,{joy0:[[0,ROAR],[.30,ROAR2],[.62,ROAR]],joy1:[[0,PUMP],[.22,PUMP2],[.36,PUMP2],[.66,PUMP]],joy2:[[0,FLEX],[.55,FLEX],[.75,FLEX2],[1.30,FLEX2],[1.5,FLEX]],joy3:[[0,POINT],[.45,POINT2],[.95,POINT]],joy4:[[0,SLAP],[.20,SLAP2],[.32,SLAP2],[.62,SLAP]]});
+// the celebrations that can be bought. joyRoot moves the whole body: how high, how far it flips and how far it turns
+const TUCK=pose({hy:-.30,p:.35,b:.30,np:.25,R:[.02,-.30,.34],L:[-.02,-.30,.34],Rf:.6,Lf:.6,kk:.6}),CROUCH=pose({...ROAR2,hy:-.44,p:.20,R:[-.30,-.30,-.10],L:[.30,-.30,-.10]});
+const WIDE=pose({...ROAR,hy:-.22,p:-.08,R:[-.50,.20,.06],L:[.50,.20,.06],Rp:[0,1,0],Lp:[0,1,0],Rf:.05,Lf:.05});
+const BOT=pose({hy:-.28,p:0,np:0,ny:.6,R:[-.24,.20,.26],L:[.24,-.30,.26],Re:[-1,-.3,0],Le:[1,.3,0],Rp:[1,0,0],Lp:[-1,0,0],Rf:0,Lf:0,kk:1.2}),BOT2=pose({...BOT,ny:-.6,R:[-.24,-.30,.26],L:[.24,.20,.26],Re:[-1,.3,0],Le:[1,-.3,0]}),BOT3=pose({...BOT,ny:0,tw:.5,R:[-.24,-.04,.40],L:[.24,-.04,.40],Rp:[0,-1,0],Lp:[0,-1,0]}),BOT4=pose({...BOT3,tw:-.5});
+const DAB=pose({hy:-.20,p:.12,tw:.25,r:-.14,np:.45,ny:.55,R:[.26,.22,.24],Re:[-.6,.7,.4],Rp:[0,0,-1],Rf:.1,L:[.46,.32,.06],Le:[.6,-.4,0],Lp:[0,-1,0],Lf:.05,kk:1.7}),DAB2=pose({...DAB,tw:-.25,r:.14,ny:-.55,R:[-.46,.32,.06],Re:[-.6,-.4,0],Rp:[0,-1,0],L:[-.26,.22,.24],Le:[.6,.7,.4],Lp:[0,0,-1]});
+const HUSH=pose({hy:-.26,p:.02,np:-.08,R:[.13,.02,.27],Re:[-.7,-.8,0],Rp:[.8,0,-.4],Rf:.7,L:[.12,-.46,.04],Le:[1,0,-.4],Lp:[-1,0,0],Lf:.7,kk:1.4}),HUSH2=pose({...HUSH,ny:.7}),HUSH3=pose({...HUSH,ny:-.7});
+const FLY=pose({...PUMP,hy:-.16,p:-.04,R:[-.06,.57,.06],L:[.16,-.46,.02],Le:[.8,-.2,-.4]});
+const BABY=pose({hy:-.28,p:.10,b:.08,np:.38,ny:.25,r:.20,tw:.18,R:[.10,-.20,.27],L:[-.08,-.14,.30],Re:[-.8,-.5,0],Le:[.8,-.5,0],Rp:[0,1,-.3],Lp:[0,1,-.3],Rf:.3,Lf:.3,kk:1.3}),BABY2=pose({...BABY,ny:-.25,r:-.20,tw:-.18});
+const NAP=pose({hy:-.34,p:.04,r:-.22,np:.18,ny:.15,R:[.33,.06,.13],L:[-.02,.08,.12],Re:[-.5,-.9,.2],Le:[.8,-.6,.1],Rp:[1,.2,0],Lp:[-1,.2,0],Rf:.1,Lf:.1,kk:.9}),NAP2=pose({...NAP,hy:-.38,np:.24});
+const KISS=pose({hy:-.26,p:.05,np:.06,R:[.13,.01,.26],Re:[-.8,-.7,0],Rp:[.3,0,-1],Rf:.75,L:[.34,-.10,.28],Le:[.7,-.6,0],Lf:.2,kk:1.4}),KISS2=pose({...KISS,hy:-.20,p:-.08,np:-.20,tw:-.25,R:[-.34,.34,.32],Re:[-.8,-.5,0],Rp:[-.2,.8,.5],Rf:.05,L:[.46,.10,.18]});
+Object.assign(MOVES,{joy5:[[0,CROUCH],[.34,CROUCH],[.50,TUCK],[.92,TUCK],[1.16,WIDE],[1.45,ROAR],[1.75,ROAR2],[2.05,ROAR],[2.4,CROUCH]],joy6:[[0,CROUCH],[.2,WIDE],[1.35,WIDE],[1.6,ROAR],[2.1,ROAR],[2.3,CROUCH]],
+ joy7:[[0,BOT],[.32,BOT],[.42,BOT2],[.76,BOT2],[.86,BOT],[1.16,BOT],[1.26,BOT3],[1.58,BOT3],[1.70,BOT4],[2.02,BOT4],[2.14,BOT]],joy8:[[0,DAB],[.75,DAB],[.95,DAB2],[1.70,DAB2],[1.9,DAB]],
+ joy9:[[0,HUSH],[.5,HUSH],[.75,HUSH2],[1.25,HUSH2],[1.6,HUSH3],[2.1,HUSH3],[2.4,HUSH]],joy10:[[0,CROUCH],[.52,CROUCH],[.70,FLY],[1.25,FLY],[1.5,ROAR],[2.0,ROAR2],[2.4,CROUCH]],
+ joy11:[[0,BABY],[.6,BABY2],[1.2,BABY]],joy12:[[0,NAP],[1.1,NAP2],[2.2,NAP]],joy13:[[0,KISS],[.45,KISS],[.70,KISS2],[1.5,KISS2],[1.9,KISS]]});
+export function joyRoot(n,t){const s=(a,b)=>ease((t-a)/(b-a)),arc=(a,b)=>t>a&&t<b?Math.sin((t-a)/(b-a)*Math.PI):0;if(n===5){const u=cl((t-.36)/.80,0,1);return[1.10*arc(.36,1.16)-.12*arc(1.16,1.5),-6.28319*(u*.55+ease(u)*.45),0]}if(n===6)return[.10*arc(.1,1.4),0,12.56637*s(.12,1.38)];if(n===10)return[-.62*s(0,.42)*(1-s(.50,.62))+.80*arc(.50,1.30)-.12*arc(1.3,1.6),0,6.28319*s(.55,1.25)];return[0,0,0]}
 export const LEN=Object.fromEntries(Object.entries(MOVES).map(([k,v])=>[k,v[v.length-1][0]]));
 const NUM=['hy','p','r','lr','tw','b','np','ny','Rf','Lf','k','kk'],VEC=['R','L','Re','Le','Rp','Lp'];
 const copy=o=>{const q={};for(const k of NUM)q[k]=o[k];for(const k of VEC)q[k]=o[k].slice();return q};
@@ -194,4 +209,4 @@ varying vec3 vRest;varying float vIn;uniform sampler2D tL,tD,mask,wav;uniform ve
   mood(dt,o,sq=0){this.bl=(this.bl??Math.random()*4)-dt;if(this.bl<-.16)this.bl=1.6+Math.random()*4;const b=this.bl<0?Math.sin(-this.bl/.16*Math.PI):0,m=this.body.material.userData.u.mov.value,k=1-Math.exp(-12*dt);this.jw=(this.jw||0)+(o-(this.jw||0))*k;this.sq=(this.sq||0)+(sq-(this.sq||0))*k;const pv=G[this.v].body.piv;m.set(this.jw*.20,Math.max(b,this.sq),pv[0],pv[1]);this.brow.position.y=.0022*this.jw-.0030*this.sq;this.capU.value.copy(m)}
   sun(v){this.body.material.userData.u.sunV.value.copy(v)}
  }
- return{Swimmer,at,hero,crawl,LEN,POSES,pose,copy,mixTo,ease,cl}}
+ return{Swimmer,at,hero,joyRoot,crawl,LEN,POSES,pose,copy,mixTo,ease,cl}}
