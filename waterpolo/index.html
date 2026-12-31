@@ -1398,6 +1398,6 @@ function frame(t){const d=Math.min(.1,(t-last)/1000);last=t;
  const vis=W/s/2,lim=Math.max(0,HX+2.2-vis),off=G.demo&&W>900?-250/s:0,ct=cl(big&&!rep&&G.shooter?dirOf(G.shooter.t)*(HX-3):G.ball.x,-lim,lim)+off;cam+=(ct-cam)*(1-Math.exp(-4*d));
  cy=Ht>W?Ht*(G.demo&&W<=640?.13:.45):Ht*.565;if(rep)cy-=G.ball.y*s*KY*.5;draw();hud();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);load3();
-window.eggbeater={openLock,DRILLS,get L3(){return L3},get lockAt(){return lockAt},cook,look(id){const k=toneOf(id,0,0,0,0);return{...looksOf(id,k,0),tone:TONE[k]}},MEALS,get G(){return G},start,step,begin,startPen,P,S,down,up,shoot,give,inp,get rep(){return rep},get R3(){return R3},auto3(v){r3Auto=v},get C3(){return C3},bring(id){order={m:MEALS[0],d:[{p:STAR[id],isNew:true}],i:0};bring()},lift};
+window.eggbeater={STARS,openLock,DRILLS,get L3(){return L3},get lockAt(){return lockAt},cook,look(id){const k=toneOf(id,0,0,0,0);return{...looksOf(id,k,0),tone:TONE[k]}},MEALS,get G(){return G},start,step,begin,startPen,P,S,down,up,shoot,give,inp,get rep(){return rep},get R3(){return R3},auto3(v){r3Auto=v},get C3(){return C3},bring(id){order={m:MEALS[0],d:[{p:STAR[id],isNew:true}],i:0};bring()},lift};
 }
 </script></body></html>

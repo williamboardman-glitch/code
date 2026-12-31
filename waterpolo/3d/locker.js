@@ -4,7 +4,7 @@ import * as T from './three.min.js';
 import {geo,image} from './swimmer.js';
 const V3=T.Vector3,cl=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>(t=cl(t,0,1),t*t*(3-2*t)),lp=(a,b,t)=>a+(b-a)*t,K=.92,HIP=1.12*K;
 export async function create({r,kit}){
- const H=await fetch(new URL('./hair.json',import.meta.url)).then(x=>x.json()),{Swimmer,POSES,copy,mixTo}=kit;let seed=9;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const {Swimmer,POSES,copy,mixTo}=kit;let seed=9;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const GREY=new T.Color('#46616b'),S=new T.Scene();S.background=new T.Color('#20303a');
  const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.6,...o}),add=(g,m,p,sh=1,par=S)=>{const o=new T.Mesh(g,m);o.position.set(...p);o.castShadow=o.receiveShadow=!!sh;par.add(o);return o};
  const cv=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
@@ -32,7 +32,7 @@ export async function create({r,kit}){
  /* ---------- the player ---------- */
  const man=new Swimmer();man.rig.fine=true;man.eyes.material.emissiveIntensity=.10;man.g.scale.setScalar(K);man.g.position.set(0,HIP,0);man.feet={L:[.115,-1.05,.05,0],R:[-.115,-1.05,.02,0]};man.leg=0;man.kick=0;S.add(man.g);man.g.visible=false;
  const cap=new T.Mesh(man.cap.geometry,man.cap.material);cap.castShadow=true;S.add(cap);
- const tex={},geos={};async function hair(style,body){const s=H.s[style],b=s?.b[body];if(!b)return null;tex[style]=tex[style]||image(H.t[style],'webp');const k=style+body;geos[k]=geos[k]||geo({...s,...b});return[geos[k],await tex[style]]}
+ const LAY=9,LIFT={short01:.009,short02:.007,short03:.009,short04:.006,ponytail01:.005,bob02:.008,braid01:.005,long01:.007};const tex={},geos={};const files={};async function hair(style,body){if(!LIFT[style])return null;let s;try{s=await(files[style]=files[style]||fetch(new URL(`./hair/${style}.json`,import.meta.url)).then(x=>{if(!x.ok)throw x.status;return x.json()}))}catch(e){files[style]=null;return null}const b=s.b[body];if(!b)return null;tex[style]=tex[style]||image(s.t,'webp',false);const k=style+body;if(!geos[k]){const q=geo({...s,...b}),g=new T.InstancedBufferGeometry();g.index=q.index;for(const n in q.attributes)g.setAttribute(n,q.attributes[n]);g.boundingSphere=q.boundingSphere;g.setAttribute('ly',new T.InstancedBufferAttribute(Float32Array.from({length:LAY},(_,i)=>i/(LAY-1)),1));g.instanceCount=LAY;geos[k]=g}return[geos[k],await tex[style]]}
  const STAND={...copy(POSES.BASE),hy:-.012,p:.02,b:.03,np:.02,R:[-.15,-.50,.05],L:[.15,-.50,.05],Re:[-.7,0,-.8],Le:[.7,0,-.8],Rp:[.9,0,-.2],Lp:[-.9,0,-.2],Rf:.35,Lf:.35,kk:.3};
  /* ---------- picture ---------- */
  const cam=new T.PerspectiveCamera(30,1,.05,30),qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),fin=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},fade:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D t;uniform float fade;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb;vec2 v=u-.5;gl_FragColor=vec4(c*(1.-.55*dot(v,v))*fade,1.);
@@ -44,7 +44,7 @@ export async function create({r,kit}){
  const API={place,
   // p: the player's looks, club: name and colours
   async show(p,club){const my=++tick;man.dress({v:p.body,tone:p.tone,deep:p.deep,col:club.c,ink:club.k,num:p.num,blue:p.blue,legs:'#1c222c',face:p.face,hair:p.hair});const u=man.body.material.userData.u;u.civ.value=1;man.brow.material.emissive.set(p.hair).multiplyScalar(.55);u.tone.value.r*=1.16;u.tone.value.g*=1.06;
-   const w=await hair(p.style,p.body);if(my!==tick)return;man.wig(w,p.style==='bald'?0:p.style==='buzz'?.85:1);man.g.visible=true;man.cap.visible=false;cap.geometry=man.cap.geometry;cap.geometry.computeBoundingBox();const b=cap.geometry.boundingBox;cap.position.set(.42-(b.min.x+b.max.x)/2,BY+.018-b.min.y-.075,BZZ-(b.min.z+b.max.z)/2);
+   const w=await hair(p.style,p.body);if(my!==tick)return;man.wig(w,p.style==='bald'?0:p.style==='buzz'?.85:1,LIFT[p.style]);man.g.visible=true;man.cap.visible=false;cap.geometry=man.cap.geometry;cap.geometry.computeBoundingBox();const b=cap.geometry.boundingBox;cap.position.set(.42-(b.min.x+b.max.x)/2,BY+.018-b.min.y-.075,BZZ-(b.min.z+b.max.z)/2);
    doorM.forEach((m,i)=>m.color.set(i%2?club.k:club.c).lerp(GREY,.12));towel.forEach((m,i)=>m.color.set(i===1?club.k:club.c));
    const c=nameC.getContext('2d');c.clearRect(0,0,2048,256);c.font='800 170px Rubik,Arial Black,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#12303a';c.fillText(club.n.toUpperCase(),1024,136,2000);nameT.needsUpdate=true;fade=0},
   spin(d){turn+=d},face(on){want=on?1:0;if(on===undefined)return want;turn=.35},squat(){sqT=1},cheer(){joy=2.2},
@@ -58,5 +58,5 @@ export async function create({r,kit}){
    // far enough back for the whole body in any shape of window, or close enough to see the face
    const a=cam.aspect,ta=Math.tan(15*Math.PI/180),far=Math.max(1.06/ta,.62/(ta*a)),cl2=Math.max(.27/ta,.22/(ta*a)),d=lp(far,cl2,near),y=lp(1.0,1.66*(man.v>2?.955:1),near);eye.set(.10*d,y+lp(.22,.02,near),d);look.set(0,y,0);cam.fov=30;cam.position.copy(eye);cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();man.sun(A.set(-.4,.7,.6).normalize().transformDirection(cam.matrixWorldInverse));
    if(API.dry)return;fin.uniforms.fade.value=ease(fade);r.setRenderTarget(rt);r.render(S,cam);fin.uniforms.t.value=rt.texture;r.setRenderTarget(null);r.setViewport(view.x,H2-view.y-view.h,view.w,view.h);r.render(qs,qc);r.setViewport(0,0,innerWidth,H2)},
-  dry:false,man,styles:Object.keys(H.s)};
+  dry:false,man};
  return API}
