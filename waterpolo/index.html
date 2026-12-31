@@ -95,8 +95,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 #rep:not([hidden])~#touch{display:none}
 @media(max-width:640px){#rep .tag{top:122px}}@media(max-height:480px){#rep .card{padding:6px 12px;bottom:8px}#rpic svg{width:58px;height:58px}}
 #mkt h1{margin-bottom:6px}#mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}#mlist>div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:#cdeff0;border-radius:12px;padding:10px 12px}#mlist .weak{background:#dcdad2}#mlist .icon{background:#ffe981}
-#mlist svg,.deal svg{flex:none;width:56px;height:56px;background:var(--foam);border-radius:50%;padding:6px}#mlist b{display:block;font-size:17px;overflow-wrap:anywhere}#mlist small{font-size:14px;font-weight:500}#mlist button{background:var(--ink);color:#fff;min-width:96px}#mlist p{grid-column:1/-1;margin:0}#mtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0}#mtop .num{font-size:26px}#mtab{display:flex;flex-wrap:wrap;gap:8px}
-.deal{display:flex;align-items:center;gap:14px}.bids{display:grid;gap:8px}.bids button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px}.bids button svg{width:34px;height:28px;flex:none}.bids button span{flex:1}.bids button b{white-space:nowrap}
+#mkind{margin-bottom:12px}#mlist button.no{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px #053b4766}#mlist svg,.deal svg{flex:none;width:56px;height:56px;background:var(--foam);border-radius:50%;padding:6px}#mlist b{display:block;font-size:17px;overflow-wrap:anywhere}#mlist small{font-size:14px;font-weight:500}#mlist button{background:var(--ink);color:#fff;min-width:96px}#mlist p{grid-column:1/-1;margin:0}#mtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0}#mtop .num{font-size:26px}#mtab{display:flex;flex-wrap:wrap;gap:8px}
+.deal{display:flex;align-items:center;gap:14px}.deal h2{min-width:0;overflow-wrap:anywhere}#box .deal h2{font-size:clamp(22px,7vw,32px)}.bids{display:grid;gap:8px}.bids button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px}.bids button svg{width:34px;height:28px;flex:none}.bids button span{flex:1}.bids button b{white-space:nowrap}
 .row>.wide{flex-basis:100%}#won{margin:0;padding-left:20px}.won{background:var(--sun);border-radius:8px;padding:6px 12px}
 .lg{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}.lg th{font-size:13px;text-align:right;padding:0 4px}.lg td{padding:5px 4px;text-align:right;border-bottom:1px solid #9fdadd}.lg th:nth-child(2),.lg td:nth-child(2){text-align:left;width:60%}.lg abbr{text-decoration:none}
 .lg td i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);margin-right:8px;vertical-align:-1px}.lg .me{background:var(--ink);color:#fff}.lg td:first-child{border-left:6px solid transparent}.lg .up td:first-child{border-left-color:#1d9a55}.lg .dn td:first-child{border-left-color:var(--red)}
@@ -129,7 +129,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 
 <main class="sheet" id="menu">
  <div><h1>Eggbeater</h1><p>Seven-a-side water polo, named after the kick that keeps you up.</p></div>
- <section><h2>Your team</h2><div id="dream"><button id="useD"></button><button id="editD">Build your team</button><button id="orderD"></button><button id="mktD">Marketplace</button></div><p>Play matches with your team to earn coins, then order food to get better players.</p></section>
+ <section><h2>Your team</h2><div id="dream"><button id="useD"></button><button id="editD">Build your team</button><button id="orderD"></button><button id="mktD">Marketplace</button></div><p>Play matches with your team to earn coins, then order food or visit the marketplace to get better players.</p></section>
  <section><h2>Or play as a club</h2><div id="clubs"></div></section>
  <div class="st" id="stats"></div>
  <section><h2>Quarter length</h2><div class="row" id="len"></div></section>
@@ -164,14 +164,15 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 </main>
 <main id="mkt" hidden>
  <h1>Marketplace</h1>
- <p>Sell players you don't need. The team that buys a player really uses them, so you may have to play against them later. Teams make new offers after every match.</p>
+ <p>Buy the players you want: legends cost 350 coins, stars 150 and beginners 60. Sell the ones you don't need. The team that buys a player really uses them, so you may have to play against them later.</p>
  <div id="mtop"><span class="num" id="mcoin"></span><div id="mtab"></div></div>
+ <div class="row" id="mkind"></div>
  <div id="mlist"></div>
  <div class="bar"><button id="mback">Done</button><button id="mfood">Order food</button></div>
 </main>
 <main id="team" hidden>
  <h1>Build your dream team</h1>
- <p>Tap a place in the pool, then tap who should play there. You start with beginners: win coins in matches and order food to find better players. Stars are food puns on real water polo players. Icons are great players of the past, turned into made-up companies. Beginners are invented and not very good. All ratings are made up for the game.</p>
+ <p>Tap a place in the pool, then tap who should play there. You start with beginners: win coins in matches, then order food or tap a player you don't have to buy them. Stars are food puns on real water polo players. Legends are great players of the past, turned into made-up companies. Beginners are invented and not very good. All ratings are made up for the game.</p>
  <div class="set"><label for="tname">Team name<input id="tname" maxlength="12" autocomplete="off"></label><div><div>Cap colour</div><div id="caps"></div></div><div id="ovr">Team overall <b class="num" id="tov"></b></div></div>
  <div class="cols"><div id="half"></div><section><h2 id="ptitle"></h2><div class="row" id="kind"></div><div id="pick"></div></section></div>
  <div class="bar"><button id="tback">Done</button><button id="tfood">Order food</button><button class="go" id="tplay">Play a match</button></div>
@@ -1060,7 +1061,7 @@ function drawMenu(){$('styles').innerHTML=Object.values(STYLES).map(([n,d])=>`<d
 for(const[id,k]of[['clubs','club'],['len','len'],['dif','dif']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.i;save();drawMenu();$(id).children[S[k]].focus();if(k==='club')start(S.club,(S.club+3)%8,true)};
 const food=f=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#053b47" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${FOOD[f]}</g></svg>`;
 const bars=(p)=>SHOWN[+p.gk].map(i=>[RATE[i],i]).map(([n,i])=>`<div>${n}</div><span role="img" aria-label="${p.r[i]} out of 5"><b style="width:${p.r[i]*20}%"></b></span>`).join('');
-let slot=4,kind=0;const KIND=['Everyone','Food stars','Icons','Beginners'];
+let slot=4,kind=0;const KIND=['Everyone','Food stars','Legends','Beginners'];
 function drawTeam(){const q=S.dream.sq;$('half').style.setProperty('--cap',CLUBS[S.dream.cap].c);
  $('half').innerHTML=PLACE.map(([n,x,y],i)=>`<button data-i="${i}" aria-pressed="${i===slot}" style="left:${x}%;top:${y}%">${food(STAR[q[i]].f)}<b class="num">${STAR[q[i]].ov}</b><span>${STAR[q[i]].n.split(' ')[1]}</span><small>${n}</small></button>`).join('');
  $('caps').innerHTML=CLUBS.slice(0,8).map((c,i)=>`<button data-i="${i}" aria-pressed="${i===S.dream.cap}" aria-label="${c.s} colour" style="background:${c.c}"></button>`).join('');
@@ -1068,14 +1069,14 @@ function drawTeam(){const q=S.dream.sq;$('half').style.setProperty('--cap',CLUBS
  $('kind').innerHTML=KIND.map((k,i)=>`<button data-i="${i}" aria-pressed="${i===kind}">${k}</button>`).join('');
  $('ptitle').textContent='Choose your '+PLACE[slot][0].toLowerCase()+' ('+S.own.length+' of '+STARS.length+' players)';
  const has=p=>S.own.includes(p.id);
- $('pick').innerHTML=[...STARS.filter(has),...STARS.filter(p=>!has(p))].filter(p=>p.gk===!slot&&(!kind||p.icon===kind-1)).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" class="${['','icon','weak'][p.icon]}${has(p)?'':' lock'}" aria-pressed="${at===slot}">${food(p.f)}<span class="nm">${p.n}<b class="num" aria-label="Overall ${p.ov}">${p.ov}</b></span><small>${['After '+p.w,'Icon, after '+p.w,'Invented beginner'][p.icon]}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():has(p)?'':S.sold[p.id]?'. Sold to '+CLUBS[S.sold[p.id][0]].s:'. Order food to find them'}</small><div class="st">${bars(p)}</div>${p.sty?`<div class="sty"><b>${STYLES[p.sty][0]}</b> ${STYLES[p.sty][1]}</div>`:''}</button>`}).join('')}
+ $('pick').innerHTML=[...STARS.filter(has),...STARS.filter(p=>!has(p))].filter(p=>p.gk===!slot&&(!kind||p.icon===kind-1)).map(p=>{const at=q.indexOf(p.id);return`<button data-id="${p.id}" class="${['','icon','weak'][p.icon]}${has(p)?'':' lock'}" aria-pressed="${at===slot}">${food(p.f)}<span class="nm">${p.n}<b class="num" aria-label="Overall ${p.ov}">${p.ov}</b></span><small>${['After '+p.w,'Legend, after '+p.w,'Invented beginner'][p.icon]}${at>=0?'. Playing '+PLACE[at][0].toLowerCase():has(p)?'':S.sold[p.id]?'. Sold to '+CLUBS[S.sold[p.id][0]].s+', '+price(p)+' coins':'. '+price(p)+' coins, or find them in food orders'}</small><div class="st">${bars(p)}</div>${p.sty?`<div class="sty"><b>${STYLES[p.sty][0]}</b> ${STYLES[p.sty][1]}</div>`:''}</button>`}).join('')}
 const dreamed=()=>{setDream();save();drawTeam()};
 function openTeam(){S.club=DREAM;$('menu').hidden=true;$('tools').hidden=true;$('team').hidden=false;$('tname').value=S.dream.name;dreamed();$('team').scrollTop=0}
 function closeTeam(){$('team').hidden=true;$('tools').hidden=false}
 $('editD').onclick=openTeam;$('useD').onclick=()=>{S.club=DREAM;save();drawMenu();start(DREAM,3,true)};
 $('half').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;drawTeam();$('half').children[slot].focus({preventScroll:true});if(innerWidth<=640)$('ptitle').scrollIntoView({behavior:'smooth'})};
 // choosing someone who already plays swaps the two places
-$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=S.dream.sq,id=b.dataset.id,at=q.indexOf(id);if(S.sold[id]){closeTeam();tabM=1;return openMkt()}if(!S.own.includes(id))return openCafe();if(at>=0)q[at]=q[slot];q[slot]=id;dreamed();$('pick').querySelector(`[data-id="${id}"]`).focus({preventScroll:true})};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=S.dream.sq,id=b.dataset.id,at=q.indexOf(id);if(!S.own.includes(id))return askBuy(STAR[id],()=>{unbox();drawTeam();$('pick').querySelector(`[data-id="${id}"]`)?.focus({preventScroll:true})});if(at>=0)q[at]=q[slot];q[slot]=id;dreamed();$('pick').querySelector(`[data-id="${id}"]`).focus({preventScroll:true})};
 $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=+b.dataset.i;drawTeam();$('kind').children[kind].focus({preventScroll:true})};
 $('caps').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.dream.cap=+b.dataset.i;dreamed();$('caps').children[S.dream.cap].focus()};
 $('tname').oninput=e=>{S.dream.name=e.target.value;setDream();save()};
@@ -1085,38 +1086,45 @@ const might=c=>{const m=r=>r.reduce((x,y)=>x+y)/r.length,b=m(c.r);return b+(c.bt
 function setSold(){for(const c of CLUBS)delete c.bt;for(const[k,[c,i]]of Object.entries(S.sold))(CLUBS[c].bt??=[])[i]=STAR[k]}
 const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],exes=c=>{const x=(CLUBS[c].bt||[]).filter(Boolean).map(p=>p.n);return x.length?` <b>Look out for ${listed(x)}, who you sold to them.</b>`:''};
 // worth a little less than the food it takes to find them, so matches stay the way to earn
-const worth=p=>[35+(p.ov-75)*1.5,80+(p.ov-84)*3,10+(p.ov-40)*.6][p.icon],backFor=p=>Math.ceil(worth(p)*1.5);
+const worth=p=>[35+(p.ov-75)*1.5,80+(p.ov-84)*3,10+(p.ov-40)*.6][p.icon],PRICE=[150,350,60],price=p=>PRICE[p.icon];
 const freeAt=(c,p)=>(p.gk?[0]:[6,3,1,5,2,4]).find(i=>!CLUBS[c].bt?.[i]);
 // two offers from the league you are in (or would join) and one from the clubs you meet in friendlies and the cup
 function offers(p){const ok=c=>c!==DREAM&&freeAt(c,p)!==undefined,mix=a=>a.filter(ok).sort(()=>R()-.5);let o=S.bids[p.id];
  if(!Array.isArray(o)||!o.length||!o.every(([c])=>CLUBS[c]&&ok(c))){const d=cl(S.divs[DREAM]||0,0,3),lg=S.lg&&!S.lg.end&&S.lg.club===DREAM?S.lg.teams.slice(1):[...Array(7)].map((_,i)=>DIVS[d][1]+i),c=new Set(mix(lg).slice(0,2));for(const x of[...mix([0,1,2,3,4,5,6,7]),...mix(CLUBS.map((_,i)=>i))])if(c.size<3)c.add(x);
   o=S.bids[p.id]=[...c].map(x=>[x,Math.round(worth(p)*(.8+R()*.35))]).sort((a,b)=>b[1]-a[1]);save()}return o}
-let tabM=0;
-function drawMkt(){const mine=STARS.filter(p=>S.own.includes(p.id)),inT=p=>S.dream.sq.includes(p.id),gone=STARS.filter(p=>S.sold[p.id]);$('mcoin').textContent=S.coins+' coins';
- $('mtab').innerHTML=['Your players ('+mine.length+')','Players you sold ('+gone.length+')'].map((t,i)=>`<button data-i="${i}" aria-pressed="${i===tabM}">${t}</button>`).join('');
+const weakest=p=>p.gk?0:[1,2,3,4,5,6].reduce((a,b)=>STAR[S.dream.sq[b]].ov<STAR[S.dream.sq[a]].ov?b:a);
+let tabM=0,kindM=0;
+function drawMkt(){const mine=STARS.filter(p=>S.own.includes(p.id)),inT=p=>S.dream.sq.includes(p.id),gone=STARS.filter(p=>S.sold[p.id]),shop=STARS.filter(p=>!S.own.includes(p.id)&&!S.sold[p.id]),buyB=(p,t)=>`<button data-id="${p.id}" class="${S.coins<price(p)?'no':''}" aria-label="${t} ${p.n} for ${price(p)} coins">${price(p)} coins</button>`,role=p=>(p.gk?'Keeper':'Outfield')+(p.sty?', '+STYLES[p.sty][0].toLowerCase():'');$('mcoin').textContent=S.coins+' coins';
+ $('mtab').innerHTML=['Your players ('+mine.length+')','Buy players ('+shop.length+')','Players you sold ('+gone.length+')'].map((t,i)=>`<button data-i="${i}" aria-pressed="${i===tabM}">${t}</button>`).join('');
  const card=(p,t,b)=>`<div class="${['','icon','weak'][p.icon]}">${food(p.f)}<span><b>${p.n}, ${p.ov}</b><small>${t}</small></span>${b}</div>`,free=mine.filter(p=>!inT(p));
- $('mlist').innerHTML=tabM?gone.map(p=>card(p,'Plays for the '+CLUBS[S.sold[p.id][0]].n,`<button data-id="${p.id}">Buy back</button>`)).join('')||'<p>You have not sold anyone yet.</p>'
-  :(free.length?'':'<p>Everyone you have is in your team, so there is nobody spare to sell. Order food to find more players.</p>')+[...free,...mine.filter(inT)].map(p=>inT(p)?card(p,'In your team. Swap them out to sell them',''):card(p,(p.gk?'Keeper':'Outfield')+(p.sty?', '+STYLES[p.sty][0].toLowerCase():''),`<button data-id="${p.id}" aria-label="Sell ${p.n}">Sell</button>`)).join('')}
+ $('mkind').hidden=tabM!==1;$('mkind').innerHTML=['Everyone','Stars','Legends','Beginners','Keepers'].map((k,i)=>`<button data-i="${i}" aria-pressed="${i===kindM}">${k}</button>`).join('');
+ $('mlist').innerHTML=tabM===1?shop.filter(p=>!kindM||(kindM===4?p.gk:p.icon===kindM-1)).map(p=>card(p,role(p),buyB(p,'Buy'))).join('')||'<p>You already have everyone here.</p>':tabM?gone.map(p=>card(p,'Plays for the '+CLUBS[S.sold[p.id][0]].n,buyB(p,'Buy back'))).join('')||'<p>You have not sold anyone yet.</p>'
+  :(free.length?'':'<p>Everyone you have is in your team, so there is nobody spare to sell. Order food to find more players.</p>')+[...free,...mine.filter(inT)].map(p=>inT(p)?card(p,'In your team. Swap them out to sell them',''):card(p,role(p),`<button data-id="${p.id}" aria-label="Sell ${p.n}">Sell</button>`)).join('')}
 function openMkt(){$('menu').hidden=true;$('tools').hidden=true;$('mkt').hidden=false;drawMkt();$('mkt').scrollTop=0}
 const shutM=()=>{unbox();drawMkt();$('mtab').children[tabM].focus({preventScroll:true})},deal=p=>`<div class="deal">${food(p.f)}<h2>${p.n}</h2></div>`;
 function sellTo(p,c,n){const i=freeAt(c,p);if(!S.own.includes(p.id)||S.dream.sq.includes(p.id)||i===undefined)return shutM();S.own=S.own.filter(x=>x!==p.id);S.sold[p.id]=[c,i];delete S.bids[p.id];S.coins+=n;setSold();save();tone(1180,.18,.12,'sine');
  box(`${deal(p)}<p><b>Sold for ${n} coins.</b> ${p.n} is now a ${CLUBS[c].n} player. Look for their name the next time you play that team.</p><div class="row"><button class="go" id="bOk">Done</button></div>`);$('bOk').onclick=shutM}
 function askSell(p){const o=offers(p);box(`${deal(p)}<p>${['One team wants','Two teams want','Three teams want'][o.length-1]} to buy them. Pick an offer.</p><div class="bids">${o.map(([c,n],i)=>`<button data-i="${i}">${capSvg(CLUBS[c])}<span>${CLUBS[c].n}</span><b>${n} coins</b></button>`).join('')}</div><div class="row"><button id="bNo">Keep ${p.n.split(' ')[0]}</button></div>`);
  $('card').querySelector('.bids').onclick=e=>{const b=e.target.closest('button');if(b)sellTo(p,...o[+b.dataset.i])};$('bNo').onclick=shutM;$('box').scrollTop=0}
-function askBack(p){const n=backFor(p),c=CLUBS[S.sold[p.id][0]],poor=S.coins<n;box(`${deal(p)}<p>The ${c.n} want ${n} coins to let them go. ${poor?`You have ${S.coins}, so you need ${n-S.coins} more.`:`You have ${S.coins}.`}</p><div class="row"><button class="go" id="bYes" ${poor?'disabled':''}>Buy back for ${n}</button><button id="bNo">Not now</button></div>`);
- $('bYes').onclick=()=>{if(S.coins<n||!S.sold[p.id])return;S.coins-=n;delete S.sold[p.id];S.own.push(p.id);setSold();save();tone(1180,.18,.12,'sine');shutM()};$('bNo').onclick=shutM;if(poor)$('bNo').focus()}
+// buying: from the market, or back from the club you sold them to. shut is where to go afterwards
+function askBuy(p,shut=shutM){const n=price(p),c=S.sold[p.id]&&CLUBS[S.sold[p.id][0]],poor=S.coins<n;box(`${deal(p)}<p>${['Star','Legend','Beginner'][p.icon]}, ${p.gk?'keeper':'outfield'}, overall ${p.ov}. ${p.sty?`<b>${STYLES[p.sty][0]}:</b> ${STYLES[p.sty][1].toLowerCase()}. `:''}${c?`Plays for the ${c.n} now.`:''}</p><div class="st">${bars(p)}</div><p>${poor?`You have ${S.coins} coins, so you need <b>${n-S.coins} more</b>.`:`You have ${S.coins} coins.`}</p><div class="row"><button class="go" id="bYes" ${poor?'disabled':''}>Buy for ${n} coins</button><button id="bNo">Not now</button></div>`);$('box').scrollTop=0;
+ $('bNo').onclick=shut;if(poor)$('bNo').focus();
+ $('bYes').onclick=()=>{if(S.coins<n||S.own.includes(p.id))return;S.coins-=n;delete S.sold[p.id];S.own.push(p.id);setSold();save();(p.icon===1?sfx.cheer:()=>tone(1180,.18,.12,'sine'))();const q=S.dream.sq,at=weakest(p),old=STAR[q[at]];
+  box(`${deal(p)}<p><b>They are yours.</b> ${old.n} (${old.ov}) plays ${PLACE[at][0].toLowerCase()} for you now.</p><div class="row"><button class="go" id="bPut">Swap in for ${old.n.split(' ')[1]}</button><button id="bOk">Not now</button></div>`);
+  $('bPut').onclick=()=>{q[at]=p.id;setDream();save();shut()};$('bOk').onclick=shut}}
 setSold();
 $('mktD').onclick=()=>{tabM=0;openMkt()};$('mback').onclick=()=>{$('mkt').hidden=true;$('tools').hidden=false;menu()};$('mfood').onclick=()=>{$('mback').click();openCafe()};
 $('mtab').onclick=e=>{const b=e.target.closest('button');if(!b)return;tabM=+b.dataset.i;drawMkt();$('mtab').children[tabM].focus()};
-$('mlist').onclick=e=>{const b=e.target.closest('button');if(b)(tabM?askBack:askSell)(STAR[b.dataset.id])};
+$('mkind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kindM=+b.dataset.i;drawMkt();$('mkind').children[kindM].focus()};
+$('mlist').onclick=e=>{const b=e.target.closest('button');if(b)(tabM?askBuy:askSell)(STAR[b.dataset.id])};
 /* ---------- restaurant: orders are the packs ---------- */
 // odds in percent for [beginner, food star, icon]; the banquet's first dish is always an icon
-const MEALS=[{n:'Snack',c:60,q:1,o:[40,52,8]},{n:'Lunch',c:150,q:3,o:[30,58,12]},{n:'Banquet',c:350,q:3,o:[0,70,30],sure:true}],REFUND=[40,100,20],KN=['Food star','Icon','Beginner'];
+const MEALS=[{n:'Snack',c:60,q:1,o:[40,52,8]},{n:'Lunch',c:150,q:3,o:[30,58,12]},{n:'Banquet',c:350,q:3,o:[0,70,30],sure:true}],REFUND=[40,100,20],KN=['Food star','Legend','Beginner'];
 let order=null,tick=0;
 const later=(f,ms)=>{const t=++tick;setTimeout(()=>t===tick&&cafeOpen&&f(),ms)};
 function openCafe(){audio();paused=true;cafeOpen=true;order=null;for(const i of['menu','team','box','hud','pse','tools'])$(i).hidden=true;$('touch').classList.remove('on');note('');$('s1').textContent=$('s2').textContent='';$('cafe').hidden=false;loadC3();offer()}
 function offer(){order=null;$('cafe').classList.toggle('real',!!C3&&!c3Slow&&!!R3&&!S.look);if(real3())C3.offer();const w=$('wtr').className;w.baseVal='snap';$('wtr').getBoundingClientRect();w.baseVal='in';$('serve').innerHTML=`<div class="top"><h1>What would you like?</h1><div>You have <span class="num">${S.coins}</span> coins</div></div><p>Every dish is a player. Win coins by playing matches with your own team; nothing here costs real money.</p>
- <div id="meals">${MEALS.map((m,i)=>`<button data-i="${i}" ${S.coins<m.c?'disabled':''}><span class="num">${m.n}</span><span>${m.c} coins</span><small>${m.q===1?'1 dish':m.q+' dishes'}${m.sure?', the first always an icon. Others':'. Each'}: ${[[2,'icon'],[1,'food star'],[0,'beginner']].filter(([k])=>m.o[k]).map(([k,n])=>m.o[k]+'% '+n).join(', ')}</small></button>`).join('')}</div>
+ <div id="meals">${MEALS.map((m,i)=>`<button data-i="${i}" ${S.coins<m.c?'disabled':''}><span class="num">${m.n}</span><span>${m.c} coins</span><small>${m.q===1?'1 dish':m.q+' dishes'}${m.sure?', the first always a legend. Others':'. Each'}: ${[[2,'legend'],[1,'food star'],[0,'beginner']].filter(([k])=>m.o[k]).map(([k,n])=>m.o[k]+'% '+n).join(', ')}</small></button>`).join('')}</div>
  <div class="row"><button id="cTeam">Build your team</button><button id="cMenu">Main menu</button></div>`;
  $('meals').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)buy(MEALS[b.dataset.i])};$('cTeam').onclick=()=>{closeCafe();menu();openTeam()};$('cMenu').onclick=()=>{closeCafe();menu()}}
 function closeCafe(){tick++;cafeOpen=false;order=null;$('cafe').hidden=true;$('tools').hidden=false;paused=false}
@@ -1133,7 +1141,7 @@ function bring(){const w=$('wtr').className,{d,i}=order,{p}=d[i],n=d.length;w.ba
 function lift(){if(!order||!order.ready)return;order.ready=false;const{d,i}=order,{p,isNew}=d[i],last=i===d.length-1;$('wtr').className.baseVal='in open';const yay=()=>p.icon===1?sfx.cheer():p.icon===2?sfx.ooh():tone(880,.5,.15,'triangle');
  if(!real3())yay();else if(!order.up){order.up=true;order.ready=false;const t=++tick;wait('<h1 class="num">And here it is</h1><p>The waiter lifts the lid.</p>');return C3.lift({off(){tone(2093,1.4,.07,'sine');yay()},show(){if(t===tick&&cafeOpen){order.ready=true;lift()}}})}else order.up=false;
  // offer a swap with the weakest teammate who can play the same role
- const q=S.dream.sq,at=p.gk?0:[1,2,3,4,5,6].reduce((a,b)=>STAR[q[b]].ov<STAR[q[a]].ov?b:a),old=STAR[q[at]],up=!q.includes(p.id)&&p.ov>old.ov;
+ const q=S.dream.sq,at=weakest(p),old=STAR[q[at]],up=!q.includes(p.id)&&p.ov>old.ov;
  wait(`<h1 class="num">${p.n}, ${p.ov}</h1><p>${KN[p.icon]}, ${p.gk?'keeper':'outfield'}${p.w?', after '+p.w:''}. ${p.sty?'<b>'+STYLES[p.sty][0]+':</b> '+STYLES[p.sty][1].toLowerCase()+'. ':''}${isNew?'New player for your team.':'You already have them, so you get '+REFUND[p.icon]+' coins back.'}</p>`,
   (up?`<button id="cPut">Swap in for ${old.n.split(' ')[1]} (${old.ov})</button>`:'')+`<button class="go" id="cNext">${last?'Finish':'Next dish'}</button>`);
  if(up)$('cPut').onclick=()=>{q[at]=p.id;setDream();save();$('cPut').disabled=true;$('cPut').textContent='In your team';$('cNext').focus()};
