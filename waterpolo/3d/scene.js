@@ -111,7 +111,7 @@ export async function create({canvas,HX,HY,GW,GH,boards,crowd=true}){
  // pick the pose for one swimmer from what the match says they are doing
  function drive(p,m,c,dt){const G=c.G,b=G.ball,own=b.o===p,sp=Math.hypot(p.vx,p.vy),pr=m.prev,o=pose0,charging=own&&G.cur===p&&G.chg>=0&&(G.phase==='pen'||G.hold>=.18),pen=G.phase==='pen'&&p===G.shooter&&own;let rate=9;reachR.w=reachL.w=0;
   // notice the start of a move
-  if((lastO===p||b.kind==='volley')&&!b.o&&b.last===p&&b.age<.2&&pr.age!==b.shotId){m.start(b.shot?(b.kind?b.kind:b.lob?'lob':'throw'):'pass');pr.age=b.shotId}
+  if((lastO===p||b.kind==='volley'||b.pk==='one')&&!b.o&&b.last===p&&b.age<.2&&pr.age!==b.shotId){m.start(b.shot?(b.kind?b.kind:b.lob?'lob':'throw'):{high:'lob',look:'back',wet:'skip',one:'volley'}[b.pk]||'pass');pr.age=b.shotId}
   if((p.fcd||0)>(pr.fcd||0)+1)m.start('fake');if((p.roll||0)>(pr.roll||0)+.2)m.start('roll');if((p.tk||0)>(pr.tk||0)+.4&&!own)m.start('steal');pr.fcd=p.fcd;pr.roll=p.roll;pr.tk=p.tk;
   if(m.move){m.t+=dt;if(m.t>LEN[m.move]||(p.stun>0&&m.move!=='fake')||(m.move==='fake'&&!own))m.move=''}
   // swim or tread: it takes a moment to change over, and small changes of speed do not flick between the two
