@@ -132,7 +132,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+tm)*43758
   // what the restaurant does next. Cues are called as the moment comes: placed, ready, off, show
   offer(){go('offer');starOn=false;star.g.visible=false;snap=true;eye.set(.2,1.45,1.8)},
   out(){go('out')},
-  bring(p,c){icon=p.icon;hot=HOT.has(p.food);setFood(p.food,p.logo);star.dress({v:p.body,tone:p.tone,deep:p.deep,col:p.cap,ink:p.ink,num:p.num,blue:p.blue,legs:'#1c222c'});star.body.material.userData.u.civ.value=1;{const c=star.body.material.userData.u.tone.value;c.r*=1.32;c.g*=1.14;c.b*=1.04};starOn=false;star.g.visible=false;for(const q of pv)q.l=0;go('bring',c);snap=true;wt.g.position.x=-2.3},
+  bring(p,c){icon=p.icon;hot=HOT.has(p.food);setFood(p.food,p.logo);star.dress({v:p.body,tone:p.tone,deep:p.deep,col:p.cap,ink:p.ink,num:p.num,blue:p.blue,legs:'#1c222c',face:p.face,hair:p.hair});star.body.material.userData.u.civ.value=1;{const c=star.body.material.userData.u.tone.value;c.r*=1.32;c.g*=1.14;c.b*=1.04};starOn=false;star.g.visible=false;for(const q of pv)q.l=0;go('bring',c);snap=true;wt.g.position.x=-2.3},
   lift(c){go('lift',{...c,off(){sparkle();c.off?.()}})},
   away(){go('away')},
   night(n){view.material.color.setRGB(...(n?[.20,.24,.42]:[1.15,1.15,1.15]))},
