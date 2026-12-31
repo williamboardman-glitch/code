@@ -626,7 +626,7 @@ function startPen(t,s){recReset();G.beat=0;const d=dirOf(t),k=P(1-t,0);G.phase='
 /* ---------- replay ----------
    the last six seconds are kept 30 times a second. After one of your goals they are put back into the match a
    moment at a time, drawn from close up, and then the match gets its own state back */
-const PF=['x','y','vx','vy','f','ph','arm','stun','ex','tk','fcd','roll','side','rush','fool','foolY','back','dizzy','safe','st','bl','scd','rcd','vol','held','dec'],RN2=180;
+const PF=['x','y','vx','vy','f','ph','arm','stun','ex','tk','fcd','roll','side','rush','fool','foolY','back','dizzy','safe','st','bl','scd','rcd','vol','held','dec'],RN2=420;
 let rep=null,rec=[],recN=0,recT=-1;
 function snap(q){const F=q&&q.p||new Float64Array(14*PF.length);let k=0;for(const p of G.ps)for(const f of PF)F[k++]=p[f]||0;const sp=G.spin;
  return{p:F,b:{...G.ball},sp:sp&&{...sp},g:{time:G.time,phase:G.phase,pt:G.pt,cur:G.cur,chg:G.chg,hold:G.hold,aim:G.aim,aimZ:G.aimZ,shooter:G.shooter,penZ:G.penZ,penK:G.penK,next:G.next,cheer:G.cheer,slow:G.slow}}}
@@ -635,20 +635,27 @@ const recReset=()=>{recN=0;recT=-1};
 // show the moment t, part of the way from one kept moment to the next
 function putBack(a,b,u){let k=0;for(const p of G.ps)for(const f of PF){let v=a.p[k];if(b&&(f==='x'||f==='y'||f==='ph'))v+=(b.p[k]-v)*u;else if(b&&f==='f')v+=Math.atan2(Math.sin(b.p[k]-v),Math.cos(b.p[k]-v))*u;p[f]=v;k++}
  const id=G.ball.shotId;Object.assign(G.ball,a.b);G.ball.shotId=id;if(b){for(const f of['x','y','z'])G.ball[f]+=(b.b[f]-a.b[f])*u;if(a.b.o===b.b.o&&b.b.age>a.b.age)G.ball.age+=(b.b.age-a.b.age)*u}Object.assign(G,a.g);G.spin=a.sp;if(b)G.time+=(b.g.time-a.g.time)*u}
-// the goal is shown up to three times: from beside the scorer, from behind the net, and then the celebration
-const ANG=['Replay','Behind the goal','Celebration'];
-function angle(n){const r=rep,w=r.w,T0=r.A[0].g.time,last=r.A[r.A.length-1].g.time;r.n=n;r.i=0;[r.t,r.end]=calm||last<w.goal+.5?[T0,Math.min(last,w.goal+1.1)]:n===0?[T0,w.goal+.16]:n===1?[Math.max(T0,w.shot-.16),w.goal+.42]:[w.goal+.12,w.goal+.12+CELS[celOf(w.p)||0][3]];r.last=calm||n===2||last<w.goal+.5;
- r.t0=r.t;r.hero={p:w.p,shot:w.shot,kind:w.k,aim:w.aim,hide:new Set(),solo:n===2};G.fx=[];$('rep').querySelector('.tag').textContent=ANG[n];if(!calm){const e=$('wipe');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}}
-function startRep(){const w=G.rep;G.rep=null;const n=Math.min(recN,RN2),L=[];for(let i=recN-n;i<recN;i++)L.push(rec[i%RN2]);const from=Math.max(L[0]?.g.time??0,w.shot-(w.pen?.9:1.05)),A=L.filter(x=>x.g.time>=from);if(A.length<12)return;
- rep={w,A,i:0,keep:snap(),fx:G.fx,cheered:false};angle(0);clearKeys();sayT=0;$('s1').textContent=$('s2').textContent='';note('');$('touch').classList.remove('on');
- const p=w.p,st=who(G.club[0],p.i);$('rpic').innerHTML=st?food(st.f):capSvg({c:G.col[0][0],k:G.col[0][1]});$('rkind').textContent=w.kind;$('rname').textContent=st?st.n:G.club[0].s+' number '+(p.i+1);const s0=A.find(x=>x.g.time>=w.shot)?.b,far=s0&&Math.round(H(HX-s0.x,s0.y)),spd=s0&&Math.round(H(s0.vx,s0.vy)*3.6);$('rsub').textContent=[far>1&&`From ${far} metres`,spd>5&&spd+' km/h',st&&'Overall '+st.ov,w.n>1&&w.n+' goals this match'].filter(Boolean).join(', ');$('rep').hidden=false}
+// first the build-up from high at the side, then the goal up to three times: from beside the scorer, from behind the net, and then the celebration
+const ANG=['Replay','Behind the goal','Celebration','Build-up'];
+function angle(n){const r=rep,w=r.w,T0=r.T0,last=r.A[r.A.length-1].g.time;r.n=n;r.i=0;[r.t,r.end]=n===3?[r.A[0].g.time,w.shot-.85]:calm||last<w.goal+.5?[T0,Math.min(last,w.goal+1.1)]:n===0?[T0,w.goal+.16]:n===1?[Math.max(T0,w.shot-.16),w.goal+.42]:[w.goal+.12,w.goal+.12+CELS[celOf(w.p)||0][3]];r.last=n!==3&&(calm||n===2||last<w.goal+.5);while(r.i<r.A.length-2&&r.A[r.i+1].g.time<=r.t)r.i++;$('rsub').textContent=n===3?r.chain:r.stats;
+ r.t0=r.t;r.hero={p:w.p,shot:w.shot,kind:w.k,aim:w.aim,hide:new Set(),solo:n===2,wide:n===3};G.fx=[];$('rep').querySelector('.tag').textContent=ANG[n];if(!calm){const e=$('wipe');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}}
+function startRep(){const w=G.rep;G.rep=null;const n=Math.min(recN,RN2),L=[];for(let i=recN-n;i<recN;i++)L.push(rec[i%RN2]);
+ const first=L[0]?.g.time??0,T0=Math.max(first,w.shot-(w.pen?.9:1.05));
+ // the build-up goes back to where the team won the ball, at most eight seconds, and at least three when there are three
+ let k=L.findIndex(x=>x.g.time>=w.shot),beg=w.shot;while(!w.pen&&k>0&&L[k-1].g.phase==='play'&&L[k].g.time-L[k-1].g.time<.2&&w.shot-L[k-1].g.time<8){k--;beg=L[k].g.time;if(L[k].b.o?.t===1){beg-=.6;break}}
+ beg=Math.max(first,Math.min(beg,w.shot-3));for(let i=1;i<L.length;i++)if(L[i].g.time>beg&&L[i].g.time<=T0&&L[i].g.time-L[i-1].g.time>.2)beg=L[i].g.time;const build=!w.pen&&w.shot-beg>1.8,A=L.filter(x=>x.g.time>=(build?beg:T0));if(L.filter(x=>x.g.time>=T0).length<12)return;
+ const line=[];if(build)for(const x of A){const o=x.b.o;if(x.g.time>=w.shot)break;if(o&&o.t===1)line.length=0;else if(o&&line[line.length-1]!==o)line.push(o)}const nick=o=>who(G.club[0],o.i)?.n.split(' ').pop()||'Number '+(o.i+1);
+ rep={w,A,T0,i:0,keep:snap(),fx:G.fx,cheered:false,stats:'',chain:line.length>1?line.slice(-4).map(nick).join(' to '):'All their own work'};clearKeys();sayT=0;$('s1').textContent=$('s2').textContent='';note('');$('touch').classList.remove('on');
+ const p=w.p,st=who(G.club[0],p.i);$('rpic').innerHTML=st?food(st.f):capSvg({c:G.col[0][0],k:G.col[0][1]});$('rkind').textContent=w.kind;$('rname').textContent=st?st.n:G.club[0].s+' number '+(p.i+1);const s0=A.find(x=>x.g.time>=w.shot)?.b,far=s0&&Math.round(H(HX-s0.x,s0.y)),spd=s0&&Math.round(H(s0.vx,s0.vy)*3.6);rep.stats=[far>1&&`From ${far} metres`,spd>5&&spd+' km/h',st&&'Overall '+st.ov,w.n>1&&w.n+' goals this match'].filter(Boolean).join(', ');$('rep').hidden=false;angle(build?3:0)}
 // d is real seconds. Slow while the ball is in the air
-function stepRep(d){const r=rep,w=r.w;{const h=r.t-w.shot;d*=h<-.4?.85:h<.2?.24:r.n===2?.9:r.t<w.goal+.15?.45:.65}r.t+=d;if(r.t>=r.end)return r.last?endRep():angle(r.n+1);
+function stepRep(d){const r=rep,w=r.w;{const h=r.t-w.shot;d*=r.n===3?1.3:h<-.4?.85:h<.2?.24:r.n===2?.9:r.t<w.goal+.15?.45:.65}r.t+=d;if(r.t>=r.end)return r.last?endRep():angle(r.n===3?0:r.n+1);
  while(r.i<r.A.length-2&&r.A[r.i+1].g.time<=r.t){r.i++;for(const f of r.A[r.i].fx)G.fx.push({...f})}const a=r.A[r.i],b=r.A[r.i+1];
  for(const f of G.fx){f.l-=d;f.x+=f.vx*d;f.y+=f.vy*d;f.z+=f.vz*d;f.vz-=GR*d}G.fx=G.fx.filter(f=>f.l>0&&(f.ring||f.z>-.1));const fx=G.fx;
  putBack(a,b,cl((r.t-a.g.time)/(b.g.time-a.g.time||1),0,1));G.fx=fx;if(r.n===2&&r.t>G.time)G.time=r.t;G.slow=0;G.penZ=0;if(!r.cheered&&r.t>=w.goal){r.cheered=true;sfx.cheer()}}
 // starts beside the scorer, then swings round behind to follow the ball in
-function repCam(){const n=rep.n,o=rep.t-rep.t0;if(n===1){const p=rep.w.p,b=G.ball,k=cl((rep.t-rep.w.shot)/Math.max(.2,rep.w.goal-rep.w.shot),0,1),s=p.y>0?-1:1,tall=Ht>W;return[HX+1.75+.25*o,1.42+.12*o,s*(1.0+.35*o),p.x+(b.x-p.x)*k*.8,.12+(b.z-.3)*k*.5,p.y*(1-k)+b.y*k,tall?66:50]}
+function repCam(){const n=rep.n,o=rep.t-rep.t0;
+ if(n===3){let x=0,y=0,m=0;for(const a of rep.A){const q=1-Math.abs(a.g.time-rep.t-.15)/.9;if(q>0&&a.g.time<=rep.w.shot){x+=a.b.x*q;y+=a.b.y*q;m+=q}}x/=m||1;y/=m||1;const tall=Ht>W,e=calm?.5:cl(o/Math.max(1,rep.end-rep.t0),0,1),z=1-.22*e;return[cl(x-1.5+2*e,-HX,HX),4.6*z,cl(y*.55,-3,3)+9.5*z,cl(x+.5,-HX+1.5,HX-1.5),.2,y*.8,tall?62:44]}
+ if(n===1){const p=rep.w.p,b=G.ball,k=cl((rep.t-rep.w.shot)/Math.max(.2,rep.w.goal-rep.w.shot),0,1),s=p.y>0?-1:1,tall=Ht>W;return[HX+1.75+.25*o,1.42+.12*o,s*(1.0+.35*o),p.x+(b.x-p.x)*k*.8,.12+(b.z-.3)*k*.5,p.y*(1-k)+b.y*k,tall?66:50]}
  if(n===2){const p=rep.w.p,tall=Ht>W,a=p.f+.62-.30*o,big=CELS[celOf(p)||0][4]||0,d=(tall?2.9:2.25)-.12*o+big*1.7;return[cl(p.x+Math.cos(a)*d,-HX+.6,HX-.5),.78+.12*o,cl(p.y+Math.sin(a)*d,-HY-.6,HY+.9),p.x,.34+big*.30,p.y,tall?48:38]}
  const w=rep.w,p=w.p,b=G.ball,u=cl((rep.t-w.shot-.04)/.6,0,1),e=calm?1:u*u*(3-2*u),s0=w.k==='back'?-1:1,side=w.y*s0>6.5?-s0:s0,a=(calm?1:.42+.50*e)*Math.PI*.93,d=3.9+.5*e,k=cl((rep.t-w.shot)/.45,0,1)*.62*(1-cl((rep.t-w.goal-.2)/.3,0,1)),x=cl(p.x,-HX+1,HX-1),tall=Ht>W;
  return[Math.min(HX-.4,x+Math.cos(a)*d*(tall?1.35:1)),1.15+.55*e,cl(p.y+side*Math.sin(a)*d,-HY-.6,HY+.9),x+(Math.min(b.x,HX+.4)-x)*k,.28+(b.z*.5-.1)*k*.6,p.y+(b.y-p.y)*k,tall?58:42]}
@@ -1004,7 +1011,8 @@ function fpKeeper(p,pt,S){const q=S(p.x-FP.x),[cap,ink]=G.col[p.t],dive=p.arm>0|
 /* the 3D look: 3d/scene.js draws the match and this adds the names, aim line and bars on top */
 let r3T=0,r3Slow=0,r3Big=0,r3Auto=true;const tail3=[],TRAIL={'':'150,215,255',back:'255,105,190',lob:'150,255,215',skip:'60,225,255',screw:'190,140,255',volley:'255,130,30',pen:'255,205,60'};
 // the streak behind a shot, in a colour for each kind; it stays where the ball has been, whatever the camera does
-function streak(){const b=G.ball,P3=R3.project,k=b.pen?'pen':b.lob?'lob':b.kind||'',len=k==='lob'?.42:.24;if(b.shot&&!b.o){const a=R3.ballAt(),q=tail3[tail3.length-1];if(q&&(G.time<q.t||H(a[0]-q.x,a[1]-q.y)>4))tail3.length=0;if(!q||G.time>q.t)tail3.push({x:a[0],y:a[1],z:a[2],t:G.time})}while(tail3.length&&(G.time-tail3[0].t>len||G.time<tail3[0].t||tail3.length>70))tail3.shift();if(tail3.length<2)return;
+function streak(){const b=G.ball,P3=R3.project,up=rep?.n===3;if(up&&b.o&&!b.o.t){const q=P3(b.o.x,b.o.y,1.15),t=who(G.club[0],b.o.i)?.n;if(q&&t){g.font='700 20px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#04202acc';g.strokeText(t,q[0],q[1]);g.fillStyle='#fff';g.fillText(t,q[0],q[1])}}
+ const k=up?'':b.pen?'pen':b.lob?'lob':b.kind||'',len=k==='lob'?.42:.24;if((b.shot||up)&&!b.o){const a=R3.ballAt(),q=tail3[tail3.length-1];if(q&&(G.time<q.t||H(a[0]-q.x,a[1]-q.y)>4))tail3.length=0;if(!q||G.time>q.t)tail3.push({x:a[0],y:a[1],z:a[2],t:G.time})}while(tail3.length&&(G.time-tail3[0].t>len||G.time<tail3[0].t||tail3.length>70))tail3.shift();if(tail3.length<2)return;
  const c=TRAIL[k]||TRAIL[''],n=tail3.length,hd=P3(...R3.ballAt()),pts=tail3.map(p=>P3(p.x,p.y,p.z));if(pts.some(p=>!p))return;const band=(w,col,al,off)=>{let l=null;for(let i=0;i<n;i++){const p=pts[i],e=pts[Math.min(n-1,i+1)],f=pts[Math.max(0,i-1)],dx=e[0]-f[0],dy=e[1]-f[1],m=H(dx,dy)||1,u=cl(1-(G.time-tail3[i].t)/len,0,1),r=p[2]*w*(.25+.75*u),s=off?off(tail3[i].t)*p[2]*.15:0,x=p[0]-dy/m*s,y=p[1]+dx/m*s,q=[x-dy/m*r,y+dx/m*r,x+dy/m*r,y-dx/m*r];
    if(l&&!(hd&&H(x-hd[0],y-hd[1])<hd[2]*.11)){g.fillStyle=`rgba(${col},${al*u*u})`;g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(q[0],q[1]);g.lineTo(q[2],q[3]);g.lineTo(l[2],l[3]);g.fill()}l=q}};
  g.save();g.globalCompositeOperation='lighter';const big=k==='volley'||k==='pen'?1.35:1;band(.24*big,c,.16);band(.13*big,c,.38);band(.035*big,'255,255,255',.42);if(k==='screw')for(const o of[0,3.14])band(.016,'235,220,255',.8,t=>Math.sin(t*52+o));if(k==='volley'||k==='pen')band(.075,'255,225,120',.45);g.restore()}
